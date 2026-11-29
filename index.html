@@ -2645,21 +2645,42 @@
         leaveData = new Array(workingDates.length).fill(0);
         standardBaseline = new Array(workingDates.length).fill(8);
 
+        // First collect Leave / Public Holiday hours and mark leave dates so work pro-rata excludes them
+        const leaveDateSet = new Set();
         periodLogs.forEach(l => {
+          if (!isLeaveEntry(l)) return;
           const spanDays = getWorkingDatesInRange(l.startDate, l.endDate || l.startDate);
           if (spanDays.length === 0) return;
-          const totalH = isLeaveEntry(l) ? getLogLeaveHours(l) : getLogWorkHours(l);
+          const totalH = getLogLeaveHours(l);
           const perDayH = totalH / spanDays.length;
 
           spanDays.forEach(dt => {
+            leaveDateSet.add(toIsoDateStr(dt));
             if (dt.getFullYear() === yearInt && dt.getMonth() === mIdx) {
               const wdIdx = workingDates.findIndex(w => w.getDate() === dt.getDate());
               if (wdIdx !== -1) {
-                if (isLeaveEntry(l)) {
-                  leaveData[wdIdx] += perDayH;
-                } else {
-                  workData[wdIdx] += perDayH;
-                }
+                leaveData[wdIdx] += perDayH;
+              }
+            }
+          });
+        });
+
+        // Pro-rate work entries across active non-leave working days only
+        periodLogs.forEach(l => {
+          if (isLeaveEntry(l)) return;
+          const rawSpanDays = getWorkingDatesInRange(l.startDate, l.endDate || l.startDate);
+          if (rawSpanDays.length === 0) return;
+          const activeWorkDays = rawSpanDays.filter(dt => !leaveDateSet.has(toIsoDateStr(dt)));
+          if (activeWorkDays.length === 0) return;
+
+          const totalH = getLogWorkHours(l);
+          const perDayH = totalH / activeWorkDays.length;
+
+          activeWorkDays.forEach(dt => {
+            if (dt.getFullYear() === yearInt && dt.getMonth() === mIdx) {
+              const wdIdx = workingDates.findIndex(w => w.getDate() === dt.getDate());
+              if (wdIdx !== -1) {
+                workData[wdIdx] += perDayH;
               }
             }
           });
