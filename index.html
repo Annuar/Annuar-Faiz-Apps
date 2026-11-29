@@ -38,12 +38,14 @@
           },
           colors: {
             studio: {
-              950: '#0F172A',
-              900: '#1E1B4B',
-              600: '#4F46E5',
-              500: '#6366F1',
-              400: '#818CF8',
-              50:  '#EEF2FF',
+              950: '#0D1B3E',
+              900: '#13254C',
+              800: '#1D3566',
+              700: '#3A507B',
+              600: '#135E5B',
+              500: '#17A57A',
+              400: '#27C291',
+              50:  '#ECFDF8',
             }
           }
         }
@@ -54,8 +56,8 @@
   <style>
     body {
       font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: #F8FAFC;
-      color: #0F172A;
+      background-color: #070E21;
+      color: #F1F5F9;
       -webkit-tap-highlight-color: transparent;
       letter-spacing: -0.01em;
     }
@@ -70,51 +72,48 @@
       letter-spacing: -0.03em;
     }
 
-    /* Soft Aurora Liquid-Glass Mesh Backdrop */
+    /* Deep Midnight-Navy & Emerald Aurora Backdrop */
     .aurora-glass-canvas {
-      background-color: #F8FAFC;
+      background-color: #070E21;
       background-image:
-        radial-gradient(at 15% 18%, rgba(99, 102, 241, 0.13) 0px, transparent 52%),
-        radial-gradient(at 85% 15%, rgba(16, 185, 129, 0.11) 0px, transparent 48%),
-        radial-gradient(at 55% 75%, rgba(14, 165, 233, 0.09) 0px, transparent 58%);
+        radial-gradient(at 15% 18%, rgba(58, 80, 123, 0.32) 0px, transparent 52%),
+        radial-gradient(at 85% 15%, rgba(23, 165, 122, 0.22) 0px, transparent 48%),
+        radial-gradient(at 55% 78%, rgba(19, 94, 91, 0.24) 0px, transparent 58%);
     }
 
-    /* Frosted Liquid Glass Pill Navigation */
+    /* Full-Width Edge-to-Edge Frosted Dark Header */
     .liquid-nav {
-      background: rgba(255, 255, 255, 0.72);
-      backdrop-filter: blur(20px) saturate(160%);
-      -webkit-backdrop-filter: blur(20px) saturate(160%);
-      border: 1px solid rgba(255, 255, 255, 0.85);
-      box-shadow:
-        0 10px 30px -10px rgba(30, 27, 75, 0.10),
-        inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      background: rgba(7, 14, 33, 0.86);
+      backdrop-filter: blur(20px) saturate(150%);
+      -webkit-backdrop-filter: blur(20px) saturate(150%);
+      border-bottom: 1px solid rgba(58, 80, 123, 0.35);
+      box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.55);
     }
 
-    /* Liquid Glass Cards with Inner Specular Rim & Layered Depth */
+    /* Dark Frosted Glass Cards with Subtle Specular Border */
     .glass-surface {
-      background: rgba(255, 255, 255, 0.78);
-      backdrop-filter: blur(18px) saturate(145%);
-      -webkit-backdrop-filter: blur(18px) saturate(145%);
-      border: 1px solid rgba(255, 255, 255, 0.9);
+      background: rgba(13, 27, 62, 0.72);
+      backdrop-filter: blur(18px) saturate(140%);
+      -webkit-backdrop-filter: blur(18px) saturate(140%);
+      border: 1px solid rgba(58, 80, 123, 0.42);
       box-shadow:
-        0 16px 36px -14px rgba(30, 27, 75, 0.09),
-        0 2px 8px -2px rgba(15, 23, 42, 0.04),
-        inset 0 1px 0 rgba(255, 255, 255, 0.95);
-      transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.28s ease, background 0.28s ease;
+        0 18px 40px -14px rgba(0, 0, 0, 0.5),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.28s ease, background 0.28s ease, border-color 0.28s ease;
     }
 
     .glass-surface:hover {
-      background: rgba(255, 255, 255, 0.94);
+      background: rgba(19, 37, 76, 0.88);
+      border-color: rgba(23, 165, 122, 0.5);
       transform: translateY(-4px);
       box-shadow:
-        0 24px 48px -14px rgba(79, 70, 229, 0.15),
-        0 6px 16px -4px rgba(15, 23, 42, 0.05),
-        inset 0 1px 0 rgba(255, 255, 255, 1);
+        0 24px 48px -14px rgba(23, 165, 122, 0.18),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14);
     }
 
-    /* Gradient Text Accent */
+    /* Bright Luminous Brand Gradient Text for Dark Canvas */
     .text-aurora-gradient {
-      background: linear-gradient(135deg, #4F46E5 0%, #0EA5E9 55%, #10B981 100%);
+      background: linear-gradient(135deg, #E2E8F0 0%, #7DD3FC 35%, #27C291 70%, #17A57A 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
@@ -129,13 +128,13 @@
     }
   </style>
 </head>
-<body class="antialiased selection:bg-indigo-600 selection:text-white">
+<body class="antialiased selection:bg-[#17A57A] selection:text-[#070E21]">
 
   <!-- =======================================================================
-       1. FROSTED LIQUID-GLASS PILL HEADER
+       1. FULL-WIDTH EDGE-TO-EDGE STICKY HEADER (NON-PILL DESIGN)
        ======================================================================= -->
-  <header class="sticky top-0 z-40 pt-3.5 px-3 sm:px-6 pointer-events-none">
-    <div class="max-w-7xl mx-auto pointer-events-auto liquid-nav rounded-full px-4 sm:px-7 h-15 sm:h-16 flex items-center justify-between gap-4">
+  <header class="sticky top-0 z-40 w-full liquid-nav">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-[72px] flex items-center justify-between gap-4">
 
       <!-- Left Brand Identity -->
       <a href="#top" class="flex items-center gap-3 group shrink-0">
@@ -143,122 +142,122 @@
         <img src="./logo.png" alt="AnnuarFaiz Logo"
           onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
           class="h-9 sm:h-10 w-auto object-contain rounded-xl shrink-0" />
-        <div style="display:none;" class="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-gradient-to-br from-indigo-600 via-indigo-500 to-teal-500 text-white items-center justify-center shadow-md shadow-indigo-600/20 shrink-0">
+        <div style="display:none;" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-[#0D1B3E] via-[#135E5B] to-[#17A57A] text-white items-center justify-center border border-[#17A57A]/40 shadow-md shadow-[#17A57A]/15 shrink-0">
           <svg class="w-5 h-5 sm:w-6 sm:h-6" viewBox="0 0 64 64" fill="none">
             <path d="M18 46L32 16L46 46M23 36H41" stroke="currentColor" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
-            <circle cx="48" cy="18" r="4.5" fill="#34D399"/>
+            <circle cx="48" cy="18" r="4.5" fill="#17A57A"/>
           </svg>
         </div>
         <div class="flex items-center gap-2.5">
-          <span class="font-display font-bold text-lg sm:text-xl tracking-tight text-slate-900 leading-none">
-            Annuar<span class="text-indigo-600">Faiz</span>
+          <span class="font-display font-bold text-lg sm:text-xl tracking-tight text-white leading-none">
+            Annuar<span class="text-[#17A57A]">Faiz</span>
           </span>
-          <span class="hidden lg:inline-block h-5 w-px bg-slate-300/70"></span>
-          <span class="hidden lg:inline-block text-xs font-medium text-slate-500">
+          <span class="hidden lg:inline-block h-5 w-px bg-slate-700"></span>
+          <span class="hidden lg:inline-block text-xs font-medium text-slate-400">
             Web &amp; Creative Studio
           </span>
         </div>
       </a>
 
-      <!-- Center Navigation Links -->
-      <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-slate-600" aria-label="Main Navigation">
-        <a href="#services" class="hover:text-indigo-600 transition">Services</a>
-        <a href="#portfolio" class="hover:text-indigo-600 transition">Client Work</a>
-        <a href="#hosting" class="hover:text-indigo-600 transition">GCP &amp; Exabytes</a>
-        <a href="#contact" class="hover:text-indigo-600 transition">Contact</a>
-      </nav>
+      <!-- Right Navigation Links + Action CTA -->
+      <div class="flex items-center gap-6 lg:gap-8 shrink-0">
+        <nav class="hidden md:flex items-center gap-6 lg:gap-7 text-sm font-medium text-slate-300" aria-label="Main Navigation">
+          <a href="#services" class="hover:text-[#17A57A] transition">Services</a>
+          <a href="#portfolio" class="hover:text-[#17A57A] transition">Client Work</a>
+          <a href="#hosting" class="hover:text-[#17A57A] transition">GCP &amp; Exabytes</a>
+          <a href="#contact" class="hover:text-[#17A57A] transition">Contact</a>
+        </nav>
 
-      <!-- Right Action CTA Pill -->
-      <div class="flex items-center gap-2 shrink-0">
-        <a href="#contact"
-          class="px-5 py-2.5 rounded-full bg-slate-900 hover:bg-indigo-600 text-white text-xs sm:text-sm font-semibold shadow-md shadow-slate-900/15 transition inline-flex items-center gap-1.5 whitespace-nowrap shrink-0">
-          <span>Start a Project</span>
-          <i class="ph-bold ph-arrow-right text-xs"></i>
-        </a>
+        <div class="flex items-center gap-2 shrink-0">
+          <a href="#contact"
+            class="px-5 py-2.5 rounded-xl bg-[#17A57A] hover:bg-[#27C291] text-[#070E21] text-xs sm:text-sm font-bold shadow-md shadow-[#17A57A]/20 transition inline-flex items-center gap-1.5 whitespace-nowrap shrink-0">
+            <span>Start a Project</span>
+            <i class="ph-bold ph-arrow-right text-xs"></i>
+          </a>
 
-        <!-- Mobile Menu Toggle -->
-        <button type="button" id="mobileMenuBtn" onclick="toggleMobileNav()" aria-label="Toggle Menu"
-          class="md:hidden w-9 h-9 rounded-full bg-white/80 border border-slate-200/80 text-slate-700 hover:bg-white flex items-center justify-center shrink-0">
-          <i id="mobileMenuIcon" class="ph-bold ph-list text-base"></i>
-        </button>
+          <!-- Mobile Menu Toggle -->
+          <button type="button" id="mobileMenuBtn" onclick="toggleMobileNav()" aria-label="Toggle Menu"
+            class="md:hidden w-9 h-9 rounded-xl bg-[#0D1B3E] border border-[#3A507B]/50 text-white hover:bg-[#13254C] flex items-center justify-center shrink-0">
+            <i id="mobileMenuIcon" class="ph-bold ph-list text-base"></i>
+          </button>
+        </div>
       </div>
     </div>
 
     <!-- Mobile Navigation Dropdown -->
-    <div id="mobileNavMenu" class="hidden md:hidden max-w-7xl mx-auto mt-2 pointer-events-auto liquid-nav rounded-3xl p-3 space-y-1">
-      <a href="#services" onclick="closeMobileNav()" class="block px-4 py-2.5 rounded-2xl text-sm font-bold text-slate-800 hover:bg-indigo-50/80 hover:text-indigo-600">Services</a>
-      <a href="#portfolio" onclick="closeMobileNav()" class="block px-4 py-2.5 rounded-2xl text-sm font-bold text-slate-800 hover:bg-indigo-50/80 hover:text-indigo-600">Client Work</a>
-      <a href="#hosting" onclick="closeMobileNav()" class="block px-4 py-2.5 rounded-2xl text-sm font-bold text-slate-800 hover:bg-indigo-50/80 hover:text-indigo-600">GCP &amp; Exabytes</a>
-      <a href="#contact" onclick="closeMobileNav()" class="block px-4 py-2.5 rounded-2xl text-sm font-bold text-slate-800 hover:bg-indigo-50/80 hover:text-indigo-600">Contact</a>
+    <div id="mobileNavMenu" class="hidden md:hidden border-t border-[#3A507B]/35 bg-[#070E21]/95 px-4 py-3 space-y-1">
+      <a href="#services" onclick="closeMobileNav()" class="block px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-200 hover:bg-[#0D1B3E] hover:text-[#17A57A]">Services</a>
+      <a href="#portfolio" onclick="closeMobileNav()" class="block px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-200 hover:bg-[#0D1B3E] hover:text-[#17A57A]">Client Work</a>
+      <a href="#hosting" onclick="closeMobileNav()" class="block px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-200 hover:bg-[#0D1B3E] hover:text-[#17A57A]">GCP &amp; Exabytes</a>
+      <a href="#contact" onclick="closeMobileNav()" class="block px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-200 hover:bg-[#0D1B3E] hover:text-[#17A57A]">Contact</a>
     </div>
   </header>
 
   <!-- =======================================================================
-       2. AURORA LIQUID-GLASS HERO SECTION + DUAL SHOWCASE CARDS
+       2. DARK AURORA LIQUID-GLASS HERO SECTION + DUAL SHOWCASE CARDS
        ======================================================================= -->
   <section id="top" class="aurora-glass-canvas relative overflow-hidden pt-10 sm:pt-16 pb-16 sm:pb-24">
 
-    <!-- Soft Floating Ambient Orbs (Liquid Glass Lighting) -->
+    <!-- Soft Floating Ambient Orbs (Logo Navy & Emerald Lighting) -->
     <div class="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
-      <div class="absolute -top-24 left-[18%] w-72 h-72 rounded-full bg-indigo-300/20 blur-3xl"></div>
-      <div class="absolute top-20 right-[8%] w-80 h-80 rounded-full bg-teal-300/20 blur-3xl"></div>
-      <div class="absolute bottom-10 left-[42%] w-64 h-64 rounded-full bg-sky-300/20 blur-3xl"></div>
+      <div class="absolute -top-24 left-[18%] w-72 h-72 rounded-full bg-[#3A507B]/25 blur-3xl"></div>
+      <div class="absolute top-20 right-[8%] w-80 h-80 rounded-full bg-[#17A57A]/18 blur-3xl"></div>
+      <div class="absolute bottom-10 left-[42%] w-64 h-64 rounded-full bg-[#135E5B]/20 blur-3xl"></div>
     </div>
 
     <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
 
-        <!-- Left Column: Clean Eyebrow, Bold Editorial Headline & Single Pill CTA -->
         <!-- Left Column: Clean Eyebrow, Refined DM Sans Headline + Silkscreen Pixel Accent -->
         <div class="lg:col-span-6 space-y-5">
-          <p class="text-xs sm:text-sm font-medium text-slate-500">
-            Welcome to AnnuarFaiz Digital &amp; Creative Studio
+          <p class="text-xs sm:text-sm font-medium text-[#27C291]">
+            AnnuarFaiz Digital &amp; Creative Studio
           </p>
 
-          <h1 class="font-display text-4xl sm:text-5xl lg:text-[54px] font-semibold text-slate-900 leading-[1.12]">
+          <h1 class="font-display text-4xl sm:text-5xl lg:text-[54px] font-semibold text-white leading-[1.12]">
             Digital Craft
             <span class="block font-pixel text-[28px] sm:text-[38px] lg:text-[42px] font-normal text-aurora-gradient mt-1.5 leading-tight">
               Built to Perform
             </span>
           </h1>
 
-          <p class="text-sm sm:text-base text-slate-600 leading-relaxed max-w-xl">
-            From custom WordPress websites deployed on <strong class="text-slate-900 font-semibold">Google Cloud (GCP)</strong> or <strong class="text-slate-900 font-semibold">Exabytes Malaysia</strong>, to web apps, dashboards, corporate profiles, logos, and videos—crafted cleanly for businesses of every generation.
+          <p class="text-sm sm:text-base text-slate-300 leading-relaxed max-w-xl">
+            From custom WordPress websites deployed on <strong class="text-white font-semibold">Google Cloud (GCP)</strong> or <strong class="text-white font-semibold">Exabytes Malaysia</strong>, to web apps, dashboards, corporate profiles, logos, and videos—crafted cleanly for businesses of every generation.
           </p>
 
           <div class="pt-2 flex flex-wrap items-center gap-4">
             <a href="#contact"
-              class="px-7 py-3.5 rounded-full bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 text-white font-display font-semibold text-sm shadow-lg shadow-indigo-600/25 transition inline-flex items-center gap-2 whitespace-nowrap">
+              class="px-7 py-3.5 rounded-xl bg-gradient-to-r from-[#135E5B] to-[#17A57A] hover:opacity-95 text-[#070E21] font-display font-bold text-sm shadow-lg shadow-[#17A57A]/25 transition inline-flex items-center gap-2 whitespace-nowrap">
               <span>Start Your Project</span>
               <i class="ph-bold ph-arrow-right text-sm"></i>
             </a>
-            <a href="#portfolio" class="text-sm font-medium text-slate-600 hover:text-indigo-600 transition inline-flex items-center gap-1">
+            <a href="#portfolio" class="text-sm font-medium text-slate-300 hover:text-[#17A57A] transition inline-flex items-center gap-1">
               <span>See Client Work</span>
               <i class="ph-bold ph-caret-down text-xs"></i>
             </a>
           </div>
         </div>
 
-        <!-- Right Column: Dual Frosted Glass Showcase Cards -->
+        <!-- Right Column: Dual Dark Frosted Glass Showcase Cards -->
         <div class="lg:col-span-6">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 items-stretch">
 
-            <!-- Left Showcase Card: Frosted Alabaster Glass Card -->
+            <!-- Left Showcase Card: Dark Frosted Glass Card -->
             <a href="#services" class="glass-surface rounded-3xl overflow-hidden flex flex-col justify-between group">
-              <div class="h-44 bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 p-5 relative overflow-hidden flex items-center justify-center">
-                <div class="w-full max-w-[215px] rounded-2xl bg-white/12 backdrop-blur-md border border-white/20 p-3.5 shadow-xl transform group-hover:scale-105 transition-transform duration-300">
+              <div class="h-44 bg-gradient-to-br from-[#070E21] via-[#10224B] to-[#135E5B] p-5 relative overflow-hidden flex items-center justify-center border-b border-[#3A507B]/30">
+                <div class="w-full max-w-[215px] rounded-2xl bg-white/8 backdrop-blur-md border border-white/15 p-3.5 shadow-xl transform group-hover:scale-105 transition-transform duration-300">
                   <div class="flex items-center gap-1.5 mb-2.5">
                     <span class="w-2 h-2 rounded-full bg-rose-400"></span>
                     <span class="w-2 h-2 rounded-full bg-amber-400"></span>
-                    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-                    <span class="ml-auto text-[9px] font-mono font-bold text-emerald-300 bg-emerald-500/15 border border-emerald-400/25 px-1.5 py-0.5 rounded">GCP / Exabytes</span>
+                    <span class="w-2 h-2 rounded-full bg-[#17A57A]"></span>
+                    <span class="ml-auto text-[9px] font-mono font-bold text-emerald-200 bg-[#17A57A]/25 border border-[#17A57A]/40 px-1.5 py-0.5 rounded">GCP / Exabytes</span>
                   </div>
                   <div class="space-y-2">
-                    <div class="h-2.5 w-3/4 rounded bg-white/85"></div>
-                    <div class="h-2 w-full rounded bg-white/25"></div>
+                    <div class="h-2.5 w-3/4 rounded bg-white/80"></div>
+                    <div class="h-2 w-full rounded bg-white/20"></div>
                     <div class="grid grid-cols-2 gap-1.5 pt-1">
-                      <div class="h-8 rounded-xl bg-indigo-500/25 border border-indigo-300/30 flex items-center justify-center text-[10px] font-bold text-indigo-100">WordPress</div>
-                      <div class="h-8 rounded-xl bg-teal-500/25 border border-teal-300/30 flex items-center justify-center text-[10px] font-bold text-teal-100">Web Apps</div>
+                      <div class="h-8 rounded-xl bg-[#3A507B]/50 border border-white/20 flex items-center justify-center text-[10px] font-bold text-white">WordPress</div>
+                      <div class="h-8 rounded-xl bg-[#17A57A]/30 border border-[#17A57A]/45 flex items-center justify-center text-[10px] font-bold text-emerald-200">Web Apps</div>
                     </div>
                   </div>
                 </div>
@@ -266,51 +265,51 @@
 
               <div class="p-5 sm:p-6 flex-1 flex flex-col justify-between space-y-4">
                 <div class="space-y-2">
-                  <span class="inline-block px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100 text-[11px] font-semibold">
+                  <span class="inline-block px-2.5 py-1 rounded-full bg-[#162958] text-slate-200 border border-[#3A507B]/50 text-[11px] font-semibold">
                     Web &amp; Cloud Engineering
                   </span>
-                  <h2 class="font-display font-semibold text-lg sm:text-xl text-slate-900 leading-snug group-hover:text-indigo-600 transition">
+                  <h2 class="font-display font-semibold text-lg sm:text-xl text-white leading-snug group-hover:text-[#17A57A] transition">
                     WordPress, Web Apps &amp; Cloud Setup
                   </h2>
                 </div>
-                <div class="flex items-center gap-1.5 text-xs font-medium text-slate-500">
-                  <i class="ph-fill ph-cloud-check text-indigo-600 text-sm"></i>
+                <div class="flex items-center gap-1.5 text-xs font-medium text-slate-400">
+                  <i class="ph-fill ph-cloud-check text-[#17A57A] text-sm"></i>
                   <span>GCP &amp; Exabytes MY Ready</span>
                 </div>
               </div>
             </a>
 
-            <!-- Right Showcase Card: Deep Indigo-Teal Liquid Glass Card -->
-            <a href="#services" class="rounded-3xl bg-gradient-to-br from-indigo-900 via-indigo-800 to-teal-800 p-3.5 shadow-xl shadow-indigo-950/15 border border-indigo-700/40 flex flex-col justify-between group hover:-translate-y-1 transition-all duration-300">
+            <!-- Right Showcase Card: Brand Navy-Teal-Emerald Dark Liquid Glass Card -->
+            <a href="#services" class="rounded-3xl bg-gradient-to-br from-[#0F234B] via-[#135E5B] to-[#17A57A] p-3.5 shadow-xl shadow-black/40 border border-[#17A57A]/35 flex flex-col justify-between group hover:-translate-y-1 transition-all duration-300">
               <!-- Top Visual Area -->
               <div class="h-36 flex items-center justify-center relative px-2 pt-2">
                 <div class="grid grid-cols-2 gap-2.5 w-full transform group-hover:scale-105 transition-transform duration-300">
-                  <div class="rounded-2xl bg-white/12 backdrop-blur-md border border-white/20 p-3 text-white shadow-inner">
+                  <div class="rounded-2xl bg-[#070E21]/35 backdrop-blur-md border border-white/15 p-3 text-white shadow-inner">
                     <i class="ph-duotone ph-pen-nib text-2xl text-emerald-300"></i>
                     <p class="font-display font-bold text-xs mt-1.5">Logo &amp; Brand</p>
-                    <p class="text-[10px] text-indigo-200">Biz Cards &amp; Kit</p>
+                    <p class="text-[10px] text-emerald-100/80">Biz Cards &amp; Kit</p>
                   </div>
-                  <div class="rounded-2xl bg-white/12 backdrop-blur-md border border-white/20 p-3 text-white shadow-inner">
-                    <i class="ph-duotone ph-film-strip text-2xl text-sky-300"></i>
+                  <div class="rounded-2xl bg-[#070E21]/35 backdrop-blur-md border border-white/15 p-3 text-white shadow-inner">
+                    <i class="ph-duotone ph-film-strip text-2xl text-sky-200"></i>
                     <p class="font-display font-bold text-xs mt-1.5">Video &amp; Profile</p>
-                    <p class="text-[10px] text-indigo-200">Corporate Decks</p>
+                    <p class="text-[10px] text-emerald-100/80">Corporate Decks</p>
                   </div>
                 </div>
               </div>
 
-              <!-- Inner Frosted White Floating Card -->
-              <div class="bg-white/95 backdrop-blur-md rounded-2xl p-5 shadow-md space-y-2.5 relative">
-                <span class="inline-block px-2.5 py-0.5 rounded-full bg-teal-50 text-teal-700 border border-teal-100 text-[11px] font-semibold">
+              <!-- Inner Dark Frosted Floating Card -->
+              <div class="bg-[#070E21]/92 backdrop-blur-md border border-white/10 rounded-2xl p-5 shadow-md space-y-2.5 relative">
+                <span class="inline-block px-2.5 py-0.5 rounded-full bg-[#135E5B]/45 text-emerald-300 border border-[#17A57A]/40 text-[11px] font-semibold">
                   Creative Studio Division
                 </span>
-                <h2 class="font-display font-semibold text-lg sm:text-xl text-slate-900 leading-snug">
+                <h2 class="font-display font-semibold text-lg sm:text-xl text-white leading-snug">
                   Brand Identity, Graphics &amp; Video
                 </h2>
                 <div class="flex items-end justify-between gap-2 pt-1">
-                  <p class="text-xs text-slate-500 leading-relaxed">
+                  <p class="text-xs text-slate-400 leading-relaxed">
                     Corporate profiles, logos, business cards &amp; promo videos under one roof.
                   </p>
-                  <span class="w-9 h-9 rounded-full bg-indigo-600 group-hover:bg-teal-600 text-white flex items-center justify-center shrink-0 shadow-sm transition">
+                  <span class="w-9 h-9 rounded-full bg-[#17A57A] group-hover:bg-[#27C291] text-[#070E21] flex items-center justify-center shrink-0 shadow-sm transition">
                     <i class="ph-bold ph-arrow-up-right text-sm"></i>
                   </span>
                 </div>
@@ -323,84 +322,84 @@
       </div>
 
       <!-- =====================================================================
-           4-COLUMN LIQUID-GLASS SERVICE CARDS WITH REFINED JEWEL ACCENTS
+           4-COLUMN DARK LIQUID-GLASS SERVICE CARDS WITH BRAND LOGO ACCENTS
            ===================================================================== -->
       <div id="services" class="mt-16 sm:mt-20 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
 
-        <!-- Card 1: Indigo Accent -->
+        <!-- Card 1: Midnight Navy & Slate Accent -->
         <div class="glass-surface rounded-3xl overflow-hidden flex flex-col justify-between">
-          <div class="h-1.5 bg-gradient-to-r from-indigo-600 to-indigo-400"></div>
+          <div class="h-1.5 bg-gradient-to-r from-[#3A507B] to-[#7DD3FC]"></div>
           <div class="p-6 space-y-3 relative flex-1">
-            <i class="ph-duotone ph-browsers text-5xl text-indigo-500/10 absolute right-4 top-4 pointer-events-none"></i>
-            <h3 class="font-display font-semibold text-lg text-indigo-900 leading-snug relative z-10">
+            <i class="ph-duotone ph-browsers text-5xl text-white/5 absolute right-4 top-4 pointer-events-none"></i>
+            <h3 class="font-display font-semibold text-lg text-white leading-snug relative z-10">
               WordPress &amp; Corporate Sites
             </h3>
-            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed relative z-10">
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed relative z-10">
               Clean, fast, mobile-friendly websites for companies, NGOs, and associations—easy for your team to manage and update.
             </p>
           </div>
           <div class="px-6 pb-5">
-            <a href="#contact" onclick="preselectService('WordPress Website')" class="text-xs font-semibold text-indigo-600 hover:underline inline-flex items-center gap-1">
+            <a href="#contact" onclick="preselectService('WordPress Website')" class="text-xs font-semibold text-[#7DD3FC] hover:text-[#17A57A] hover:underline inline-flex items-center gap-1">
               <span>Select Service</span>
               <i class="ph-bold ph-arrow-right"></i>
             </a>
           </div>
         </div>
 
-        <!-- Card 2: Emerald Accent -->
+        <!-- Card 2: Emerald Mint Accent -->
         <div class="glass-surface rounded-3xl overflow-hidden flex flex-col justify-between">
-          <div class="h-1.5 bg-gradient-to-r from-emerald-500 to-teal-400"></div>
+          <div class="h-1.5 bg-gradient-to-r from-[#135E5B] to-[#17A57A]"></div>
           <div class="p-6 space-y-3 relative flex-1">
-            <i class="ph-duotone ph-cloud-arrow-up text-5xl text-emerald-500/10 absolute right-4 top-4 pointer-events-none"></i>
-            <h3 class="font-display font-semibold text-lg text-emerald-800 leading-snug relative z-10">
+            <i class="ph-duotone ph-cloud-arrow-up text-5xl text-[#17A57A]/10 absolute right-4 top-4 pointer-events-none"></i>
+            <h3 class="font-display font-semibold text-lg text-[#27C291] leading-snug relative z-10">
               GCP &amp; Exabytes MY Hosting
             </h3>
-            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed relative z-10">
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed relative z-10">
               End-to-end deployment on Google Cloud Platform (GCP) or managed domain, SSL &amp; email setup via Exabytes Malaysia.
             </p>
           </div>
           <div class="px-6 pb-5">
-            <a href="#hosting" class="text-xs font-semibold text-emerald-700 hover:underline inline-flex items-center gap-1">
+            <a href="#hosting" class="text-xs font-semibold text-[#27C291] hover:text-white hover:underline inline-flex items-center gap-1">
               <span>Compare Hosting</span>
               <i class="ph-bold ph-arrow-right"></i>
             </a>
           </div>
         </div>
 
-        <!-- Card 3: Sky Blue Accent -->
+        <!-- Card 3: Slate Blue Accent -->
         <div class="glass-surface rounded-3xl overflow-hidden flex flex-col justify-between">
-          <div class="h-1.5 bg-gradient-to-r from-sky-500 to-cyan-400"></div>
+          <div class="h-1.5 bg-gradient-to-r from-[#3A507B] to-[#17A57A]"></div>
           <div class="p-6 space-y-3 relative flex-1">
-            <i class="ph-duotone ph-app-window text-5xl text-sky-500/10 absolute right-4 top-4 pointer-events-none"></i>
-            <h3 class="font-display font-semibold text-lg text-sky-900 leading-snug relative z-10">
+            <i class="ph-duotone ph-app-window text-5xl text-white/5 absolute right-4 top-4 pointer-events-none"></i>
+            <h3 class="font-display font-semibold text-lg text-white leading-snug relative z-10">
               Custom Web Apps &amp; Trackers
             </h3>
-            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed relative z-10">
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed relative z-10">
               Any bespoke web app, live executive dashboard, operational tracker, or high-converting landing page built to your workflow.
             </p>
           </div>
           <div class="px-6 pb-5">
-            <a href="#contact" onclick="preselectService('Custom Web Application')" class="text-xs font-semibold text-sky-700 hover:underline inline-flex items-center gap-1">
+            <a href="#contact" onclick="preselectService('Custom Web Application')" class="text-xs font-semibold text-[#7DD3FC] hover:text-[#17A57A] hover:underline inline-flex items-center gap-1">
               <span>Build Custom App</span>
               <i class="ph-bold ph-arrow-right"></i>
             </a>
           </div>
         </div>
 
-        <!-- Card 4: Warm Coral-Rose Accent -->
+        <!-- Card 4: Mint-Navy Dual Accent -->
         <div class="glass-surface rounded-3xl overflow-hidden flex flex-col justify-between">
-          <div class="h-1.5 bg-gradient-to-r from-rose-500 to-amber-400"></div>
+          <div class="h-1.5 bg-gradient-to-r from-[#17A57A] to-[#7DD3FC]"></div>
           <div class="p-6 space-y-3 relative flex-1">
-            <i class="ph-duotone ph-palette text-5xl text-rose-500/10 absolute right-4 top-4 pointer-events-none"></i>
-            <h3 class="font-display font-semibold text-lg text-rose-800 leading-snug relative z-10">
+            <i class="ph-duotone ph-palette text-5xl text-[#17A57A]/10 absolute right-4 top-4 pointer-events-none"></i>
+            <h3 class="font-display font-semibold text-lg text-[#27C291] leading-snug relative z-10">
               Graphic, Video &amp; Brand Design
             </h3>
-            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed relative z-10">
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed relative z-10">
               Dedicated creative division for corporate profiles, logos, business cards, social graphics, and promotional video editing.
             </p>
           </div>
           <div class="px-6 pb-5">
-            <a href="#contact" onclick="preselectService('Corporate Profile & Pitch Deck')" class="text-xs font-semibold text-rose-700 hover:underline inline-flex items-center gap-1">
+            <a href="#contact" onclick="preselectService('Corporate Profile & Pitch Deck')" class="text-xs font-semibold text-[#27C291] hover:text-white hover:underline inline-flex items-center gap-1">
               <span>Enquire Design</span>
               <i class="ph-bold ph-arrow-right"></i>
             </a>
@@ -414,17 +413,17 @@
   <!-- =======================================================================
        3. FEATURED CLIENT WORK & CAPABILITIES SHOWCASE
        ======================================================================= -->
-  <section id="portfolio" class="py-16 sm:py-24 bg-slate-100/70 border-y border-slate-200/80">
+  <section id="portfolio" class="py-16 sm:py-24 bg-[#0B1633] border-y border-[#3A507B]/35">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
 
       <div class="max-w-3xl">
-        <span class="inline-block px-3.5 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100 text-xs font-semibold uppercase tracking-wider mb-3">
+        <span class="inline-block px-3.5 py-1 rounded-full bg-[#135E5B]/35 text-[#27C291] border border-[#17A57A]/40 text-xs font-semibold uppercase tracking-wider mb-3">
           Featured Work &amp; Capabilities
         </span>
-        <h2 class="font-display text-2xl sm:text-4xl font-semibold text-slate-900">
+        <h2 class="font-display text-2xl sm:text-4xl font-semibold text-white">
           Trusted by Malaysian Organizations &amp; Businesses
         </h2>
-        <p class="text-sm sm:text-base text-slate-600 mt-3 leading-relaxed">
+        <p class="text-sm sm:text-base text-slate-300 mt-3 leading-relaxed">
           From national associations and corporate companies to custom-engineered web systems, every project is built for clarity, reliability, and ease of use.
         </p>
       </div>
@@ -435,36 +434,36 @@
         <article class="glass-surface rounded-3xl p-6 sm:p-7 flex flex-col justify-between">
           <div class="space-y-4">
             <div class="flex items-center justify-between gap-2">
-              <span class="px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100 text-xs font-semibold">
+              <span class="px-3 py-1 rounded-full bg-[#162958] text-slate-200 border border-[#3A507B]/50 text-xs font-semibold">
                 National Association Portal
               </span>
               <a href="https://cyberconsumer.my/" target="_blank" rel="noopener noreferrer"
-                class="w-9 h-9 rounded-full bg-slate-100 hover:bg-indigo-600 text-slate-700 hover:text-white flex items-center justify-center transition"
+                class="w-9 h-9 rounded-full bg-[#162958] hover:bg-[#17A57A] text-white hover:text-[#070E21] flex items-center justify-center transition"
                 title="Visit cyberconsumer.my">
                 <i class="ph-bold ph-arrow-up-right text-base"></i>
               </a>
             </div>
 
             <div>
-              <h3 class="font-display text-xl font-semibold text-slate-900">
+              <h3 class="font-display text-xl font-semibold text-white">
                 Persatuan Pengguna Siber Malaysia (MCCA)
               </h3>
               <a href="https://cyberconsumer.my/" target="_blank" rel="noopener noreferrer"
-                class="text-xs font-semibold text-indigo-600 hover:underline inline-flex items-center gap-1 mt-1">
+                class="text-xs font-semibold text-[#7DD3FC] hover:text-[#17A57A] hover:underline inline-flex items-center gap-1 mt-1">
                 <span>cyberconsumer.my</span>
                 <i class="ph-bold ph-link-simple"></i>
               </a>
             </div>
 
-            <p class="text-sm text-slate-600 leading-relaxed">
+            <p class="text-sm text-slate-300 leading-relaxed">
               Official digital portal for the Malaysia Cyber Consumer Association—engineered for public awareness, cyber consumer advocacy, news publications, and high-visibility community engagement.
             </p>
           </div>
 
-          <div class="pt-6 mt-6 border-t border-slate-200/70 flex flex-wrap gap-1.5">
-            <span class="px-2.5 py-1 rounded-lg bg-white/90 border border-slate-200/70 text-slate-700 text-[11px] font-medium">WordPress Portal</span>
-            <span class="px-2.5 py-1 rounded-lg bg-white/90 border border-slate-200/70 text-slate-700 text-[11px] font-medium">Public Advocacy</span>
-            <span class="px-2.5 py-1 rounded-lg bg-white/90 border border-slate-200/70 text-slate-700 text-[11px] font-medium">SSL &amp; Speed</span>
+          <div class="pt-6 mt-6 border-t border-[#3A507B]/35 flex flex-wrap gap-1.5">
+            <span class="px-2.5 py-1 rounded-lg bg-[#070E21]/75 border border-[#3A507B]/40 text-slate-200 text-[11px] font-medium">WordPress Portal</span>
+            <span class="px-2.5 py-1 rounded-lg bg-[#070E21]/75 border border-[#3A507B]/40 text-slate-200 text-[11px] font-medium">Public Advocacy</span>
+            <span class="px-2.5 py-1 rounded-lg bg-[#070E21]/75 border border-[#3A507B]/40 text-slate-200 text-[11px] font-medium">SSL &amp; Speed</span>
           </div>
         </article>
 
@@ -472,36 +471,36 @@
         <article class="glass-surface rounded-3xl p-6 sm:p-7 flex flex-col justify-between">
           <div class="space-y-4">
             <div class="flex items-center justify-between gap-2">
-              <span class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200/80 text-xs font-semibold">
+              <span class="px-3 py-1 rounded-full bg-[#135E5B]/35 text-[#27C291] border border-[#17A57A]/40 text-xs font-semibold">
                 Corporate Website
               </span>
               <a href="https://kavron.my/" target="_blank" rel="noopener noreferrer"
-                class="w-9 h-9 rounded-full bg-slate-100 hover:bg-emerald-600 text-slate-700 hover:text-white flex items-center justify-center transition"
+                class="w-9 h-9 rounded-full bg-[#162958] hover:bg-[#17A57A] text-white hover:text-[#070E21] flex items-center justify-center transition"
                 title="Visit kavron.my">
                 <i class="ph-bold ph-arrow-up-right text-base"></i>
               </a>
             </div>
 
             <div>
-              <h3 class="font-display text-xl font-semibold text-slate-900">
+              <h3 class="font-display text-xl font-semibold text-white">
                 Kavron Synergy Sdn Bhd
               </h3>
               <a href="https://kavron.my/" target="_blank" rel="noopener noreferrer"
-                class="text-xs font-semibold text-emerald-700 hover:underline inline-flex items-center gap-1 mt-1">
+                class="text-xs font-semibold text-[#27C291] hover:text-white hover:underline inline-flex items-center gap-1 mt-1">
                 <span>kavron.my</span>
                 <i class="ph-bold ph-link-simple"></i>
               </a>
             </div>
 
-            <p class="text-sm text-slate-600 leading-relaxed">
+            <p class="text-sm text-slate-300 leading-relaxed">
               Modern corporate web presence for Kavron Synergy Sdn Bhd—structured to showcase corporate capabilities, build B2B trust, and provide seamless mobile-first navigation for partners and clients.
             </p>
           </div>
 
-          <div class="pt-6 mt-6 border-t border-slate-200/70 flex flex-wrap gap-1.5">
-            <span class="px-2.5 py-1 rounded-lg bg-white/90 border border-slate-200/70 text-slate-700 text-[11px] font-medium">Corporate Identity</span>
-            <span class="px-2.5 py-1 rounded-lg bg-white/90 border border-slate-200/70 text-slate-700 text-[11px] font-medium">Responsive UI</span>
-            <span class="px-2.5 py-1 rounded-lg bg-white/90 border border-slate-200/70 text-slate-700 text-[11px] font-medium">Managed Hosting</span>
+          <div class="pt-6 mt-6 border-t border-[#3A507B]/35 flex flex-wrap gap-1.5">
+            <span class="px-2.5 py-1 rounded-lg bg-[#070E21]/75 border border-[#3A507B]/40 text-slate-200 text-[11px] font-medium">Corporate Identity</span>
+            <span class="px-2.5 py-1 rounded-lg bg-[#070E21]/75 border border-[#3A507B]/40 text-slate-200 text-[11px] font-medium">Responsive UI</span>
+            <span class="px-2.5 py-1 rounded-lg bg-[#070E21]/75 border border-[#3A507B]/40 text-slate-200 text-[11px] font-medium">Managed Hosting</span>
           </div>
         </article>
 
@@ -509,36 +508,36 @@
         <article class="glass-surface rounded-3xl p-6 sm:p-7 flex flex-col justify-between">
           <div class="space-y-4">
             <div class="flex items-center justify-between gap-2">
-              <span class="px-3 py-1 rounded-full bg-sky-50 text-sky-800 border border-sky-200/80 text-xs font-semibold">
+              <span class="px-3 py-1 rounded-full bg-[#162958] text-[#7DD3FC] border border-[#3A507B]/50 text-xs font-semibold">
                 Bespoke Web Systems
               </span>
               <a href="#contact" onclick="preselectService('Custom Web Application')"
-                class="w-9 h-9 rounded-full bg-slate-900 hover:bg-indigo-600 text-white flex items-center justify-center transition"
+                class="w-9 h-9 rounded-full bg-[#17A57A] hover:bg-[#27C291] text-[#070E21] flex items-center justify-center transition"
                 title="Enquire Custom Web System">
                 <i class="ph-bold ph-arrow-up-right text-base"></i>
               </a>
             </div>
 
             <div>
-              <h3 class="font-display text-xl font-semibold text-slate-900">
+              <h3 class="font-display text-xl font-semibold text-white">
                 Web Apps, Dashboards, Trackers &amp; Landing Pages
               </h3>
               <a href="#contact" onclick="preselectService('Custom Web Application')"
-                class="text-xs font-semibold text-sky-700 hover:underline inline-flex items-center gap-1 mt-1">
+                class="text-xs font-semibold text-[#7DD3FC] hover:text-[#17A57A] hover:underline inline-flex items-center gap-1 mt-1">
                 <span>Request a Custom Build</span>
                 <i class="ph-bold ph-arrow-right"></i>
               </a>
             </div>
 
-            <p class="text-sm text-slate-600 leading-relaxed">
+            <p class="text-sm text-slate-300 leading-relaxed">
               Need more than a standard website? We engineer custom web applications, executive KPI dashboards, operational trackers, and high-converting landing pages with secure logins, real-time cloud databases, and automated Excel/CSV reporting.
             </p>
           </div>
 
-          <div class="pt-6 mt-6 border-t border-slate-200/70 flex flex-wrap gap-1.5">
-            <span class="px-2.5 py-1 rounded-lg bg-white/90 border border-slate-200/70 text-slate-700 text-[11px] font-medium">Web Apps &amp; Trackers</span>
-            <span class="px-2.5 py-1 rounded-lg bg-white/90 border border-slate-200/70 text-slate-700 text-[11px] font-medium">Live Dashboards</span>
-            <span class="px-2.5 py-1 rounded-lg bg-white/90 border border-slate-200/70 text-slate-700 text-[11px] font-medium">Landing Pages</span>
+          <div class="pt-6 mt-6 border-t border-[#3A507B]/35 flex flex-wrap gap-1.5">
+            <span class="px-2.5 py-1 rounded-lg bg-[#070E21]/75 border border-[#3A507B]/40 text-slate-200 text-[11px] font-medium">Web Apps &amp; Trackers</span>
+            <span class="px-2.5 py-1 rounded-lg bg-[#070E21]/75 border border-[#3A507B]/40 text-slate-200 text-[11px] font-medium">Live Dashboards</span>
+            <span class="px-2.5 py-1 rounded-lg bg-[#070E21]/75 border border-[#3A507B]/40 text-slate-200 text-[11px] font-medium">Landing Pages</span>
           </div>
         </article>
 
@@ -549,17 +548,17 @@
   <!-- =======================================================================
        4. HOSTING ARCHITECTURE COMPARISON (EXABYTES MY VS GOOGLE CLOUD GCP)
        ======================================================================= -->
-  <section id="hosting" class="py-16 sm:py-24 bg-white border-b border-slate-200/80">
+  <section id="hosting" class="py-16 sm:py-24 bg-[#070E21] border-b border-[#3A507B]/35">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
 
       <div class="max-w-3xl">
-        <span class="inline-block px-3.5 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100 text-xs font-semibold uppercase tracking-wider mb-3">
+        <span class="inline-block px-3.5 py-1 rounded-full bg-[#162958] text-[#7DD3FC] border border-[#3A507B]/50 text-xs font-semibold uppercase tracking-wider mb-3">
           Flexible Infrastructure
         </span>
-        <h2 class="font-display text-2xl sm:text-4xl font-semibold text-slate-900">
+        <h2 class="font-display text-2xl sm:text-4xl font-semibold text-white">
           Choose the Right Hosting Setup for Your Organization
         </h2>
-        <p class="text-sm sm:text-base text-slate-600 mt-3 leading-relaxed">
+        <p class="text-sm sm:text-base text-slate-300 mt-3 leading-relaxed">
           We handle domain registration, SSL certificates, business email, and server configuration end-to-end—on either Exabytes Malaysia or Google Cloud Platform.
         </p>
       </div>
@@ -569,30 +568,30 @@
         <!-- Option A: Exabytes Malaysia -->
         <div class="glass-surface rounded-3xl overflow-hidden flex flex-col justify-between">
           <div>
-            <div class="h-1.5 bg-gradient-to-r from-indigo-600 to-sky-500"></div>
+            <div class="h-1.5 bg-gradient-to-r from-[#3A507B] to-[#7DD3FC]"></div>
             <div class="p-6 sm:p-8 space-y-4">
               <div class="flex items-center justify-between">
-                <span class="px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-semibold uppercase tracking-wider">
+                <span class="px-3 py-1 rounded-full bg-[#162958] text-slate-200 border border-[#3A507B]/50 text-xs font-semibold uppercase tracking-wider">
                   Ideal for SMEs &amp; Corporate Sites
                 </span>
-                <i class="ph-duotone ph-buildings text-2xl text-indigo-600"></i>
+                <i class="ph-duotone ph-buildings text-2xl text-[#7DD3FC]"></i>
               </div>
-              <h3 class="font-display text-2xl font-semibold text-slate-900">Exabytes Malaysia + WordPress</h3>
-              <p class="text-sm text-slate-600 leading-relaxed">
+              <h3 class="font-display text-2xl font-semibold text-white">Exabytes Malaysia + WordPress</h3>
+              <p class="text-sm text-slate-300 leading-relaxed">
                 Fast, straightforward deployment using Malaysia's leading hosting provider. Best for company websites, associations, and businesses that prefer local billing and easy renewal.
               </p>
-              <ul class="space-y-2.5 text-sm text-slate-700 pt-2">
-                <li class="flex items-center gap-2.5"><i class="ph-bold ph-check-circle text-indigo-600 text-base"></i> <span>`.my` / `.com.my` / `.com` Domain Registration</span></li>
-                <li class="flex items-center gap-2.5"><i class="ph-bold ph-check-circle text-indigo-600 text-base"></i> <span>Managed WordPress Hosting &amp; Free SSL</span></li>
-                <li class="flex items-center gap-2.5"><i class="ph-bold ph-check-circle text-indigo-600 text-base"></i> <span>Official Company Email Accounts (`name@company.my`)</span></li>
-                <li class="flex items-center gap-2.5"><i class="ph-bold ph-check-circle text-indigo-600 text-base"></i> <span>Predictable Annual Renewal &amp; Local MY Support</span></li>
+              <ul class="space-y-2.5 text-sm text-slate-200 pt-2">
+                <li class="flex items-center gap-2.5"><i class="ph-bold ph-check-circle text-[#7DD3FC] text-base"></i> <span>`.my` / `.com.my` / `.com` Domain Registration</span></li>
+                <li class="flex items-center gap-2.5"><i class="ph-bold ph-check-circle text-[#7DD3FC] text-base"></i> <span>Managed WordPress Hosting &amp; Free SSL</span></li>
+                <li class="flex items-center gap-2.5"><i class="ph-bold ph-check-circle text-[#7DD3FC] text-base"></i> <span>Official Company Email Accounts (`name@company.my`)</span></li>
+                <li class="flex items-center gap-2.5"><i class="ph-bold ph-check-circle text-[#7DD3FC] text-base"></i> <span>Predictable Annual Renewal &amp; Local MY Support</span></li>
               </ul>
             </div>
           </div>
 
           <div class="px-6 sm:px-8 pb-7">
             <a href="#contact" onclick="preselectService('Website + Exabytes MY Hosting')"
-              class="block w-full py-3.5 px-5 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white font-display font-semibold text-sm text-center shadow-md shadow-indigo-600/15 transition">
+              class="block w-full py-3.5 px-5 rounded-xl bg-[#3A507B] hover:bg-[#496499] text-white font-display font-semibold text-sm text-center shadow-md shadow-black/25 transition">
               Enquire Exabytes Package
             </a>
           </div>
@@ -601,30 +600,30 @@
         <!-- Option B: Google Cloud Platform (GCP) -->
         <div class="glass-surface rounded-3xl overflow-hidden flex flex-col justify-between">
           <div>
-            <div class="h-1.5 bg-gradient-to-r from-emerald-500 to-teal-400"></div>
+            <div class="h-1.5 bg-gradient-to-r from-[#135E5B] to-[#17A57A]"></div>
             <div class="p-6 sm:p-8 space-y-4">
               <div class="flex items-center justify-between">
-                <span class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 text-xs font-semibold uppercase tracking-wider">
+                <span class="px-3 py-1 rounded-full bg-[#135E5B]/35 text-[#27C291] border border-[#17A57A]/40 text-xs font-semibold uppercase tracking-wider">
                   High Performance &amp; Custom Scale
                 </span>
-                <i class="ph-duotone ph-cloud text-2xl text-emerald-600"></i>
+                <i class="ph-duotone ph-cloud text-2xl text-[#17A57A]"></i>
               </div>
-              <h3 class="font-display text-2xl font-semibold text-slate-900">End-to-End Google Cloud (GCP)</h3>
-              <p class="text-sm text-slate-600 leading-relaxed">
+              <h3 class="font-display text-2xl font-semibold text-white">End-to-End Google Cloud (GCP)</h3>
+              <p class="text-sm text-slate-300 leading-relaxed">
                 Full cloud infrastructure engineered on Google Cloud Platform. Built for high-traffic portals, custom web applications, dedicated compute instances, and maximum speed.
               </p>
-              <ul class="space-y-2.5 text-sm text-slate-700 pt-2">
-                <li class="flex items-center gap-2.5"><i class="ph-bold ph-check-circle text-emerald-600 text-base"></i> <span>Dedicated GCP Compute Engine / Cloud Architecture</span></li>
-                <li class="flex items-center gap-2.5"><i class="ph-bold ph-check-circle text-emerald-600 text-base"></i> <span>Singapore / Southeast Asia Low-Latency Region</span></li>
-                <li class="flex items-center gap-2.5"><i class="ph-bold ph-check-circle text-emerald-600 text-base"></i> <span>Automated Backups, Firewall Hardening &amp; SSL</span></li>
-                <li class="flex items-center gap-2.5"><i class="ph-bold ph-check-circle text-emerald-600 text-base"></i> <span>Seamless Support for Custom Web Apps &amp; APIs</span></li>
+              <ul class="space-y-2.5 text-sm text-slate-200 pt-2">
+                <li class="flex items-center gap-2.5"><i class="ph-bold ph-check-circle text-[#17A57A] text-base"></i> <span>Dedicated GCP Compute Engine / Cloud Architecture</span></li>
+                <li class="flex items-center gap-2.5"><i class="ph-bold ph-check-circle text-[#17A57A] text-base"></i> <span>Singapore / Southeast Asia Low-Latency Region</span></li>
+                <li class="flex items-center gap-2.5"><i class="ph-bold ph-check-circle text-[#17A57A] text-base"></i> <span>Automated Backups, Firewall Hardening &amp; SSL</span></li>
+                <li class="flex items-center gap-2.5"><i class="ph-bold ph-check-circle text-[#17A57A] text-base"></i> <span>Seamless Support for Custom Web Apps &amp; APIs</span></li>
               </ul>
             </div>
           </div>
 
           <div class="px-6 sm:px-8 pb-7">
             <a href="#contact" onclick="preselectService('End-to-End Google Cloud (GCP) Setup')"
-              class="block w-full py-3.5 px-5 rounded-full bg-slate-900 hover:bg-emerald-600 text-white font-display font-semibold text-sm text-center shadow-md transition">
+              class="block w-full py-3.5 px-5 rounded-xl bg-[#17A57A] hover:bg-[#27C291] text-[#070E21] font-display font-bold text-sm text-center shadow-md shadow-[#17A57A]/20 transition">
               Enquire GCP Cloud Setup
             </a>
           </div>
@@ -641,41 +640,41 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
 
-        <!-- Left Column: Friendly Process Overview & Privacy-Safe Redirect Buttons -->
+        <!-- Left Column: Friendly Process Overview -->
         <div class="lg:col-span-5 space-y-6">
           <div>
-            <span class="inline-block px-3.5 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100 text-xs font-semibold uppercase tracking-wider mb-3">
+            <span class="inline-block px-3.5 py-1 rounded-full bg-[#135E5B]/35 text-[#27C291] border border-[#17A57A]/40 text-xs font-semibold uppercase tracking-wider mb-3">
               Let's Discuss Your Project
             </span>
-            <h2 class="font-display text-2xl sm:text-4xl font-semibold text-slate-900">
+            <h2 class="font-display text-2xl sm:text-4xl font-semibold text-white">
               Ready to Build Your Website or Brand Identity?
             </h2>
-            <p class="text-sm sm:text-base text-slate-600 mt-3 leading-relaxed">
+            <p class="text-sm sm:text-base text-slate-300 mt-3 leading-relaxed">
               Select the services you need in the brief form and send your inquiry directly via WhatsApp or Email—no phone numbers or email addresses are exposed publicly on this page.
             </p>
           </div>
 
           <!-- 3-Step Clear Workflow -->
-          <div class="glass-surface rounded-3xl p-5 sm:p-6 space-y-4 text-xs sm:text-sm text-slate-700">
+          <div class="glass-surface rounded-3xl p-5 sm:p-6 space-y-4 text-xs sm:text-sm text-slate-200">
             <div class="flex items-start gap-3">
-              <span class="w-7 h-7 rounded-full bg-indigo-600 text-white font-extrabold text-xs flex items-center justify-center shrink-0 mt-0.5">1</span>
+              <span class="w-7 h-7 rounded-full bg-[#162958] border border-[#3A507B] text-white font-extrabold text-xs flex items-center justify-center shrink-0 mt-0.5">1</span>
               <div>
-                <strong class="text-slate-900 block">Share Your Requirements</strong>
-                <span class="text-slate-500 text-xs">Tell us your goals, timeline &amp; preferred hosting (GCP or Exabytes MY).</span>
+                <strong class="text-white block">Share Your Requirements</strong>
+                <span class="text-slate-400 text-xs">Tell us your goals, timeline &amp; preferred hosting (GCP or Exabytes MY).</span>
               </div>
             </div>
             <div class="flex items-start gap-3">
-              <span class="w-7 h-7 rounded-full bg-sky-500 text-white font-extrabold text-xs flex items-center justify-center shrink-0 mt-0.5">2</span>
+              <span class="w-7 h-7 rounded-full bg-[#3A507B] text-white font-extrabold text-xs flex items-center justify-center shrink-0 mt-0.5">2</span>
               <div>
-                <strong class="text-slate-900 block">Receive a Transparent Quote</strong>
-                <span class="text-slate-500 text-xs">Clear scope covering web development, cloud setup &amp; creative design.</span>
+                <strong class="text-white block">Receive a Transparent Quote</strong>
+                <span class="text-slate-400 text-xs">Clear scope covering web development, cloud setup &amp; creative design.</span>
               </div>
             </div>
             <div class="flex items-start gap-3">
-              <span class="w-7 h-7 rounded-full bg-emerald-500 text-white font-extrabold text-xs flex items-center justify-center shrink-0 mt-0.5">3</span>
+              <span class="w-7 h-7 rounded-full bg-[#17A57A] text-[#070E21] font-extrabold text-xs flex items-center justify-center shrink-0 mt-0.5">3</span>
               <div>
-                <strong class="text-slate-900 block">Design, Build &amp; Launch</strong>
-                <span class="text-slate-500 text-xs">End-to-end delivery from domain &amp; SSL to corporate profile &amp; handover.</span>
+                <strong class="text-white block">Design, Build &amp; Launch</strong>
+                <span class="text-slate-400 text-xs">End-to-end delivery from domain &amp; SSL to corporate profile &amp; handover.</span>
               </div>
             </div>
           </div>
@@ -685,67 +684,67 @@
         <div class="lg:col-span-7">
           <div class="glass-surface rounded-3xl p-6 sm:p-8 space-y-5">
             <div>
-              <h3 class="font-display text-xl font-semibold text-slate-900">Quick Project Brief</h3>
-              <p class="text-xs sm:text-sm text-slate-500 mt-1">Tap the services you need and launch WhatsApp or Email with your brief ready.</p>
+              <h3 class="font-display text-xl font-semibold text-white">Quick Project Brief</h3>
+              <p class="text-xs sm:text-sm text-slate-400 mt-1">Tap the services you need and launch WhatsApp or Email with your brief ready.</p>
             </div>
 
             <form id="projectBriefForm" onsubmit="return false;" class="space-y-4">
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label for="clientName" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Your Name *</label>
+                  <label for="clientName" class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">Your Name *</label>
                   <input type="text" id="clientName" required placeholder="e.g., Encik Ahmad / Sarah"
-                    class="w-full px-4 py-3 rounded-2xl border border-slate-200/90 bg-white/80 focus:bg-white text-sm font-semibold text-slate-900 focus:outline-none focus:border-indigo-600 transition" />
+                    class="w-full px-4 py-3 rounded-2xl border border-[#3A507B]/50 bg-[#070E21]/80 focus:bg-[#070E21] text-sm font-semibold text-white placeholder:text-slate-500 focus:outline-none focus:border-[#17A57A] transition" />
                 </div>
                 <div>
-                  <label for="clientOrg" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Company / Organization</label>
+                  <label for="clientOrg" class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">Company / Organization</label>
                   <input type="text" id="clientOrg" placeholder="e.g., Sdn Bhd / Association / Startup"
-                    class="w-full px-4 py-3 rounded-2xl border border-slate-200/90 bg-white/80 focus:bg-white text-sm font-semibold text-slate-900 focus:outline-none focus:border-indigo-600 transition" />
+                    class="w-full px-4 py-3 rounded-2xl border border-[#3A507B]/50 bg-[#070E21]/80 focus:bg-[#070E21] text-sm font-semibold text-white placeholder:text-slate-500 focus:outline-none focus:border-[#17A57A] transition" />
                 </div>
               </div>
 
               <!-- Multi-Select Service Chips -->
               <div>
-                <span class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">Services Interested In (Tap to Select)</span>
+                <span class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-2">Services Interested In (Tap to Select)</span>
                 <div id="serviceChipsContainer" class="flex flex-wrap gap-2">
-                  <button type="button" data-service="WordPress Website" class="service-chip px-3.5 py-2 rounded-full border border-slate-200/90 bg-white/80 text-xs font-bold text-slate-700 hover:border-indigo-500 transition">
+                  <button type="button" data-service="WordPress Website" class="service-chip px-3.5 py-2 rounded-full border border-[#3A507B]/50 bg-[#070E21]/75 text-xs font-bold text-slate-200 hover:border-[#17A57A] transition">
                     🌐 WordPress Website
                   </button>
-                  <button type="button" data-service="End-to-End Google Cloud (GCP) Setup" class="service-chip px-3.5 py-2 rounded-full border border-slate-200/90 bg-white/80 text-xs font-bold text-slate-700 hover:border-indigo-500 transition">
+                  <button type="button" data-service="End-to-End Google Cloud (GCP) Setup" class="service-chip px-3.5 py-2 rounded-full border border-[#3A507B]/50 bg-[#070E21]/75 text-xs font-bold text-slate-200 hover:border-[#17A57A] transition">
                     ☁️ Google Cloud (GCP)
                   </button>
-                  <button type="button" data-service="Website + Exabytes MY Hosting" class="service-chip px-3.5 py-2 rounded-full border border-slate-200/90 bg-white/80 text-xs font-bold text-slate-700 hover:border-indigo-500 transition">
+                  <button type="button" data-service="Website + Exabytes MY Hosting" class="service-chip px-3.5 py-2 rounded-full border border-[#3A507B]/50 bg-[#070E21]/75 text-xs font-bold text-slate-200 hover:border-[#17A57A] transition">
                     🇲🇾 Exabytes MY Hosting
                   </button>
-                  <button type="button" data-service="Custom Web Application" class="service-chip px-3.5 py-2 rounded-full border border-slate-200/90 bg-white/80 text-xs font-bold text-slate-700 hover:border-indigo-500 transition">
+                  <button type="button" data-service="Custom Web Application" class="service-chip px-3.5 py-2 rounded-full border border-[#3A507B]/50 bg-[#070E21]/75 text-xs font-bold text-slate-200 hover:border-[#17A57A] transition">
                     ⚡ Web App / Dashboard
                   </button>
-                  <button type="button" data-service="Corporate Profile & Pitch Deck" class="service-chip px-3.5 py-2 rounded-full border border-slate-200/90 bg-white/80 text-xs font-bold text-slate-700 hover:border-indigo-500 transition">
+                  <button type="button" data-service="Corporate Profile & Pitch Deck" class="service-chip px-3.5 py-2 rounded-full border border-[#3A507B]/50 bg-[#070E21]/75 text-xs font-bold text-slate-200 hover:border-[#17A57A] transition">
                     📄 Corporate Profile
                   </button>
-                  <button type="button" data-service="Logo & Business Cards" class="service-chip px-3.5 py-2 rounded-full border border-slate-200/90 bg-white/80 text-xs font-bold text-slate-700 hover:border-indigo-500 transition">
+                  <button type="button" data-service="Logo & Business Cards" class="service-chip px-3.5 py-2 rounded-full border border-[#3A507B]/50 bg-[#070E21]/75 text-xs font-bold text-slate-200 hover:border-[#17A57A] transition">
                     🎨 Logo &amp; Biz Cards
                   </button>
-                  <button type="button" data-service="Graphic & Video Editing" class="service-chip px-3.5 py-2 rounded-full border border-slate-200/90 bg-white/80 text-xs font-bold text-slate-700 hover:border-indigo-500 transition">
+                  <button type="button" data-service="Graphic & Video Editing" class="service-chip px-3.5 py-2 rounded-full border border-[#3A507B]/50 bg-[#070E21]/75 text-xs font-bold text-slate-200 hover:border-[#17A57A] transition">
                     🎬 Graphic &amp; Video
                   </button>
                 </div>
               </div>
 
               <div>
-                <label for="clientNotes" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Project Details / Timeline</label>
+                <label for="clientNotes" class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">Project Details / Timeline</label>
                 <textarea id="clientNotes" rows="3" placeholder="Tell us briefly about your goals, target launch date, or reference websites..."
-                  class="w-full px-4 py-3 rounded-2xl border border-slate-200/90 bg-white/80 focus:bg-white text-sm text-slate-900 focus:outline-none focus:border-indigo-600 transition"></textarea>
+                  class="w-full px-4 py-3 rounded-2xl border border-[#3A507B]/50 bg-[#070E21]/80 focus:bg-[#070E21] text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-[#17A57A] transition"></textarea>
               </div>
 
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                 <button type="button" onclick="sendBriefViaWhatsApp()"
-                  class="py-3.5 px-5 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white font-display font-semibold text-sm shadow-md shadow-emerald-600/20 transition inline-flex items-center justify-center gap-2">
+                  class="py-3.5 px-5 rounded-xl bg-[#17A57A] hover:bg-[#27C291] text-[#070E21] font-display font-bold text-sm shadow-md shadow-[#17A57A]/20 transition inline-flex items-center justify-center gap-2">
                   <i class="ph-fill ph-whatsapp-logo text-lg"></i>
                   <span>Send via WhatsApp</span>
                 </button>
 
                 <button type="button" onclick="sendBriefViaEmail()"
-                  class="py-3.5 px-5 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white font-display font-semibold text-sm shadow-md shadow-indigo-600/20 transition inline-flex items-center justify-center gap-2">
+                  class="py-3.5 px-5 rounded-xl bg-[#162958] hover:bg-[#3A507B] border border-[#3A507B]/60 text-white font-display font-semibold text-sm shadow-md shadow-black/25 transition inline-flex items-center justify-center gap-2">
                   <i class="ph-bold ph-paper-plane-tilt text-base"></i>
                   <span>Send via Email</span>
                 </button>
@@ -759,177 +758,49 @@
   </section>
 
   <!-- =======================================================================
-       6. CLEAN FOOTER WITH DISCREET BOTTOM-ONLY APP LAUNCHER
+       6. DARK FOOTER
        ======================================================================= -->
-  <footer class="bg-white text-slate-500 border-t border-slate-200/80">
+  <footer class="bg-[#050A18] text-slate-400 border-t border-[#3A507B]/35">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 flex flex-col sm:flex-row items-center justify-between gap-6">
       <div class="flex items-center gap-3">
         <img src="./logo.png" alt="AnnuarFaiz Logo"
           onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
           class="h-9 w-auto object-contain rounded-xl shrink-0" />
-        <div style="display:none;" class="w-9 h-9 rounded-2xl bg-gradient-to-br from-indigo-600 to-teal-500 text-white items-center justify-center shrink-0">
+        <div style="display:none;" class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#0D1B3E] to-[#17A57A] text-white items-center justify-center shrink-0">
           <svg class="w-5 h-5" viewBox="0 0 64 64" fill="none">
             <path d="M18 46L32 16L46 46M23 36H41" stroke="currentColor" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
-            <circle cx="48" cy="18" r="4.5" fill="#34D399"/>
+            <circle cx="48" cy="18" r="4.5" fill="#17A57A"/>
           </svg>
         </div>
         <div>
-          <span class="font-display font-bold text-slate-900 text-base block leading-none">Annuar<span class="text-indigo-600">Faiz</span></span>
-          <span class="text-xs text-slate-500 mt-1 block">Web Engineering, Cloud &amp; Creative Studio · Malaysia</span>
+          <span class="font-display font-bold text-white text-base block leading-none">Annuar<span class="text-[#17A57A]">Faiz</span></span>
+          <span class="text-xs text-slate-400 mt-1 block">Web Engineering, Cloud &amp; Creative Studio · Malaysia</span>
         </div>
       </div>
 
-      <div class="flex flex-wrap items-center justify-center gap-6 text-xs font-bold text-slate-600">
-        <a href="#services" class="hover:text-indigo-600 transition">Services</a>
-        <a href="#portfolio" class="hover:text-indigo-600 transition">Client Work</a>
-        <a href="#hosting" class="hover:text-indigo-600 transition">GCP &amp; Exabytes</a>
-        <button type="button" onclick="openAppLauncherModal()" title="Workspace Portal" aria-label="Workspace Portal"
-          class="text-slate-400 hover:text-indigo-600 transition inline-flex items-center">
-          <i class="ph-bold ph-dots-nine text-lg"></i>
-        </button>
+      <div class="flex flex-wrap items-center justify-center gap-6 text-xs font-bold text-slate-300">
+        <a href="#services" class="hover:text-[#17A57A] transition">Services</a>
+        <a href="#portfolio" class="hover:text-[#17A57A] transition">Client Work</a>
+        <a href="#hosting" class="hover:text-[#17A57A] transition">GCP &amp; Exabytes</a>
+        <a href="#contact" class="hover:text-[#17A57A] transition">Contact</a>
       </div>
 
-      <p class="text-xs text-slate-400">&copy; 2026 AnnuarFaiz. All rights reserved.</p>
+      <p class="text-xs text-slate-500">&copy; 2026 AnnuarFaiz. All rights reserved.</p>
     </div>
   </footer>
 
   <!-- =======================================================================
-       7. PIN-PROTECTED APP LAUNCHER POPUP MODAL (BOTTOM-ONLY TRIGGER)
-       ======================================================================= -->
-  <div id="appLauncherModal" onclick="closeAppLauncherModal()" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div onclick="event.stopPropagation()" class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl border border-slate-200 shadow-2xl overflow-hidden modal-animate">
-
-      <!-- Modal Header -->
-      <div class="bg-gradient-to-r from-indigo-900 via-indigo-700 to-teal-700 px-6 py-5 text-white flex items-center justify-between">
-        <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-white/15 border border-white/25 text-white flex items-center justify-center">
-            <i id="launcherHeaderIcon" class="ph-duotone ph-lock-key text-xl"></i>
-          </div>
-          <div>
-            <h3 class="font-display font-semibold text-lg leading-tight">AnnuarFaiz App Portal</h3>
-            <p id="launcherHeaderSub" class="text-xs text-indigo-100 mt-0.5">Enter workspace passcode to unlock apps</p>
-          </div>
-        </div>
-        <button type="button" onclick="closeAppLauncherModal()" aria-label="Close App Launcher"
-          class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition">
-          <i class="ph-bold ph-x text-base"></i>
-        </button>
-      </div>
-
-      <!-- STEP 1: PIN / Passcode Gate -->
-      <form id="appLauncherPinGate" onsubmit="verifyLauncherPin(event)" class="p-6 space-y-4 bg-slate-50">
-        <div>
-          <label for="launcherPinInput" class="block text-xs font-extrabold uppercase tracking-wider text-slate-700 mb-1.5">
-            Access PIN / Password
-          </label>
-          <div class="relative">
-            <input type="password" id="launcherPinInput" autocomplete="off" spellcheck="false" placeholder="Enter portal PIN..."
-              class="w-full pl-4 pr-11 py-3.5 rounded-2xl border-2 border-slate-300 bg-white font-mono text-base font-bold text-slate-900 tracking-widest focus:outline-none focus:border-indigo-600 transition" />
-            <button type="button" onclick="toggleLauncherPinVisibility()" aria-label="Show or hide PIN"
-              class="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 text-slate-400 hover:text-slate-700">
-              <i id="launcherPinEye" class="ph-bold ph-eye text-base"></i>
-            </button>
-          </div>
-          <p id="launcherPinError" class="hidden mt-2 text-xs font-bold text-rose-600 flex items-center gap-1.5">
-            <i class="ph-fill ph-warning-circle"></i>
-            <span>Incorrect passcode. Please try again.</span>
-          </p>
-        </div>
-
-        <button type="submit"
-          class="w-full py-3.5 px-5 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white font-display font-semibold text-sm shadow-md shadow-indigo-600/20 transition inline-flex items-center justify-center gap-2">
-          <i class="ph-bold ph-lock-open text-base"></i>
-          <span>Unlock Workspaces</span>
-        </button>
-      </form>
-
-      <!-- STEP 2: Unlocked App Links -->
-      <div id="appLauncherUnlockedList" class="hidden p-6 space-y-3.5 bg-slate-50">
-
-        <!-- App 1: Hafazan Tracker -->
-        <a id="appLinkHafazan" href="#"
-          class="group block p-4 sm:p-5 rounded-2xl bg-white hover:bg-emerald-50/50 border-2 border-slate-200 hover:border-emerald-600 transition shadow-2xs">
-          <div class="flex items-center justify-between gap-4">
-            <div class="flex items-center gap-4 min-w-0">
-              <div class="w-12 h-12 rounded-2xl bg-emerald-900 text-amber-300 flex items-center justify-center shrink-0 shadow-sm">
-                <i class="ph-duotone ph-book-open-text text-2xl"></i>
-              </div>
-              <div class="min-w-0">
-                <div class="flex items-center gap-2">
-                  <h4 class="font-display font-semibold text-base text-slate-900 group-hover:text-emerald-900 truncate">Hafazan Tracker</h4>
-                  <span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-900 text-[10px] font-bold uppercase">Student / Admin</span>
-                </div>
-                <p class="text-xs text-slate-500 mt-0.5 line-clamp-1">Saba, Pra Saba, Mukhtar &amp; Murojaah 114-Surah cloud tracker</p>
-              </div>
-            </div>
-            <div class="w-9 h-9 rounded-full bg-slate-100 group-hover:bg-emerald-700 text-slate-600 group-hover:text-white flex items-center justify-center shrink-0 transition">
-              <i class="ph-bold ph-arrow-right text-sm"></i>
-            </div>
-          </div>
-        </a>
-
-        <!-- App 2: Productivity Tracker -->
-        <a id="appLinkProductivity" href="#"
-          class="group block p-4 sm:p-5 rounded-2xl bg-white hover:bg-indigo-50/50 border-2 border-slate-200 hover:border-indigo-600 transition shadow-2xs">
-          <div class="flex items-center justify-between gap-4">
-            <div class="flex items-center gap-4 min-w-0">
-              <div class="w-12 h-12 rounded-2xl bg-indigo-950 text-indigo-300 flex items-center justify-center shrink-0 shadow-sm">
-                <i class="ph-duotone ph-chart-line-up text-2xl"></i>
-              </div>
-              <div class="min-w-0">
-                <div class="flex items-center gap-2">
-                  <h4 class="font-display font-semibold text-base text-slate-900 group-hover:text-indigo-900 truncate">Productivity Tracker</h4>
-                  <span class="px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-900 text-[10px] font-bold uppercase">Authorized Login</span>
-                </div>
-                <p class="text-xs text-slate-500 mt-0.5 line-clamp-1">Portfolio utilization, capacity analytics &amp; executive timesheets</p>
-              </div>
-            </div>
-            <div class="w-9 h-9 rounded-full bg-slate-100 group-hover:bg-indigo-600 text-slate-600 group-hover:text-white flex items-center justify-center shrink-0 transition">
-              <i class="ph-bold ph-arrow-right text-sm"></i>
-            </div>
-          </div>
-        </a>
-
-      </div>
-
-      <!-- Modal Footer -->
-      <div class="px-6 py-3.5 bg-white border-t border-slate-200 flex items-center justify-between text-xs text-slate-500">
-        <span class="inline-flex items-center gap-1.5">
-          <i class="ph-fill ph-shield-check text-emerald-600"></i>
-          <span>Protected Workspace Gateway</span>
-        </span>
-        <div class="flex items-center gap-3">
-          <button type="button" id="btnLockLauncher" onclick="lockAppLauncher()" class="hidden font-bold text-rose-600 hover:underline">Lock</button>
-          <button type="button" onclick="closeAppLauncherModal()" class="font-bold text-slate-700 hover:text-slate-950">Close</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- =======================================================================
-       8. INTERACTIVE JAVASCRIPT (MODAL, SERVICE CHIPS, WHATSAPP/EMAIL REDIRECTS)
+       7. INTERACTIVE JAVASCRIPT (MOBILE NAV, SERVICE CHIPS, WHATSAPP/EMAIL REDIRECTS)
        ======================================================================= -->
   <script>
     const selectedServices = new Set();
 
-    // SHA-256 Digest of Your Portal Password (No plaintext password stored in HTML)
-    const PORTAL_PASSCODE_SHA256 = '406b3f040b394e615c0c980cf926e279325bf71c264988a5d621749697b849e7';
-    let isLauncherUnlocked = false;
-
-    async function computeSha256Hex(text) {
-      const encoder = new TextEncoder();
-      const data = encoder.encode(text);
-      const hashBuffer = await crypto.subtle.digest('SHA-256', data);
-      return Array.from(new Uint8Array(hashBuffer))
-        .map(b => b.toString(16).padStart(2, '0'))
-        .join('');
-    }
-
     // Contact Details Assembled Dynamically (Prevents Plaintext Exposure in HTML)
     function getWhatsAppEndpoint() {
       const cc = '60';
-      const num = ['105', '503', '105'].join('');
-      return `https://wa.me/${cc}${num}`;
+      const p1 = '10550';
+      const p2 = '3105';
+      return cc + p1 + p2;
     }
 
     function getEmailEndpoint() {
@@ -941,147 +812,75 @@
     function toggleMobileNav() {
       const menu = document.getElementById('mobileNavMenu');
       const icon = document.getElementById('mobileMenuIcon');
-      menu.classList.toggle('hidden');
-      icon.className = menu.classList.contains('hidden') ? 'ph-bold ph-list text-base' : 'ph-bold ph-x text-base';
+      const isHidden = menu.classList.contains('hidden');
+      menu.classList.toggle('hidden', !isHidden);
+      icon.className = isHidden ? 'ph-bold ph-x text-base' : 'ph-bold ph-list text-base';
     }
 
     function closeMobileNav() {
-      const menu = document.getElementById('mobileNavMenu');
-      const icon = document.getElementById('mobileMenuIcon');
-      menu.classList.add('hidden');
-      icon.className = 'ph-bold ph-list text-base';
+      document.getElementById('mobileNavMenu').classList.add('hidden');
+      document.getElementById('mobileMenuIcon').className = 'ph-bold ph-list text-base';
     }
 
-    // Service Chips Toggle & Pre-selection
-    function syncServiceChipUI() {
+    // Service Chips Selection
+    function updateChipStyles() {
       document.querySelectorAll('.service-chip').forEach(btn => {
         const svc = btn.getAttribute('data-service');
-        const isActive = selectedServices.has(svc);
-        btn.className = isActive
-          ? 'service-chip px-3.5 py-2 rounded-full border border-indigo-600 bg-indigo-600 text-white text-xs font-bold shadow-xs transition'
-          : 'service-chip px-3.5 py-2 rounded-full border border-slate-200/90 bg-white/80 text-xs font-bold text-slate-700 hover:border-indigo-500 transition';
+        const active = selectedServices.has(svc);
+        btn.className = active
+          ? 'service-chip px-3.5 py-2 rounded-full border border-[#17A57A] bg-[#17A57A] text-[#070E21] text-xs font-bold shadow-sm transition'
+          : 'service-chip px-3.5 py-2 rounded-full border border-[#3A507B]/50 bg-[#070E21]/75 text-xs font-bold text-slate-200 hover:border-[#17A57A] transition';
       });
     }
 
+    document.querySelectorAll('.service-chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const svc = btn.getAttribute('data-service');
+        if (selectedServices.has(svc)) selectedServices.delete(svc);
+        else selectedServices.add(svc);
+        updateChipStyles();
+      });
+    });
+
     function preselectService(serviceName) {
       selectedServices.add(serviceName);
-      syncServiceChipUI();
+      updateChipStyles();
     }
-
-    document.getElementById('serviceChipsContainer').addEventListener('click', (e) => {
-      const chip = e.target.closest('.service-chip');
-      if (!chip) return;
-      const svc = chip.getAttribute('data-service');
-      if (selectedServices.has(svc)) {
-        selectedServices.delete(svc);
-      } else {
-        selectedServices.add(svc);
-      }
-      syncServiceChipUI();
-    });
 
     function buildFormattedBriefText() {
       const name = document.getElementById('clientName').value.trim() || 'Prospective Client';
       const org = document.getElementById('clientOrg').value.trim();
       const notes = document.getElementById('clientNotes').value.trim();
-      const servicesList = selectedServices.size > 0
-        ? Array.from(selectedServices).join(', ')
-        : 'Website / Design Consultation';
+      const svcs = selectedServices.size > 0 ? Array.from(selectedServices).join(', ') : 'General Web / Design Consultation';
 
       const lines = [
-        `Hi Annuar, I'd like to enquire about a project.`,
+        `Hi Annuar, I'd like to discuss a project:`,
         ``,
-        `Name: ${name}`,
-        org ? `Organization: ${org}` : null,
-        `Services: ${servicesList}`,
-        notes ? `Details: ${notes}` : null
+        `• Name: ${name}`,
+        org ? `• Company / Org: ${org}` : null,
+        `• Services Needed: ${svcs}`,
+        notes ? `• Details: ${notes}` : null,
+        ``,
+        `Sent via annuarfaiz.com`
       ].filter(Boolean);
 
       return lines.join('\n');
     }
 
     function sendBriefViaWhatsApp() {
-      const message = encodeURIComponent(buildFormattedBriefText());
-      window.open(`${getWhatsAppEndpoint()}?text=${message}`, '_blank', 'noopener,noreferrer');
+      const text = encodeURIComponent(buildFormattedBriefText());
+      window.open(`https://wa.me/${getWhatsAppEndpoint()}?text=${text}`, '_blank', 'noopener,noreferrer');
     }
 
     function sendBriefViaEmail() {
-      const name = document.getElementById('clientName').value.trim() || 'Client';
+      const name = document.getElementById('clientName').value.trim() || 'New Client';
       const subject = encodeURIComponent(`Project Inquiry — ${name} (via annuarfaiz.com)`);
       const body = encodeURIComponent(buildFormattedBriefText());
       window.location.href = `mailto:${getEmailEndpoint()}?subject=${subject}&body=${body}`;
     }
 
-    // PIN-Protected App Launcher Modal Controls
-    function openAppLauncherModal() {
-      document.getElementById('appLauncherModal').classList.remove('hidden');
-      document.getElementById('launcherPinError').classList.add('hidden');
-      if (!isLauncherUnlocked) {
-        document.getElementById('launcherPinInput').value = '';
-        setTimeout(() => document.getElementById('launcherPinInput').focus(), 80);
-      }
-    }
-
-    function closeAppLauncherModal() {
-      document.getElementById('appLauncherModal').classList.add('hidden');
-    }
-
-    function toggleLauncherPinVisibility() {
-      const input = document.getElementById('launcherPinInput');
-      const eye = document.getElementById('launcherPinEye');
-      if (input.type === 'password') {
-        input.type = 'text';
-        eye.className = 'ph-bold ph-eye-slash text-base';
-      } else {
-        input.type = 'password';
-        eye.className = 'ph-bold ph-eye text-base';
-      }
-    }
-
-    async function verifyLauncherPin(e) {
-      e.preventDefault();
-      const entered = document.getElementById('launcherPinInput').value.trim();
-      const errEl = document.getElementById('launcherPinError');
-      if (!entered) return;
-
-      const enteredHash = await computeSha256Hex(entered);
-
-      if (enteredHash === PORTAL_PASSCODE_SHA256) {
-        isLauncherUnlocked = true;
-        errEl.classList.add('hidden');
-        document.getElementById('launcherPinInput').value = '';
-
-        // Populate app routes only after SHA-256 verification succeeds
-        const origin = 'https://annuarfaiz.com';
-        document.getElementById('appLinkHafazan').href = `${origin}/${['hafazan', 'tracker'].join('-')}/`;
-        document.getElementById('appLinkProductivity').href = `${origin}/${['productivity', 'tracker'].join('-')}/`;
-
-        document.getElementById('appLauncherPinGate').classList.add('hidden');
-        document.getElementById('appLauncherUnlockedList').classList.remove('hidden');
-        document.getElementById('btnLockLauncher').classList.remove('hidden');
-        document.getElementById('launcherHeaderIcon').className = 'ph-duotone ph-squares-four text-xl';
-        document.getElementById('launcherHeaderSub').textContent = 'Select an application workspace to sign in';
-      } else {
-        errEl.classList.remove('hidden');
-        document.getElementById('launcherPinInput').focus();
-      }
-    }
-
-    function lockAppLauncher() {
-      isLauncherUnlocked = false;
-      document.getElementById('appLinkHafazan').href = '#';
-      document.getElementById('appLinkProductivity').href = '#';
-      document.getElementById('appLauncherUnlockedList').classList.add('hidden');
-      document.getElementById('btnLockLauncher').classList.add('hidden');
-      document.getElementById('appLauncherPinGate').classList.remove('hidden');
-      document.getElementById('launcherHeaderIcon').className = 'ph-duotone ph-lock-key text-xl';
-      document.getElementById('launcherHeaderSub').textContent = 'Enter workspace passcode to unlock apps';
-      document.getElementById('launcherPinInput').value = '';
-    }
-
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
-        closeAppLauncherModal();
         closeMobileNav();
       }
     });
