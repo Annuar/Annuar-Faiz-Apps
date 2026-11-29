@@ -189,7 +189,7 @@
       <!-- Row 1: Identity & Actions -->
       <div class="flex items-center justify-between gap-2 min-w-0">
         <div class="flex items-center gap-3 min-w-0">
-          <div id="profile-avatar-badge" class="h-10 w-10 rounded-2xl bg-gradient-to-br from-slate-800 via-indigo-900 to-brand-600 text-white font-display font-bold flex items-center justify-center text-sm shadow-sm shrink-0 ring-2 ring-white/50">
+          <div id="profile-avatar-badge" class="h-10 w-10 rounded-2xl bg-gradient-to-br from-slate-800 via-indigo-900 to-brand-600 text-white font-display font-bold flex items-center justify-center text-sm shadow-sm shrink-0 ring-2 ring-white/50 overflow-hidden">
             AF
           </div>
           <div class="min-w-0">
@@ -508,32 +508,61 @@
 
     <!-- SECTION 4: PROJECT / PORTFOLIO BY CATEGORY MATRIX -->
     <section class="glass-card rounded-3xl overflow-hidden">
-      <div class="p-5 sm:p-6 border-b border-slate-300/60 flex flex-wrap items-center justify-between gap-2">
+      <div class="p-5 sm:p-6 border-b border-slate-300/60 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 class="font-display text-lg font-bold text-slate-900">Project / Portfolio by Category Matrix</h2>
-          <p class="text-xs text-slate-500 mt-0.5">Cross-tabulation of effort hours across active portfolios and workload tags</p>
+          <h2 id="matrix-section-title" class="font-display text-lg font-bold text-slate-900">Portfolio Effort Treemap &amp; Matrix</h2>
+          <p id="matrix-section-sub" class="text-xs text-slate-500 mt-0.5">Proportional workload distribution across active portfolios and category tags</p>
         </div>
-        <button onclick="openCategoryManagerModal()"
-          class="px-3 py-1.5 rounded-xl text-xs font-bold text-slate-700 bg-slate-100/90 border border-slate-300/80 hover:text-brand-700 transition inline-flex items-center gap-1.5">
-          <i class="ph-bold ph-tag text-sm text-teal-600"></i>
-          <span>Customize Tags</span>
-        </button>
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- View Switcher: Treemap vs Matrix Table -->
+          <div class="flex items-center gap-1 p-1 rounded-xl bg-slate-200/85">
+            <button type="button" id="matrix-view-btn-treemap" onclick="setMatrixViewMode('treemap')"
+              class="px-3 py-1 rounded-lg text-xs font-bold bg-slate-100 text-slate-900 shadow-2xs transition inline-flex items-center gap-1.5">
+              <i class="ph-bold ph-squares-four text-xs text-brand-600"></i>
+              <span>Treemap</span>
+            </button>
+            <button type="button" id="matrix-view-btn-table" onclick="setMatrixViewMode('table')"
+              class="px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition inline-flex items-center gap-1.5">
+              <i class="ph-bold ph-table text-xs"></i>
+              <span>Matrix</span>
+            </button>
+          </div>
+
+          <button onclick="openCategoryManagerModal()"
+            class="px-3 py-1.5 rounded-xl text-xs font-bold text-slate-700 bg-slate-100/90 border border-slate-300/80 hover:text-brand-700 transition inline-flex items-center gap-1.5">
+            <i class="ph-bold ph-tag text-sm text-teal-600"></i>
+            <span>Customize Tags</span>
+          </button>
+        </div>
       </div>
 
-      <!-- Mobile Matrix Cards -->
-      <div id="matrix-mobile-cards" class="sm:hidden divide-y divide-slate-300/60">
+      <!-- Interactive Proportional Treemap View -->
+      <div id="matrix-treemap-view" class="p-4 sm:p-6 space-y-3">
+        <div id="treemap-stage" class="relative w-full min-h-[340px] sm:min-h-[380px] rounded-2xl overflow-hidden bg-slate-200/65 border border-white/70 p-1.5">
+        </div>
+        <div id="treemap-inspector" class="px-3.5 py-2.5 rounded-2xl bg-slate-100/85 border border-white/70 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+          <span>Tap or hover any portfolio or tag block to inspect exact hours &amp; share</span>
+          <span id="treemap-total-pill" class="font-mono font-bold text-brand-700">0 hrs total</span>
+        </div>
       </div>
 
-      <!-- Desktop Matrix Table -->
-      <div class="hidden sm:block overflow-x-auto">
-        <table class="w-full text-left border-collapse text-xs">
-          <thead id="matrix-thead">
-          </thead>
-          <tbody id="matrix-tbody" class="divide-y divide-slate-300/55 bg-slate-100/45">
-          </tbody>
-          <tfoot id="matrix-tfoot" class="bg-slate-300/85 font-bold text-xs border-t-2 border-slate-400/60">
-          </tfoot>
-        </table>
+      <!-- Matrix Table View (Hidden when Treemap is active) -->
+      <div id="matrix-table-view" class="hidden">
+        <!-- Mobile Matrix Cards -->
+        <div id="matrix-mobile-cards" class="sm:hidden divide-y divide-slate-300/60">
+        </div>
+
+        <!-- Desktop Matrix Table -->
+        <div class="hidden sm:block overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead id="matrix-thead">
+            </thead>
+            <tbody id="matrix-tbody" class="divide-y divide-slate-300/55 bg-slate-100/45">
+            </tbody>
+            <tfoot id="matrix-tfoot" class="bg-slate-300/85 font-bold text-xs border-t-2 border-slate-400/60">
+            </tfoot>
+          </table>
+        </div>
       </div>
     </section>
 
@@ -806,14 +835,56 @@
       </div>
 
       <div class="p-6 overflow-y-auto space-y-6">
-        <!-- Live Preview Card -->
-        <div class="p-3.5 rounded-2xl bg-slate-200/70 border border-white flex items-center gap-3">
-          <div id="profile-preview-avatar" class="h-11 w-11 rounded-2xl bg-gradient-to-br from-slate-800 via-indigo-900 to-brand-600 text-white font-display font-bold flex items-center justify-center text-sm shadow-sm">
-            AF
+        <!-- Live Preview & Square Photo Upload Card -->
+        <div class="p-3.5 rounded-2xl bg-slate-200/70 border border-white flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div id="profile-preview-avatar" class="h-12 w-12 rounded-2xl bg-gradient-to-br from-slate-800 via-indigo-900 to-brand-600 text-white font-display font-bold flex items-center justify-center text-sm shadow-sm shrink-0 overflow-hidden ring-2 ring-white/70">
+              AF
+            </div>
+            <div class="min-w-0">
+              <p id="profile-preview-name" class="font-display text-sm font-bold text-slate-900 truncate">Gs. Annuar Faiz</p>
+              <p id="profile-preview-sub" class="text-xs text-slate-600 truncate">Productivity Tracker</p>
+            </div>
           </div>
-          <div>
-            <p id="profile-preview-name" class="font-display text-sm font-bold text-slate-900">Gs. Annuar Faiz</p>
-            <p id="profile-preview-sub" class="text-xs text-slate-600">Productivity Tracker</p>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <label for="profile-photo-input"
+              class="px-3 py-1.5 rounded-xl text-xs font-bold bg-white text-slate-800 border border-slate-300/90 hover:border-brand-600 hover:text-brand-700 cursor-pointer transition inline-flex items-center gap-1.5 shadow-2xs">
+              <i class="ph-bold ph-camera text-sm text-brand-600"></i>
+              <span>Photo</span>
+            </label>
+            <input id="profile-photo-input" type="file" accept="image/*" onchange="handleProfilePhotoSelect(event)" class="hidden" />
+            <button type="button" id="profile-photo-remove-btn" onclick="removeProfilePhoto()" title="Remove Photo & Revert to Initials"
+              class="hidden p-1.5 rounded-xl text-slate-500 hover:text-rose-600 bg-white border border-slate-300/90 hover:bg-rose-50 transition">
+              <i class="ph-bold ph-trash text-sm"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Interactive Square Cropper Panel (Shown when uploading a photo) -->
+        <div id="profile-cropper-box" class="hidden p-4 rounded-2xl bg-slate-100 border border-indigo-200 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="font-display text-xs font-bold text-slate-900">Crop Square Profile Photo</span>
+            <span class="text-[11px] text-slate-500">Drag image to reposition</span>
+          </div>
+          <div class="flex justify-center">
+            <div id="crop-stage" class="relative w-48 h-48 rounded-2xl overflow-hidden bg-slate-900 border-2 border-brand-600 shadow-inner cursor-move select-none touch-none">
+              <canvas id="profile-crop-canvas" width="256" height="256" class="w-full h-full block"></canvas>
+              <div class="pointer-events-none absolute inset-0 border border-white/40 rounded-2xl"></div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2.5">
+            <i class="ph-bold ph-magnifying-glass-minus text-slate-500 text-sm"></i>
+            <input id="profile-crop-zoom" type="range" min="1" max="3" step="0.02" value="1" oninput="updateCropZoom(this.value)"
+              class="flex-1 accent-brand-600 cursor-pointer" />
+            <i class="ph-bold ph-magnifying-glass-plus text-slate-500 text-sm"></i>
+          </div>
+          <div class="flex justify-end gap-2">
+            <button type="button" onclick="cancelProfileCrop()" class="px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-700 bg-white border border-slate-300 hover:bg-slate-50">
+              Cancel
+            </button>
+            <button type="button" onclick="applyProfileCrop()" class="px-3.5 py-1.5 rounded-xl font-display text-xs font-bold text-white bg-brand-600 hover:bg-brand-700 shadow-2xs">
+              Apply Crop
+            </button>
           </div>
         </div>
 
@@ -1433,7 +1504,8 @@
       profile: {
         name: 'Productivity Tracker',
         initials: 'PT',
-        subtitle: 'Workspace'
+        subtitle: 'Workspace',
+        photoUrl: ''
       },
       selectedYear: String(new Date().getFullYear()),
       selectedMonth: MONTHS[new Date().getMonth()],
@@ -1445,7 +1517,8 @@
       summaryScope: 'period',
       summaryExpandedGroups: {},
       summaryAllExpanded: false,
-      isProjectEditMode: false
+      isProjectEditMode: false,
+      matrixViewMode: 'treemap'
     };
 
     let projectStackedChartInstance = null;
@@ -2416,8 +2489,10 @@
 
     function renderVisualCharts(matrix, catTotals, grandTotal, periodLogs, isAnnual) {
       const activeCats = getActiveCategories();
+      const sortedCats = [...activeCats].sort((a, b) => (catTotals[b.code] || 0) - (catTotals[a.code] || 0));
+
       const legendContainer = document.getElementById('category-legend');
-      legendContainer.innerHTML = activeCats.map(cat => {
+      legendContainer.innerHTML = sortedCats.map(cat => {
         const hrs = catTotals[cat.code] || 0;
         const pct = grandTotal > 0 ? ((hrs / grandTotal) * 100).toFixed(0) : 0;
         return `
@@ -2441,7 +2516,7 @@
         .sort((a, b) => matrix[b].total - matrix[a].total);
 
       const labels = sortedProjects.length > 0 ? sortedProjects.map(p => p.length > 26 ? p.slice(0, 24) + '…' : p) : ['No Logged Work'];
-      const datasets = activeCats.map(cat => ({
+      const datasets = sortedCats.map(cat => ({
         label: `${cat.code} — ${cat.name}`,
         data: sortedProjects.length > 0 ? sortedProjects.map(p => matrix[p][cat.code] || 0) : [0],
         backgroundColor: cat.color,
@@ -2490,10 +2565,10 @@
       categoryDonutChartInstance = new Chart(donutCtx, {
         type: 'doughnut',
         data: {
-          labels: hasData ? activeCats.map(c => `${c.code} — ${c.name}`) : ['No Data'],
+          labels: hasData ? sortedCats.map(c => `${c.code} — ${c.name}`) : ['No Data'],
           datasets: [{
-            data: hasData ? activeCats.map(c => catTotals[c.code] || 0) : [1],
-            backgroundColor: hasData ? activeCats.map(c => c.color) : ['#e2e8f0'],
+            data: hasData ? sortedCats.map(c => catTotals[c.code] || 0) : [1],
+            backgroundColor: hasData ? sortedCats.map(c => c.color) : ['#e2e8f0'],
             borderWidth: 2,
             borderColor: 'rgba(241, 245, 249, 0.9)',
             hoverOffset: 5
@@ -2513,7 +2588,7 @@
               callbacks: {
                 label: (ctx) => {
                   const pct = grandTotal > 0 ? ((ctx.raw / grandTotal) * 100).toFixed(1) : 0;
-                  return ` ${ctx.label}: ${ctx.raw}h (${pct}%)`;
+                  return ` ${ctx.label}: ${ctx.raw} hrs (${pct}%)`;
                 }
               }
             }
@@ -2521,143 +2596,145 @@
         }
       });
 
-      let pulseLabels = [];
-      let pulseWorkValues = [];
-      let pulseLeaveValues = [];
-      let pulseBaselineValues = [];
-      const pulseSub = document.getElementById('pulse-chart-sub');
-
-      if (isAnnual) {
-        if (pulseSub) pulseSub.textContent = `Pro-rata monthly work effort & Leave/PH across ${appState.selectedYear}`;
-        pulseLabels = SHORT_MONTHS;
-        const monthlyWorkTotals = new Array(12).fill(0);
-        const monthlyLeaveTotals = new Array(12).fill(0);
-
-        periodLogs.forEach(l => {
-          const leaveFlag = isLeaveEntry(l);
-          const totalH = leaveFlag ? getLogLeaveHours(l) : getLogWorkHours(l);
-          if (totalH <= 0) return;
-
-          const spanDays = getWorkingDatesInRange(l.startDate, l.endDate || l.startDate);
-          const dailyShare = totalH / spanDays.length;
-          spanDays.forEach(dt => {
-            if (String(dt.getFullYear()) === appState.selectedYear) {
-              if (leaveFlag) monthlyLeaveTotals[dt.getMonth()] += dailyShare;
-              else monthlyWorkTotals[dt.getMonth()] += dailyShare;
-            }
-          });
-        });
-
-        pulseWorkValues = monthlyWorkTotals.map(v => +v.toFixed(1));
-        pulseLeaveValues = monthlyLeaveTotals.map(v => +v.toFixed(1));
-        pulseBaselineValues = MONTHS.map((_, idx) => getWorkingDaysInMonth(parseInt(appState.selectedYear, 10), idx) * 8);
-      } else {
-        const yNum = parseInt(appState.selectedYear, 10);
-        const mIdx = getMonthIndex(appState.selectedMonth);
-        const shortM = SHORT_MONTHS[mIdx] || appState.selectedMonth;
-        const daysInMonth = new Date(yNum, mIdx + 1, 0).getDate();
-        if (pulseSub) pulseSub.textContent = `Working-day pro-rata work effort & Leave/PH in ${appState.selectedMonth} ${appState.selectedYear}`;
-
-        const dailyWorkMap = {};
-        const dailyLeaveMap = {};
-        periodLogs.forEach(l => {
-          const leaveFlag = isLeaveEntry(l);
-          const totalH = leaveFlag ? getLogLeaveHours(l) : getLogWorkHours(l);
-          if (totalH <= 0) return;
-
-          const spanDays = getWorkingDatesInRange(l.startDate, l.endDate || l.startDate);
-          const dailyShare = totalH / spanDays.length;
-
-          spanDays.forEach(dt => {
-            if (dt.getFullYear() === yNum && dt.getMonth() === mIdx) {
-              const iso = toIsoDateStr(dt);
-              if (leaveFlag) dailyLeaveMap[iso] = (dailyLeaveMap[iso] || 0) + dailyShare;
-              else dailyWorkMap[iso] = (dailyWorkMap[iso] || 0) + dailyShare;
-            }
-          });
-        });
-
-        for (let d = 1; d <= daysInMonth; d++) {
-          const dt = new Date(yNum, mIdx, d);
-          const iso = toIsoDateStr(dt);
-          const isWeekend = dt.getDay() === 0 || dt.getDay() === 6;
-          if (!isWeekend || (dailyWorkMap[iso] || 0) > 0 || (dailyLeaveMap[iso] || 0) > 0) {
-            pulseLabels.push(`${d} ${shortM}`);
-            pulseWorkValues.push(+(dailyWorkMap[iso] || 0).toFixed(2));
-            pulseLeaveValues.push(+(dailyLeaveMap[iso] || 0).toFixed(2));
-            pulseBaselineValues.push(isWeekend ? 0 : 8);
-          }
-        }
-      }
-
+      // Restored Effort & Absence Distribution Pulse (Smooth Indigo Area Line + Standard 8h Dashed Line + Amber Leave/PH Bars)
       const pulseCtx = document.getElementById('effortPulseChart').getContext('2d');
       if (effortPulseChartInstance) effortPulseChartInstance.destroy();
-      const gradient = pulseCtx.createLinearGradient(0, 0, 0, 180);
-      gradient.addColorStop(0, 'rgba(79, 70, 229, 0.32)');
-      gradient.addColorStop(1, 'rgba(79, 70, 229, 0.02)');
+
+      let pulseLabels = [];
+      let workData = [];
+      let leaveData = [];
+      let standardBaseline = [];
+      const yearInt = parseInt(appState.selectedYear, 10) || 2026;
+
+      if (isAnnual) {
+        document.getElementById('pulse-chart-sub').textContent = `Monthly work effort vs Leave/PH in ${appState.selectedYear}`;
+        pulseLabels = SHORT_MONTHS;
+        workData = new Array(12).fill(0);
+        leaveData = new Array(12).fill(0);
+
+        periodLogs.forEach(l => {
+          if (!l.startDate) return;
+          const mIdx = parseInt(l.startDate.split('-')[1], 10) - 1;
+          if (mIdx < 0 || mIdx > 11) return;
+          if (isLeaveEntry(l)) {
+            leaveData[mIdx] += getLogLeaveHours(l);
+          } else {
+            workData[mIdx] += getLogWorkHours(l);
+          }
+        });
+        standardBaseline = SHORT_MONTHS.map((_, mIdx) => {
+          const cap = getPeriodCapacity(String(yearInt), MONTHS[mIdx]);
+          return Math.max(0, cap.gross - cap.leave);
+        });
+      } else {
+        const mIdx = getMonthIndex(appState.selectedMonth);
+        const shortM = SHORT_MONTHS[mIdx >= 0 ? mIdx : 0];
+        const daysInMonth = new Date(yearInt, mIdx + 1, 0).getDate();
+        document.getElementById('pulse-chart-sub').textContent = `Working-day pro-rata work effort & Leave/PH in ${appState.selectedMonth} ${yearInt}`;
+
+        const workingDates = [];
+        for (let d = 1; d <= daysInMonth; d++) {
+          const dt = new Date(yearInt, mIdx, d);
+          if (dt.getDay() !== 0 && dt.getDay() !== 6) {
+            workingDates.push(dt);
+          }
+        }
+
+        pulseLabels = workingDates.map(dt => `${dt.getDate()} ${shortM}`);
+        workData = new Array(workingDates.length).fill(0);
+        leaveData = new Array(workingDates.length).fill(0);
+        standardBaseline = new Array(workingDates.length).fill(8);
+
+        periodLogs.forEach(l => {
+          const spanDays = getWorkingDatesInRange(l.startDate, l.endDate || l.startDate);
+          if (spanDays.length === 0) return;
+          const totalH = isLeaveEntry(l) ? getLogLeaveHours(l) : getLogWorkHours(l);
+          const perDayH = totalH / spanDays.length;
+
+          spanDays.forEach(dt => {
+            if (dt.getFullYear() === yearInt && dt.getMonth() === mIdx) {
+              const wdIdx = workingDates.findIndex(w => w.getDate() === dt.getDate());
+              if (wdIdx !== -1) {
+                if (isLeaveEntry(l)) {
+                  leaveData[wdIdx] += perDayH;
+                } else {
+                  workData[wdIdx] += perDayH;
+                }
+              }
+            }
+          });
+        });
+        workData = workData.map(v => +v.toFixed(2));
+        leaveData = leaveData.map(v => +v.toFixed(2));
+      }
+
+      const lineGradient = pulseCtx.createLinearGradient(0, 0, 0, 220);
+      lineGradient.addColorStop(0, 'rgba(79, 70, 229, 0.22)');
+      lineGradient.addColorStop(1, 'rgba(79, 70, 229, 0.01)');
 
       effortPulseChartInstance = new Chart(pulseCtx, {
-        type: 'line',
+        type: 'bar',
         data: {
           labels: pulseLabels,
           datasets: [
             {
-              type: 'bar',
-              label: 'Leave / Public Holiday',
-              data: pulseLeaveValues,
-              backgroundColor: 'rgba(217, 119, 6, 0.65)',
-              borderColor: '#b45309',
-              borderWidth: 1,
-              borderRadius: 5,
-              barPercentage: 0.65,
-              order: 3
-            },
-            {
               type: 'line',
               label: isAnnual ? 'Monthly Work Effort (hrs)' : 'Daily Work Effort (hrs)',
-              data: pulseWorkValues,
+              data: workData,
               borderColor: '#4f46e5',
-              backgroundColor: gradient,
+              backgroundColor: lineGradient,
               borderWidth: 2.5,
+              tension: 0.35,
               fill: true,
-              tension: 0.32,
-              pointRadius: 3.5,
+              pointRadius: 4,
               pointHoverRadius: 6,
-              pointBackgroundColor: '#f1f5f9',
+              pointBackgroundColor: '#ffffff',
               pointBorderColor: '#4f46e5',
               pointBorderWidth: 2,
               order: 1
             },
             {
               type: 'line',
-              label: isAnnual ? 'Gross Capacity (hrs)' : 'Standard 8h Day',
-              data: pulseBaselineValues,
-              borderColor: 'rgba(100, 116, 139, 0.65)',
+              label: isAnnual ? 'Net Monthly Cap' : 'Standard 8h Day',
+              data: standardBaseline,
+              borderColor: '#94a3b8',
               borderWidth: 1.5,
               borderDash: [5, 5],
-              fill: false,
               pointRadius: 0,
               pointHoverRadius: 0,
-              tension: 0,
+              fill: false,
               order: 2
+            },
+            {
+              type: 'bar',
+              label: 'Leave / Public Holiday',
+              data: leaveData,
+              backgroundColor: 'rgba(217, 119, 6, 0.72)',
+              borderColor: '#b45309',
+              borderWidth: 1,
+              borderRadius: 4,
+              barThickness: 8,
+              order: 3
             }
           ]
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          interaction: { mode: 'index', intersect: false },
+          interaction: {
+            mode: 'index',
+            intersect: false
+          },
           plugins: {
             legend: {
-              display: true,
               position: 'top',
-              align: 'end',
+              align: 'center',
               labels: {
-                boxWidth: 12,
-                boxHeight: 3,
-                usePointStyle: false,
+                boxWidth: 14,
+                boxHeight: 4,
+                padding: 12,
                 font: { family: 'Plus Jakarta Sans', size: 11, weight: '600' },
-                color: '#475569'
+                color: '#334155'
               }
             },
             tooltip: {
@@ -2665,37 +2742,220 @@
               padding: 10,
               cornerRadius: 10,
               callbacks: {
-                label: (ctx) => {
-                  if (ctx.dataset.label.includes('Leave') && ctx.raw === 0) return null;
-                  return ` ${ctx.dataset.label}: ${ctx.raw} hrs`;
-                }
+                label: (ctx) => ` ${ctx.dataset.label}: ${ctx.raw} hrs`
               }
             }
           },
           scales: {
             x: {
               grid: { display: false },
-              ticks: { font: { family: 'Plus Jakarta Sans', size: 11 }, color: '#475569', maxRotation: 0, autoSkipPadding: 10 }
+              ticks: {
+                font: { family: 'Plus Jakarta Sans', size: 10, weight: '500' },
+                color: '#475569',
+                maxRotation: 0,
+                autoSkip: true,
+                maxTicksLimit: 8
+              }
             },
             y: {
               beginAtZero: true,
               grid: { color: 'rgba(148, 163, 184, 0.25)' },
-              ticks: { font: { family: 'JetBrains Mono', size: 11 }, color: '#475569' }
+              ticks: {
+                stepSize: isAnnual ? undefined : 4,
+                font: { family: 'JetBrains Mono', size: 10 },
+                color: '#475569'
+              }
             }
           }
         }
       });
     }
 
-    function renderMatrix(matrix, catTotals, grandTotal) {
+    function setMatrixViewMode(mode) {
+      appState.matrixViewMode = mode === 'table' ? 'table' : 'treemap';
+      const treemapBtn = document.getElementById('matrix-view-btn-treemap');
+      const tableBtn = document.getElementById('matrix-view-btn-table');
+      const treemapView = document.getElementById('matrix-treemap-view');
+      const tableView = document.getElementById('matrix-table-view');
+
+      if (appState.matrixViewMode === 'treemap') {
+        if (treemapBtn) treemapBtn.className = 'px-3 py-1 rounded-lg text-xs font-bold bg-slate-100 text-slate-900 shadow-2xs transition inline-flex items-center gap-1.5';
+        if (tableBtn) tableBtn.className = 'px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition inline-flex items-center gap-1.5';
+        if (treemapView) treemapView.classList.remove('hidden');
+        if (tableView) tableView.classList.add('hidden');
+      } else {
+        if (tableBtn) tableBtn.className = 'px-3 py-1 rounded-lg text-xs font-bold bg-slate-100 text-slate-900 shadow-2xs transition inline-flex items-center gap-1.5';
+        if (treemapBtn) treemapBtn.className = 'px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition inline-flex items-center gap-1.5';
+        if (tableView) tableView.classList.remove('hidden');
+        if (treemapView) treemapView.classList.add('hidden');
+      }
+      renderApp();
+    }
+
+    // Recursive Binary Partition Treemap Layout Engine
+    function computeTreemapRects(items, x, y, w, h) {
+      if (!items || items.length === 0) return [];
+      const total = items.reduce((s, it) => s + it.value, 0);
+      if (total <= 0) return [];
+      if (items.length === 1) {
+        return [{ ...items[0], x, y, w, h }];
+      }
+
+      let halfSum = 0;
+      let splitIdx = 1;
+      for (let i = 0; i < items.length - 1; i++) {
+        halfSum += items[i].value;
+        splitIdx = i + 1;
+        if (halfSum >= total / 2) break;
+      }
+
+      const groupA = items.slice(0, splitIdx);
+      const groupB = items.slice(splitIdx);
+      const sumA = groupA.reduce((s, it) => s + it.value, 0);
+      const ratioA = sumA / total;
+
+      if (w >= h) {
+        const wA = w * ratioA;
+        return [
+          ...computeTreemapRects(groupA, x, y, wA, h),
+          ...computeTreemapRects(groupB, x + wA, y, w - wA, h)
+        ];
+      } else {
+        const hA = h * ratioA;
+        return [
+          ...computeTreemapRects(groupA, x, y, w, hA),
+          ...computeTreemapRects(groupB, x, y + hA, w, h - hA)
+        ];
+      }
+    }
+
+    function inspectTreemapTile(projectName, projHrs, projPct, tagCode, tagName, tagHrs, tagPct) {
+      const inspector = document.getElementById('treemap-inspector');
+      if (!inspector) return;
+      if (tagCode) {
+        inspector.innerHTML = `
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="font-display font-bold text-slate-900">${escapeHtml(projectName)}</span>
+            <span class="text-slate-400">›</span>
+            <span class="font-mono font-bold text-brand-700">${escapeHtml(tagCode)}</span>
+            <span class="text-slate-600">(${escapeHtml(tagName)})</span>
+          </div>
+          <span class="font-mono font-extrabold text-slate-900">${formatNum(tagHrs)}h (${tagPct}% of total · ${formatNum(projHrs)}h portfolio)</span>
+        `;
+      } else {
+        inspector.innerHTML = `
+          <span class="font-display font-bold text-slate-900">${escapeHtml(projectName)}</span>
+          <span class="font-mono font-extrabold text-brand-700">${formatNum(projHrs)} hrs (${projPct}% of total workload)</span>
+        `;
+      }
+    }
+
+    function renderTreemap(matrix, catTotals, grandTotal) {
+      const stage = document.getElementById('treemap-stage');
+      const totalPill = document.getElementById('treemap-total-pill');
+      if (!stage) return;
+      if (totalPill) totalPill.textContent = `${formatNum(grandTotal)} hrs total`;
+
       const activeCats = getActiveCategories();
+      const activeProjects = Object.keys(matrix)
+        .filter(p => (matrix[p]?.total || 0) > 0)
+        .sort((a, b) => matrix[b].total - matrix[a].total)
+        .map(p => ({
+          name: p,
+          value: matrix[p].total,
+          row: matrix[p],
+          theme: getProjectTheme(p)
+        }));
+
+      if (activeProjects.length === 0 || grandTotal <= 0) {
+        stage.innerHTML = `
+          <div class="h-[320px] flex flex-col items-center justify-center text-center p-6">
+            <div class="h-12 w-12 rounded-2xl bg-slate-300/70 text-slate-500 flex items-center justify-center mb-2.5">
+              <i class="ph-duotone ph-squares-four text-2xl"></i>
+            </div>
+            <p class="font-display text-sm font-bold text-slate-800">No portfolio hours logged for this period</p>
+            <p class="text-xs text-slate-500 mt-1">Log project work hours to visualize your proportional effort treemap</p>
+          </div>
+        `;
+        return;
+      }
+
+      const outerRects = computeTreemapRects(activeProjects, 0, 0, 100, 100);
+
+      stage.innerHTML = `
+        <div class="relative w-full h-[360px] sm:h-[400px]">
+          ${outerRects.map(rect => {
+            const projPct = ((rect.value / grandTotal) * 100).toFixed(1);
+            const tagItems = [...activeCats]
+              .filter(c => (rect.row[c.code] || 0) > 0)
+              .sort((a, b) => (rect.row[b.code] || 0) - (rect.row[a.code] || 0))
+              .map(c => ({
+                code: c.code,
+                name: c.name,
+                color: c.color,
+                value: rect.row[c.code]
+              }));
+
+            const innerRects = computeTreemapRects(tagItems, 0, 0, 100, 100);
+            const safeProj = escapeHtml(rect.name).replace(/'/g, "\\'");
+            const isSmallBox = rect.w < 22 || rect.h < 22;
+
+            const innerHtml = innerRects.map(tRect => {
+              const tagPct = ((tRect.value / grandTotal) * 100).toFixed(1);
+              const safeTagName = escapeHtml(tRect.name).replace(/'/g, "\\'");
+              const showTagLabel = (rect.w * tRect.w / 100) >= 8 && (rect.h * tRect.h / 100) >= 10;
+              return `
+                <div
+                  onmouseenter="inspectTreemapTile('${safeProj}', ${rect.value}, '${projPct}', '${escapeHtml(tRect.code)}', '${safeTagName}', ${tRect.value}, '${tagPct}')"
+                  onclick="event.stopPropagation(); inspectTreemapTile('${safeProj}', ${rect.value}, '${projPct}', '${escapeHtml(tRect.code)}', '${safeTagName}', ${tRect.value}, '${tagPct}')"
+                  style="left: ${tRect.x}%; top: ${tRect.y}%; width: ${tRect.w}%; height: ${tRect.h}%; background-color: ${tRect.color};"
+                  class="absolute border border-white/60 transition-opacity hover:opacity-90 flex flex-col items-center justify-center p-1 text-white overflow-hidden cursor-pointer"
+                  title="${escapeHtml(rect.name)} · ${escapeHtml(tRect.code)}: ${formatNum(tRect.value)}h (${tagPct}%)">
+                  ${showTagLabel ? `
+                    <span class="font-mono text-[10px] sm:text-[11px] font-extrabold leading-none drop-shadow-xs">${escapeHtml(tRect.code)}</span>
+                    <span class="font-mono text-[9px] sm:text-[10px] font-semibold opacity-95 mt-0.5 leading-none">${formatNum(tRect.value)}h</span>
+                  ` : ''}
+                </div>
+              `;
+            }).join('');
+
+            return `
+              <div
+                onmouseenter="inspectTreemapTile('${safeProj}', ${rect.value}, '${projPct}', '', '', 0, '0')"
+                onclick="inspectTreemapTile('${safeProj}', ${rect.value}, '${projPct}', '', '', 0, '0')"
+                style="left: ${rect.x}%; top: ${rect.y}%; width: ${rect.w}%; height: ${rect.h}%;"
+                class="absolute p-1 box-border">
+                <div class="w-full h-full rounded-xl overflow-hidden border-2 border-white/90 shadow-xs flex flex-col bg-slate-800">
+                  <div class="px-2 py-1 bg-slate-900/90 text-white flex items-center justify-between gap-1.5 shrink-0">
+                    <div class="flex items-center gap-1.5 min-w-0">
+                      <span class="w-2 h-2 rounded-full shrink-0" style="background-color: ${rect.theme.dot};"></span>
+                      <span class="font-display text-[10px] sm:text-[11px] font-bold truncate">${escapeHtml(rect.name)}</span>
+                    </div>
+                    ${!isSmallBox ? `<span class="font-mono text-[10px] font-bold text-indigo-200 shrink-0">${formatNum(rect.value)}h (${projPct}%)</span>` : ''}
+                  </div>
+                  <div class="relative flex-1 w-full">
+                    ${innerHtml}
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function renderMatrix(matrix, catTotals, grandTotal) {
+      renderTreemap(matrix, catTotals, grandTotal);
+
+      const activeCats = getActiveCategories();
+      const sortedCats = [...activeCats].sort((a, b) => (catTotals[b.code] || 0) - (catTotals[a.code] || 0));
       const thead = document.getElementById('matrix-thead');
       const tbody = document.getElementById('matrix-tbody');
       const tfoot = document.getElementById('matrix-tfoot');
       const mobileCards = document.getElementById('matrix-mobile-cards');
 
       if (thead) {
-        const dynamicHeaders = activeCats.map(c =>
+        const dynamicHeaders = sortedCats.map(c =>
           `<th class="py-3.5 px-3 text-center" title="${escapeHtml(c.name)}">${escapeHtml(c.code)}</th>`
         ).join('');
         thead.innerHTML = `
@@ -2707,12 +2967,13 @@
         `;
       }
 
-      const allMatrixProjects = appState.selectedMonth === 'ALL'
+      const allMatrixProjects = (appState.selectedMonth === 'ALL'
         ? Object.keys(matrix)
-        : Object.keys(matrix).filter(p => (matrix[p]?.total || 0) > 0);
+        : Object.keys(matrix).filter(p => (matrix[p]?.total || 0) > 0)
+      ).sort((a, b) => (matrix[b]?.total || 0) - (matrix[a]?.total || 0));
 
       if (mobileCards) {
-        const activeTotalPills = activeCats.filter(c => (catTotals[c.code] || 0) > 0).map(c => `
+        const activeTotalPills = sortedCats.filter(c => (catTotals[c.code] || 0) > 0).map(c => `
           <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg font-mono text-[10px] font-bold border ${c.badgeBg}">
             ${escapeHtml(c.code)}: ${formatNum(catTotals[c.code])}h
           </span>
@@ -2721,11 +2982,14 @@
         const projectCardsHtml = allMatrixProjects.map(proj => {
           const row = matrix[proj];
           const projTheme = getProjectTheme(proj);
-          const activeTags = activeCats.filter(c => (row[c.code] || 0) > 0).map(c => `
-            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg font-mono text-[11px] font-bold border ${c.badgeBg}">
-              ${escapeHtml(c.code)}: ${formatNum(row[c.code])}h
-            </span>
-          `).join('');
+          const activeTags = [...activeCats]
+            .filter(c => (row[c.code] || 0) > 0)
+            .sort((a, b) => (row[b.code] || 0) - (row[a.code] || 0))
+            .map(c => `
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg font-mono text-[11px] font-bold border ${c.badgeBg}">
+                ${escapeHtml(c.code)}: ${formatNum(row[c.code])}h
+              </span>
+            `).join('');
 
           return `
             <div class="p-4 space-y-2 bg-slate-100/50">
@@ -2761,7 +3025,7 @@
 
       let maxCell = 0;
       allMatrixProjects.forEach(p => {
-        activeCats.forEach(c => {
+        sortedCats.forEach(c => {
           if ((matrix[p][c.code] || 0) > maxCell) maxCell = matrix[p][c.code];
         });
       });
@@ -2769,7 +3033,7 @@
       tbody.innerHTML = allMatrixProjects.map(proj => {
         const row = matrix[proj];
         const projTheme = getProjectTheme(proj);
-        const cells = activeCats.map(cat => {
+        const cells = sortedCats.map(cat => {
           const val = row[cat.code] || 0;
           if (val <= 0) {
             return `<td class="py-3 px-3 text-center text-slate-400 font-medium">·</td>`;
@@ -2795,7 +3059,7 @@
         `;
       }).join('');
 
-      const footCells = activeCats.map(cat => {
+      const footCells = sortedCats.map(cat => {
         const val = catTotals[cat.code] || 0;
         return `<td class="py-3.5 px-3 text-center font-mono text-slate-800">${formatNum(val)}</td>`;
       }).join('');
@@ -2883,30 +3147,8 @@
         let winEnd = null;
         if (scope === 'weekly' || scope === 'biweekly') {
           const daysBack = scope === 'weekly' ? 6 : 13;
-          const isAnnual = appState.selectedMonth === 'ALL';
-          const targetMIdx = getMonthIndex(appState.selectedMonth);
-          const periodDates = appState.logs
-            .filter(l => {
-              if (!l.startDate) return false;
-              const [yStr, mStr] = l.startDate.split('-');
-              const mIdx = parseInt(mStr, 10) - 1;
-              return yStr === appState.selectedYear && (isAnnual || mIdx === targetMIdx);
-            })
-            .map(l => parseLocalDate(l.endDate || l.startDate))
-            .filter(Boolean);
-
-          let anchor = null;
-          if (periodDates.length > 0) {
-            anchor = new Date(Math.max(...periodDates.map(d => d.getTime())));
-          } else if (!isAnnual) {
-            const yNum = parseInt(appState.selectedYear, 10);
-            const mIdx = getMonthIndex(appState.selectedMonth);
-            anchor = new Date(yNum, mIdx + 1, 0);
-          } else {
-            anchor = new Date();
-          }
-
-          winEnd = new Date(anchor.getFullYear(), anchor.getMonth(), anchor.getDate());
+          const now = new Date();
+          winEnd = new Date(now.getFullYear(), now.getMonth(), now.getDate());
           winStart = new Date(winEnd.getTime());
           winStart.setDate(winEnd.getDate() - daysBack);
           headerTitle = `${scope === 'weekly' ? 'Weekly (7d)' : 'Bi-Weekly (14d)'}: ${formatDisplayDate(toIsoDateStr(winStart))} – ${formatDisplayDate(toIsoDateStr(winEnd))}`;
@@ -3486,9 +3728,7 @@
           setDrawerEntryType('work', true);
         }
       } else {
-        const mIdx = appState.selectedMonth === 'ALL' ? 10 : Math.max(0, getMonthIndex(appState.selectedMonth));
-        const mStr = String(mIdx + 1).padStart(2, '0');
-        document.getElementById('form-start-date').value = `${appState.selectedYear}-${mStr}-15`;
+        document.getElementById('form-start-date').value = toIsoDateStr(new Date());
         setDrawerEntryType(requestedType, false);
       }
 
@@ -4035,6 +4275,8 @@
       document.getElementById('profile-input-name').value = appState.profile.name;
       document.getElementById('profile-input-initials').value = appState.profile.initials;
       document.getElementById('profile-input-subtitle').value = appState.profile.subtitle || 'Productivity Tracker';
+      pendingProfilePhotoUrl = appState.profile.photoUrl || '';
+      cancelProfileCrop(true);
       const pwdForm = document.getElementById('password-reset-form');
       if (pwdForm) pwdForm.reset();
       updateProfilePreview();
@@ -4042,16 +4284,138 @@
     }
 
     function closeProfileModal() {
+      cancelProfileCrop(true);
       document.getElementById('profile-modal').classList.add('hidden');
     }
+
+    let pendingProfilePhotoUrl = '';
+    let cropImageObj = null;
+    let cropState = { zoom: 1, offsetX: 0, offsetY: 0, isDragging: false, startX: 0, startY: 0 };
+
+    function renderAvatarContent(el, photoUrl, initials) {
+      if (!el) return;
+      if (photoUrl) {
+        el.innerHTML = `<img src="${photoUrl}" alt="${escapeHtml(initials)}" class="w-full h-full object-cover" />`;
+      } else {
+        el.textContent = initials || 'U';
+      }
+    }
+
+    function handleProfilePhotoSelect(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          cropImageObj = img;
+          cropState = { zoom: 1, offsetX: 0, offsetY: 0, isDragging: false, startX: 0, startY: 0 };
+          const zoomSlider = document.getElementById('profile-crop-zoom');
+          if (zoomSlider) zoomSlider.value = '1';
+          document.getElementById('profile-cropper-box').classList.remove('hidden');
+          drawProfileCropCanvas();
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function drawProfileCropCanvas() {
+      const canvas = document.getElementById('profile-crop-canvas');
+      if (!canvas || !cropImageObj) return;
+      const ctx = canvas.getContext('2d');
+      const size = canvas.width;
+      ctx.clearRect(0, 0, size, size);
+
+      const baseScale = Math.max(size / cropImageObj.width, size / cropImageObj.height);
+      const scale = baseScale * cropState.zoom;
+      const drawW = cropImageObj.width * scale;
+      const drawH = cropImageObj.height * scale;
+
+      const maxOffsetX = Math.max(0, (drawW - size) / 2);
+      const maxOffsetY = Math.max(0, (drawH - size) / 2);
+      cropState.offsetX = Math.max(-maxOffsetX, Math.min(maxOffsetX, cropState.offsetX));
+      cropState.offsetY = Math.max(-maxOffsetY, Math.min(maxOffsetY, cropState.offsetY));
+
+      const x = (size - drawW) / 2 + cropState.offsetX;
+      const y = (size - drawH) / 2 + cropState.offsetY;
+      ctx.drawImage(cropImageObj, x, y, drawW, drawH);
+    }
+
+    function updateCropZoom(val) {
+      cropState.zoom = parseFloat(val) || 1;
+      drawProfileCropCanvas();
+    }
+
+    function cancelProfileCrop(keepPending = false) {
+      const box = document.getElementById('profile-cropper-box');
+      if (box) box.classList.add('hidden');
+      const fileInput = document.getElementById('profile-photo-input');
+      if (fileInput) fileInput.value = '';
+      cropImageObj = null;
+      if (!keepPending) {
+        pendingProfilePhotoUrl = appState.profile.photoUrl || '';
+        updateProfilePreview();
+      }
+    }
+
+    function applyProfileCrop() {
+      const canvas = document.getElementById('profile-crop-canvas');
+      if (!canvas) return;
+      pendingProfilePhotoUrl = canvas.toDataURL('image/jpeg', 0.85);
+      cancelProfileCrop(true);
+      updateProfilePreview();
+      showToast('Square crop applied! Click "Save Profile Info" to save.');
+    }
+
+    function removeProfilePhoto() {
+      pendingProfilePhotoUrl = '';
+      cancelProfileCrop(true);
+      updateProfilePreview();
+      showToast('Photo cleared. Click "Save Profile Info" to keep initials.');
+    }
+
+    (function initCropDragEvents() {
+      const stage = document.getElementById('crop-stage');
+      if (!stage) return;
+      const getPt = (e) => (e.touches && e.touches[0]) ? e.touches[0] : e;
+      const onStart = (e) => {
+        if (!cropImageObj) return;
+        const pt = getPt(e);
+        cropState.isDragging = true;
+        cropState.startX = pt.clientX - cropState.offsetX;
+        cropState.startY = pt.clientY - cropState.offsetY;
+      };
+      const onMove = (e) => {
+        if (!cropState.isDragging || !cropImageObj) return;
+        e.preventDefault();
+        const pt = getPt(e);
+        cropState.offsetX = pt.clientX - cropState.startX;
+        cropState.offsetY = pt.clientY - cropState.startY;
+        drawProfileCropCanvas();
+      };
+      const onEnd = () => { cropState.isDragging = false; };
+
+      stage.addEventListener('mousedown', onStart);
+      window.addEventListener('mousemove', onMove);
+      window.addEventListener('mouseup', onEnd);
+      stage.addEventListener('touchstart', onStart, { passive: true });
+      stage.addEventListener('touchmove', onMove, { passive: false });
+      stage.addEventListener('touchend', onEnd);
+    })();
 
     function updateProfilePreview() {
       const nameVal = document.getElementById('profile-input-name').value.trim() || 'User Name';
       const initVal = document.getElementById('profile-input-initials').value.trim().toUpperCase() || 'U';
       const subVal = document.getElementById('profile-input-subtitle').value.trim() || 'Productivity Tracker';
       document.getElementById('profile-preview-name').textContent = nameVal;
-      document.getElementById('profile-preview-avatar').textContent = initVal;
+      renderAvatarContent(document.getElementById('profile-preview-avatar'), pendingProfilePhotoUrl, initVal);
       document.getElementById('profile-preview-sub').textContent = subVal;
+
+      const removeBtn = document.getElementById('profile-photo-remove-btn');
+      if (removeBtn) {
+        removeBtn.classList.toggle('hidden', !pendingProfilePhotoUrl);
+      }
     }
 
     function renderProfileHeader() {
@@ -4059,7 +4423,7 @@
       const badgeEl = document.getElementById('profile-avatar-badge');
       const subEl = document.getElementById('profile-display-subtitle');
       if (nameEl) nameEl.textContent = appState.profile.name;
-      if (badgeEl) badgeEl.textContent = appState.profile.initials;
+      renderAvatarContent(badgeEl, appState.profile.photoUrl, appState.profile.initials);
       if (subEl) subEl.textContent = appState.profile.subtitle || 'Productivity Tracker';
     }
 
@@ -4074,7 +4438,7 @@
         'Update Profile Details',
         `Save profile changes for "${name}" (${initials})?`,
         async () => {
-          appState.profile = { name, initials, subtitle };
+          appState.profile = { name, initials, subtitle, photoUrl: pendingProfilePhotoUrl || '' };
           renderProfileHeader();
           closeProfileModal();
           await saveSettingsToCloud();
@@ -4684,7 +5048,7 @@
       if (shell) shell.classList.add('hidden');
       if (gateway) gateway.classList.remove('hidden');
 
-      appState.profile = { name: 'Productivity Tracker', initials: 'PT', subtitle: 'Workspace' };
+      appState.profile = { name: 'Productivity Tracker', initials: 'PT', subtitle: 'Workspace', photoUrl: '' };
       appState.categories = JSON.parse(JSON.stringify(SINGLE_AI_STARTER_CATEGORY));
       appState.projects = [];
       appState.logs = [];
@@ -4827,10 +5191,17 @@
     window.closeHeaderMenu = closeHeaderMenu;
     window.openProfileModal = openProfileModal;
     window.closeProfileModal = closeProfileModal;
+    window.handleProfilePhotoSelect = handleProfilePhotoSelect;
+    window.updateCropZoom = updateCropZoom;
+    window.cancelProfileCrop = cancelProfileCrop;
+    window.applyProfileCrop = applyProfileCrop;
+    window.removeProfilePhoto = removeProfilePhoto;
     window.updateProfilePreview = updateProfilePreview;
     window.handleSaveProfile = handleSaveProfile;
     window.handleUpdateAccountPassword = handleUpdateAccountPassword;
     window.switchMobileChartTab = switchMobileChartTab;
+    window.setMatrixViewMode = setMatrixViewMode;
+    window.inspectTreemapTile = inspectTreemapTile;
     window.renderApp = renderApp;
 
     async function bootstrapApp() {
