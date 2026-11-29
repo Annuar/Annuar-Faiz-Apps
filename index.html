@@ -4,15 +4,15 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AnnuarFaiz — Web Engineering, Cloud &amp; Creative Studio</title>
-  <meta name="description" content="End-to-end WordPress development, Google Cloud Platform (GCP) & Exabytes Malaysia deployment, custom web apps, and corporate brand design by AnnuarFaiz." />
+  <meta name="description" content="End-to-end WordPress development, managed hosting & cloud infrastructure, custom web apps, and corporate brand design by AnnuarFaiz." />
 
   <!-- Open Graph / Social Preview -->
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://annuarfaiz.com/" />
   <meta property="og:title" content="AnnuarFaiz — Web Engineering, Cloud & Creative Studio" />
-  <meta property="og:description" content="High-performance websites, cloud deployment (GCP & Exabytes MY), custom web apps, and corporate brand identity." />
+  <meta property="og:description" content="High-performance websites, managed hosting & cloud deployment, custom web apps, and corporate brand identity." />
 
-  <!-- Favicon SVG -->
+  <!-- Favicon -->
   <link rel="icon" type="image/png" href="./logo.png" />
 
   <!-- Google Fonts: DM Sans (Refined Geometric UI/Headings) + Silkscreen (Pixel Accent) + JetBrains Mono -->
@@ -117,28 +117,18 @@
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
-
-    /* Modal reveal animation */
-    @keyframes modalPop {
-      from { opacity: 0; transform: scale(0.96) translateY(8px); }
-      to { opacity: 1; transform: scale(1) translateY(0); }
-    }
-    .modal-animate {
-      animation: modalPop 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
   </style>
 </head>
 <body class="antialiased selection:bg-[#17A57A] selection:text-[#070E21]">
 
   <!-- =======================================================================
-       1. FULL-WIDTH EDGE-TO-EDGE STICKY HEADER (NON-PILL DESIGN)
+       1. FULL-WIDTH EDGE-TO-EDGE STICKY HEADER
        ======================================================================= -->
   <header class="sticky top-0 z-40 w-full liquid-nav">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-[72px] flex items-center justify-between gap-4">
 
       <!-- Left Brand Identity -->
       <a href="#top" class="flex items-center gap-3 group shrink-0">
-        <!-- Upload your logo as 'logo.png' in the same folder as index.html -->
         <img src="./logo.png" alt="AnnuarFaiz Logo"
           onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
           class="h-9 sm:h-10 w-auto object-contain rounded-xl shrink-0" />
@@ -164,7 +154,7 @@
         <nav class="hidden md:flex items-center gap-6 lg:gap-7 text-sm font-medium text-slate-300" aria-label="Main Navigation">
           <a href="#services" class="hover:text-[#17A57A] transition">Services</a>
           <a href="#portfolio" class="hover:text-[#17A57A] transition">Client Work</a>
-          <a href="#hosting" class="hover:text-[#17A57A] transition">GCP &amp; Exabytes</a>
+          <a href="#hosting" class="hover:text-[#17A57A] transition">Hosting &amp; Cloud</a>
           <a href="#contact" class="hover:text-[#17A57A] transition">Contact</a>
         </nav>
 
@@ -188,7 +178,7 @@
     <div id="mobileNavMenu" class="hidden md:hidden border-t border-[#3A507B]/35 bg-[#070E21]/95 px-4 py-3 space-y-1">
       <a href="#services" onclick="closeMobileNav()" class="block px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-200 hover:bg-[#0D1B3E] hover:text-[#17A57A]">Services</a>
       <a href="#portfolio" onclick="closeMobileNav()" class="block px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-200 hover:bg-[#0D1B3E] hover:text-[#17A57A]">Client Work</a>
-      <a href="#hosting" onclick="closeMobileNav()" class="block px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-200 hover:bg-[#0D1B3E] hover:text-[#17A57A]">GCP &amp; Exabytes</a>
+      <a href="#hosting" onclick="closeMobileNav()" class="block px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-200 hover:bg-[#0D1B3E] hover:text-[#17A57A]">Hosting &amp; Cloud</a>
       <a href="#contact" onclick="closeMobileNav()" class="block px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-200 hover:bg-[#0D1B3E] hover:text-[#17A57A]">Contact</a>
     </div>
   </header>
@@ -198,7 +188,7 @@
        ======================================================================= -->
   <section id="top" class="aurora-glass-canvas relative overflow-hidden pt-10 sm:pt-16 pb-16 sm:pb-24">
 
-    <!-- Soft Floating Ambient Orbs (Logo Navy & Emerald Lighting) -->
+    <!-- Soft Floating Ambient Orbs -->
     <div class="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
       <div class="absolute -top-24 left-[18%] w-72 h-72 rounded-full bg-[#3A507B]/25 blur-3xl"></div>
       <div class="absolute top-20 right-[8%] w-80 h-80 rounded-full bg-[#17A57A]/18 blur-3xl"></div>
@@ -222,7 +212,7 @@
           </h1>
 
           <p class="text-sm sm:text-base text-slate-300 leading-relaxed max-w-xl">
-            From custom WordPress websites deployed on <strong class="text-white font-semibold">Google Cloud (GCP)</strong> or <strong class="text-white font-semibold">Exabytes Malaysia</strong>, to web apps, dashboards, corporate profiles, logos, and videos—crafted cleanly for businesses of every generation.
+            From custom WordPress websites with <strong class="text-white font-semibold">end-to-end cloud &amp; managed hosting</strong>, to web apps, dashboards, corporate profiles, logos, and videos—crafted cleanly for businesses of every generation.
           </p>
 
           <div class="pt-2 flex flex-wrap items-center gap-4">
@@ -250,7 +240,7 @@
                     <span class="w-2 h-2 rounded-full bg-rose-400"></span>
                     <span class="w-2 h-2 rounded-full bg-amber-400"></span>
                     <span class="w-2 h-2 rounded-full bg-[#17A57A]"></span>
-                    <span class="ml-auto text-[9px] font-mono font-bold text-emerald-200 bg-[#17A57A]/25 border border-[#17A57A]/40 px-1.5 py-0.5 rounded">GCP / Exabytes</span>
+                    <span class="ml-auto text-[9px] font-mono font-bold text-emerald-200 bg-[#17A57A]/25 border border-[#17A57A]/40 px-1.5 py-0.5 rounded">Cloud &amp; SSL</span>
                   </div>
                   <div class="space-y-2">
                     <div class="h-2.5 w-3/4 rounded bg-white/80"></div>
@@ -274,14 +264,13 @@
                 </div>
                 <div class="flex items-center gap-1.5 text-xs font-medium text-slate-400">
                   <i class="ph-fill ph-cloud-check text-[#17A57A] text-sm"></i>
-                  <span>GCP &amp; Exabytes MY Ready</span>
+                  <span>Managed &amp; Enterprise Cloud Ready</span>
                 </div>
               </div>
             </a>
 
             <!-- Right Showcase Card: Brand Navy-Teal-Emerald Dark Liquid Glass Card -->
             <a href="#services" class="rounded-3xl bg-gradient-to-br from-[#0F234B] via-[#135E5B] to-[#17A57A] p-3.5 shadow-xl shadow-black/40 border border-[#17A57A]/35 flex flex-col justify-between group hover:-translate-y-1 transition-all duration-300">
-              <!-- Top Visual Area -->
               <div class="h-36 flex items-center justify-center relative px-2 pt-2">
                 <div class="grid grid-cols-2 gap-2.5 w-full transform group-hover:scale-105 transition-transform duration-300">
                   <div class="rounded-2xl bg-[#070E21]/35 backdrop-blur-md border border-white/15 p-3 text-white shadow-inner">
@@ -297,7 +286,6 @@
                 </div>
               </div>
 
-              <!-- Inner Dark Frosted Floating Card -->
               <div class="bg-[#070E21]/92 backdrop-blur-md border border-white/10 rounded-2xl p-5 shadow-md space-y-2.5 relative">
                 <span class="inline-block px-2.5 py-0.5 rounded-full bg-[#135E5B]/45 text-emerald-300 border border-[#17A57A]/40 text-[11px] font-semibold">
                   Creative Studio Division
@@ -322,23 +310,79 @@
       </div>
 
       <!-- =====================================================================
-           4-COLUMN DARK LIQUID-GLASS SERVICE CARDS WITH BRAND LOGO ACCENTS
+           CLEAR SECTION TRANSITION & 4-COLUMN SERVICE CARDS WITH UI MOCKUPS
            ===================================================================== -->
-      <div id="services" class="mt-16 sm:mt-20 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+      <div id="services" class="mt-20 sm:mt-24 pt-12 sm:pt-14 border-t border-[#3A507B]/40">
+        <div class="max-w-3xl mb-8 sm:mb-10">
+          <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[#162958] text-[#7DD3FC] border border-[#3A507B]/50 text-xs font-semibold uppercase tracking-wider mb-3">
+            <i class="ph-bold ph-squares-four text-xs"></i>
+            <span>Our Services</span>
+          </span>
+          <h2 class="font-display text-2xl sm:text-4xl font-semibold text-white">
+            End-to-End Web &amp; Creative Solutions
+          </h2>
+          <p class="text-sm sm:text-base text-slate-300 mt-2.5 leading-relaxed">
+            Everything you need to launch, host, and grow your digital presence—engineered and designed under one roof.
+          </p>
+        </div>
 
-        <!-- Card 1: Midnight Navy & Slate Accent -->
-        <div class="glass-surface rounded-3xl overflow-hidden flex flex-col justify-between">
-          <div class="h-1.5 bg-gradient-to-r from-[#3A507B] to-[#7DD3FC]"></div>
-          <div class="p-6 space-y-3 relative flex-1">
-            <i class="ph-duotone ph-browsers text-5xl text-white/5 absolute right-4 top-4 pointer-events-none"></i>
-            <h3 class="font-display font-semibold text-lg text-white leading-snug relative z-10">
-              WordPress &amp; Corporate Sites
-            </h3>
-            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed relative z-10">
-              Clean, fast, mobile-friendly websites for companies, NGOs, and associations—easy for your team to manage and update.
-            </p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+
+        <!-- Card 1: WordPress & Corporate Sites + Mockup -->
+        <div class="glass-surface rounded-3xl overflow-hidden flex flex-col justify-between group">
+          <div>
+            <div class="h-1.5 bg-gradient-to-r from-[#3A507B] to-[#7DD3FC]"></div>
+
+            <!-- Interactive UI Mockup: Corporate WordPress Browser -->
+            <div class="h-36 bg-gradient-to-b from-[#081229] to-[#0D1B3E] p-3.5 border-b border-[#3A507B]/30 flex items-center justify-center overflow-hidden">
+              <div class="w-full h-full rounded-xl bg-[#070E21]/95 border border-[#3A507B]/50 shadow-lg flex flex-col overflow-hidden group-hover:scale-[1.03] transition-transform duration-300">
+                <!-- Browser Top Bar -->
+                <div class="px-2.5 py-1.5 bg-[#10224B] border-b border-[#3A507B]/35 flex items-center gap-1.5">
+                  <span class="w-1.5 h-1.5 rounded-full bg-rose-400"></span>
+                  <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+                  <span class="w-1.5 h-1.5 rounded-full bg-[#17A57A]"></span>
+                  <div class="ml-1.5 flex-1 bg-[#070E21]/80 rounded px-2 py-0.5 text-[8px] font-mono text-slate-400 truncate flex items-center justify-between">
+                    <span>company.my</span>
+                    <span class="text-[#7DD3FC] font-bold">WP</span>
+                  </div>
+                </div>
+                <!-- Mini Corporate Page Layout -->
+                <div class="p-2.5 flex-1 flex flex-col justify-between">
+                  <div class="flex items-center justify-between gap-2">
+                    <div class="space-y-1 flex-1">
+                      <div class="h-2 w-4/5 rounded bg-white/85"></div>
+                      <div class="h-1.5 w-3/5 rounded bg-[#7DD3FC]/60"></div>
+                    </div>
+                    <div class="px-2 py-1 rounded bg-[#7DD3FC]/20 border border-[#7DD3FC]/40 text-[8px] font-bold text-[#7DD3FC]">
+                      Enquire
+                    </div>
+                  </div>
+                  <div class="grid grid-cols-3 gap-1.5 pt-1">
+                    <div class="h-7 rounded-md bg-[#162958]/90 border border-[#3A507B]/40 p-1 flex flex-col justify-end">
+                      <div class="h-1 w-2/3 bg-slate-300/60 rounded"></div>
+                    </div>
+                    <div class="h-7 rounded-md bg-[#162958]/90 border border-[#3A507B]/40 p-1 flex flex-col justify-end">
+                      <div class="h-1 w-2/3 bg-slate-300/60 rounded"></div>
+                    </div>
+                    <div class="h-7 rounded-md bg-[#162958]/90 border border-[#3A507B]/40 p-1 flex flex-col justify-end">
+                      <div class="h-1 w-2/3 bg-[#17A57A]/70 rounded"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="p-6 pb-4 space-y-2.5">
+              <h3 class="font-display font-semibold text-lg text-white leading-snug">
+                WordPress &amp; Corporate Sites
+              </h3>
+              <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                Clean, fast, mobile-friendly websites for companies, NGOs, and associations—easy for your team to manage and update.
+              </p>
+            </div>
           </div>
-          <div class="px-6 pb-5">
+
+          <div class="px-6 pb-5 pt-1">
             <a href="#contact" onclick="preselectService('WordPress Website')" class="text-xs font-semibold text-[#7DD3FC] hover:text-[#17A57A] hover:underline inline-flex items-center gap-1">
               <span>Select Service</span>
               <i class="ph-bold ph-arrow-right"></i>
@@ -346,39 +390,108 @@
           </div>
         </div>
 
-        <!-- Card 2: Emerald Mint Accent -->
-        <div class="glass-surface rounded-3xl overflow-hidden flex flex-col justify-between">
-          <div class="h-1.5 bg-gradient-to-r from-[#135E5B] to-[#17A57A]"></div>
-          <div class="p-6 space-y-3 relative flex-1">
-            <i class="ph-duotone ph-cloud-arrow-up text-5xl text-[#17A57A]/10 absolute right-4 top-4 pointer-events-none"></i>
-            <h3 class="font-display font-semibold text-lg text-[#27C291] leading-snug relative z-10">
-              GCP &amp; Exabytes MY Hosting
-            </h3>
-            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed relative z-10">
-              End-to-end deployment on Google Cloud Platform (GCP) or managed domain, SSL &amp; email setup via Exabytes Malaysia.
-            </p>
+        <!-- Card 2: Managed & Cloud Hosting + Mockup -->
+        <div class="glass-surface rounded-3xl overflow-hidden flex flex-col justify-between group">
+          <div>
+            <div class="h-1.5 bg-gradient-to-r from-[#135E5B] to-[#17A57A]"></div>
+
+            <!-- Interactive UI Mockup: Cloud Server & SSL Telemetry -->
+            <div class="h-36 bg-gradient-to-b from-[#081229] to-[#0D1B3E] p-3.5 border-b border-[#3A507B]/30 flex items-center justify-center overflow-hidden">
+              <div class="w-full h-full rounded-xl bg-[#070E21]/95 border border-[#17A57A]/40 shadow-lg p-2.5 flex flex-col justify-between group-hover:scale-[1.03] transition-transform duration-300">
+                <div class="flex items-center justify-between">
+                  <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#17A57A]/20 border border-[#17A57A]/40 text-[8px] font-mono font-bold text-[#27C291]">
+                    <span class="w-1.5 h-1.5 rounded-full bg-[#17A57A] animate-pulse"></span>
+                    99.9% ONLINE
+                  </span>
+                  <span class="inline-flex items-center gap-1 text-[8px] font-mono text-slate-300 bg-[#10224B] px-1.5 py-0.5 rounded border border-[#3A507B]/40">
+                    <i class="ph-fill ph-lock-key text-[#17A57A]"></i> SSL Active
+                  </span>
+                </div>
+
+                <!-- Server Node Bars -->
+                <div class="space-y-1.5 my-1">
+                  <div class="flex items-center justify-between text-[8px] font-mono text-slate-400">
+                    <span>SEA / SG Node</span>
+                    <span class="text-[#27C291] font-bold">12ms</span>
+                  </div>
+                  <div class="w-full h-1.5 rounded-full bg-[#10224B] overflow-hidden">
+                    <div class="h-full w-11/12 rounded-full bg-gradient-to-r from-[#135E5B] to-[#17A57A]"></div>
+                  </div>
+                </div>
+
+                <!-- Domain & Mail Chips -->
+                <div class="grid grid-cols-2 gap-1.5">
+                  <div class="px-2 py-1 rounded bg-[#10224B] border border-[#3A507B]/40 flex items-center gap-1 text-[8px] font-mono text-slate-200 truncate">
+                    <i class="ph-bold ph-globe text-[#7DD3FC]"></i> .my / .com
+                  </div>
+                  <div class="px-2 py-1 rounded bg-[#10224B] border border-[#3A507B]/40 flex items-center gap-1 text-[8px] font-mono text-slate-200 truncate">
+                    <i class="ph-bold ph-envelope-simple text-[#27C291]"></i> Corp Mail
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="p-6 pb-4 space-y-2.5">
+              <h3 class="font-display font-semibold text-lg text-[#27C291] leading-snug">
+                Managed &amp; Cloud Hosting
+              </h3>
+              <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                End-to-end server deployment, `.my` / `.com` domain registration, SSL security, and business email setup handled for you.
+              </p>
+            </div>
           </div>
-          <div class="px-6 pb-5">
+
+          <div class="px-6 pb-5 pt-1">
             <a href="#hosting" class="text-xs font-semibold text-[#27C291] hover:text-white hover:underline inline-flex items-center gap-1">
-              <span>Compare Hosting</span>
+              <span>Compare Options</span>
               <i class="ph-bold ph-arrow-right"></i>
             </a>
           </div>
         </div>
 
-        <!-- Card 3: Slate Blue Accent -->
-        <div class="glass-surface rounded-3xl overflow-hidden flex flex-col justify-between">
-          <div class="h-1.5 bg-gradient-to-r from-[#3A507B] to-[#17A57A]"></div>
-          <div class="p-6 space-y-3 relative flex-1">
-            <i class="ph-duotone ph-app-window text-5xl text-white/5 absolute right-4 top-4 pointer-events-none"></i>
-            <h3 class="font-display font-semibold text-lg text-white leading-snug relative z-10">
-              Custom Web Apps &amp; Trackers
-            </h3>
-            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed relative z-10">
-              Any bespoke web app, live executive dashboard, operational tracker, or high-converting landing page built to your workflow.
-            </p>
+        <!-- Card 3: Custom Web Apps & Trackers + Mockup -->
+        <div class="glass-surface rounded-3xl overflow-hidden flex flex-col justify-between group">
+          <div>
+            <div class="h-1.5 bg-gradient-to-r from-[#3A507B] to-[#17A57A]"></div>
+
+            <!-- Interactive UI Mockup: Executive Dashboard & Tracker -->
+            <div class="h-36 bg-gradient-to-b from-[#081229] to-[#0D1B3E] p-3.5 border-b border-[#3A507B]/30 flex items-center justify-center overflow-hidden">
+              <div class="w-full h-full rounded-xl bg-[#070E21]/95 border border-[#3A507B]/50 shadow-lg p-2.5 flex flex-col justify-between group-hover:scale-[1.03] transition-transform duration-300">
+                <!-- KPI Top Row -->
+                <div class="grid grid-cols-2 gap-1.5">
+                  <div class="p-1.5 rounded-lg bg-[#10224B] border border-[#3A507B]/40">
+                    <span class="text-[7px] font-mono uppercase text-slate-400 block">Live Sync</span>
+                    <span class="text-[11px] font-mono font-bold text-white">94.8%</span>
+                  </div>
+                  <div class="p-1.5 rounded-lg bg-[#135E5B]/30 border border-[#17A57A]/40">
+                    <span class="text-[7px] font-mono uppercase text-emerald-200/80 block">Active Tasks</span>
+                    <span class="text-[11px] font-mono font-bold text-[#27C291]">+28 Logs</span>
+                  </div>
+                </div>
+
+                <!-- Mini Analytics Bar Chart -->
+                <div class="flex items-end justify-between gap-1.5 h-10 pt-1 px-1">
+                  <div class="flex-1 bg-[#3A507B]/50 rounded-t h-[45%]"></div>
+                  <div class="flex-1 bg-[#3A507B]/75 rounded-t h-[68%]"></div>
+                  <div class="flex-1 bg-[#135E5B] rounded-t h-[55%]"></div>
+                  <div class="flex-1 bg-[#17A57A] rounded-t h-[90%]"></div>
+                  <div class="flex-1 bg-[#7DD3FC] rounded-t h-[76%]"></div>
+                  <div class="flex-1 bg-[#27C291] rounded-t h-full"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="p-6 pb-4 space-y-2.5">
+              <h3 class="font-display font-semibold text-lg text-white leading-snug">
+                Custom Web Apps &amp; Trackers
+              </h3>
+              <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                Any bespoke web app, live executive dashboard, operational tracker, or high-converting landing page built to your workflow.
+              </p>
+            </div>
           </div>
-          <div class="px-6 pb-5">
+
+          <div class="px-6 pb-5 pt-1">
             <a href="#contact" onclick="preselectService('Custom Web Application')" class="text-xs font-semibold text-[#7DD3FC] hover:text-[#17A57A] hover:underline inline-flex items-center gap-1">
               <span>Build Custom App</span>
               <i class="ph-bold ph-arrow-right"></i>
@@ -386,19 +499,59 @@
           </div>
         </div>
 
-        <!-- Card 4: Mint-Navy Dual Accent -->
-        <div class="glass-surface rounded-3xl overflow-hidden flex flex-col justify-between">
-          <div class="h-1.5 bg-gradient-to-r from-[#17A57A] to-[#7DD3FC]"></div>
-          <div class="p-6 space-y-3 relative flex-1">
-            <i class="ph-duotone ph-palette text-5xl text-[#17A57A]/10 absolute right-4 top-4 pointer-events-none"></i>
-            <h3 class="font-display font-semibold text-lg text-[#27C291] leading-snug relative z-10">
-              Graphic, Video &amp; Brand Design
-            </h3>
-            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed relative z-10">
-              Dedicated creative division for corporate profiles, logos, business cards, social graphics, and promotional video editing.
-            </p>
+        <!-- Card 4: Graphic, Video & Brand Design + Mockup -->
+        <div class="glass-surface rounded-3xl overflow-hidden flex flex-col justify-between group">
+          <div>
+            <div class="h-1.5 bg-gradient-to-r from-[#17A57A] to-[#7DD3FC]"></div>
+
+            <!-- Interactive UI Mockup: Brand Kit, Profile & Video Timeline -->
+            <div class="h-36 bg-gradient-to-b from-[#081229] to-[#0D1B3E] p-3.5 border-b border-[#3A507B]/30 flex items-center justify-center overflow-hidden">
+              <div class="w-full h-full rounded-xl bg-[#070E21]/95 border border-[#3A507B]/50 shadow-lg p-2.5 flex flex-col justify-between group-hover:scale-[1.03] transition-transform duration-300">
+                <!-- Top Brand & Profile Cards -->
+                <div class="grid grid-cols-12 gap-1.5 flex-1">
+                  <div class="col-span-5 rounded-lg bg-gradient-to-br from-[#135E5B] to-[#17A57A] p-2 flex flex-col justify-between text-[#070E21]">
+                    <i class="ph-bold ph-bezier-curve text-sm"></i>
+                    <span class="text-[8px] font-extrabold uppercase leading-tight">Logo &amp; Kit</span>
+                  </div>
+                  <div class="col-span-7 rounded-lg bg-[#10224B] border border-[#3A507B]/45 p-2 flex flex-col justify-between">
+                    <div class="flex items-center justify-between">
+                      <span class="text-[8px] font-bold text-[#7DD3FC]">Profile PDF</span>
+                      <div class="flex gap-0.5">
+                        <span class="w-2 h-2 rounded-full bg-[#0D1B3E] border border-white/40"></span>
+                        <span class="w-2 h-2 rounded-full bg-[#17A57A]"></span>
+                        <span class="w-2 h-2 rounded-full bg-[#7DD3FC]"></span>
+                      </div>
+                    </div>
+                    <div class="space-y-1">
+                      <div class="h-1 w-full bg-slate-300/60 rounded"></div>
+                      <div class="h-1 w-3/4 bg-slate-400/40 rounded"></div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Bottom Mini Video Timeline Strip -->
+                <div class="mt-1.5 px-2 py-1 rounded-lg bg-[#10224B]/90 border border-[#3A507B]/40 flex items-center gap-2">
+                  <i class="ph-fill ph-play-circle text-[#27C291] text-xs shrink-0"></i>
+                  <div class="flex-1 h-1.5 rounded-full bg-[#070E21] overflow-hidden flex gap-0.5">
+                    <div class="w-2/5 h-full bg-[#7DD3FC]"></div>
+                    <div class="w-2/5 h-full bg-[#17A57A]"></div>
+                  </div>
+                  <span class="text-[7px] font-mono text-slate-400">01:30</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="p-6 pb-4 space-y-2.5">
+              <h3 class="font-display font-semibold text-lg text-[#27C291] leading-snug">
+                Graphic, Video &amp; Brand Design
+              </h3>
+              <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                Dedicated creative division for corporate profiles, logos, business cards, social graphics, and promotional video editing.
+              </p>
+            </div>
           </div>
-          <div class="px-6 pb-5">
+
+          <div class="px-6 pb-5 pt-1">
             <a href="#contact" onclick="preselectService('Corporate Profile & Pitch Deck')" class="text-xs font-semibold text-[#27C291] hover:text-white hover:underline inline-flex items-center gap-1">
               <span>Enquire Design</span>
               <i class="ph-bold ph-arrow-right"></i>
@@ -406,6 +559,7 @@
           </div>
         </div>
 
+        </div>
       </div>
     </div>
   </section>
@@ -546,7 +700,7 @@
   </section>
 
   <!-- =======================================================================
-       4. HOSTING ARCHITECTURE COMPARISON (EXABYTES MY VS GOOGLE CLOUD GCP)
+       4. HOSTING ARCHITECTURE COMPARISON (PLATFORM-AGNOSTIC TIERS)
        ======================================================================= -->
   <section id="hosting" class="py-16 sm:py-24 bg-[#070E21] border-b border-[#3A507B]/35">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
@@ -559,13 +713,13 @@
           Choose the Right Hosting Setup for Your Organization
         </h2>
         <p class="text-sm sm:text-base text-slate-300 mt-3 leading-relaxed">
-          We handle domain registration, SSL certificates, business email, and server configuration end-to-end—on either Exabytes Malaysia or Google Cloud Platform.
+          We handle domain registration, SSL certificates, business email, and server configuration end-to-end—tailored to your traffic, budget, and operational scale.
         </p>
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
 
-        <!-- Option A: Exabytes Malaysia -->
+        <!-- Option A: Managed Business Hosting -->
         <div class="glass-surface rounded-3xl overflow-hidden flex flex-col justify-between">
           <div>
             <div class="h-1.5 bg-gradient-to-r from-[#3A507B] to-[#7DD3FC]"></div>
@@ -576,28 +730,28 @@
                 </span>
                 <i class="ph-duotone ph-buildings text-2xl text-[#7DD3FC]"></i>
               </div>
-              <h3 class="font-display text-2xl font-semibold text-white">Exabytes Malaysia + WordPress</h3>
+              <h3 class="font-display text-2xl font-semibold text-white">Managed Business Hosting + WordPress</h3>
               <p class="text-sm text-slate-300 leading-relaxed">
-                Fast, straightforward deployment using Malaysia's leading hosting provider. Best for company websites, associations, and businesses that prefer local billing and easy renewal.
+                Fast, turnkey deployment for company websites, NGOs, and associations that prefer straightforward annual billing, local domain registration, and hassle-free upkeep.
               </p>
               <ul class="space-y-2.5 text-sm text-slate-200 pt-2">
                 <li class="flex items-center gap-2.5"><i class="ph-bold ph-check-circle text-[#7DD3FC] text-base"></i> <span>`.my` / `.com.my` / `.com` Domain Registration</span></li>
                 <li class="flex items-center gap-2.5"><i class="ph-bold ph-check-circle text-[#7DD3FC] text-base"></i> <span>Managed WordPress Hosting &amp; Free SSL</span></li>
                 <li class="flex items-center gap-2.5"><i class="ph-bold ph-check-circle text-[#7DD3FC] text-base"></i> <span>Official Company Email Accounts (`name@company.my`)</span></li>
-                <li class="flex items-center gap-2.5"><i class="ph-bold ph-check-circle text-[#7DD3FC] text-base"></i> <span>Predictable Annual Renewal &amp; Local MY Support</span></li>
+                <li class="flex items-center gap-2.5"><i class="ph-bold ph-check-circle text-[#7DD3FC] text-base"></i> <span>Predictable Annual Renewal &amp; Ongoing Maintenance</span></li>
               </ul>
             </div>
           </div>
 
           <div class="px-6 sm:px-8 pb-7">
-            <a href="#contact" onclick="preselectService('Website + Exabytes MY Hosting')"
+            <a href="#contact" onclick="preselectService('Website + Managed Business Hosting')"
               class="block w-full py-3.5 px-5 rounded-xl bg-[#3A507B] hover:bg-[#496499] text-white font-display font-semibold text-sm text-center shadow-md shadow-black/25 transition">
-              Enquire Exabytes Package
+              Enquire Managed Hosting Package
             </a>
           </div>
         </div>
 
-        <!-- Option B: Google Cloud Platform (GCP) -->
+        <!-- Option B: Dedicated Cloud Infrastructure -->
         <div class="glass-surface rounded-3xl overflow-hidden flex flex-col justify-between">
           <div>
             <div class="h-1.5 bg-gradient-to-r from-[#135E5B] to-[#17A57A]"></div>
@@ -608,12 +762,12 @@
                 </span>
                 <i class="ph-duotone ph-cloud text-2xl text-[#17A57A]"></i>
               </div>
-              <h3 class="font-display text-2xl font-semibold text-white">End-to-End Google Cloud (GCP)</h3>
+              <h3 class="font-display text-2xl font-semibold text-white">End-to-End Dedicated Cloud Setup</h3>
               <p class="text-sm text-slate-300 leading-relaxed">
-                Full cloud infrastructure engineered on Google Cloud Platform. Built for high-traffic portals, custom web applications, dedicated compute instances, and maximum speed.
+                Full enterprise-grade cloud architecture engineered from the ground up. Built for high-traffic portals, custom web applications, dedicated compute servers, and maximum speed.
               </p>
               <ul class="space-y-2.5 text-sm text-slate-200 pt-2">
-                <li class="flex items-center gap-2.5"><i class="ph-bold ph-check-circle text-[#17A57A] text-base"></i> <span>Dedicated GCP Compute Engine / Cloud Architecture</span></li>
+                <li class="flex items-center gap-2.5"><i class="ph-bold ph-check-circle text-[#17A57A] text-base"></i> <span>Dedicated Cloud Compute &amp; Scalable Server Setup</span></li>
                 <li class="flex items-center gap-2.5"><i class="ph-bold ph-check-circle text-[#17A57A] text-base"></i> <span>Singapore / Southeast Asia Low-Latency Region</span></li>
                 <li class="flex items-center gap-2.5"><i class="ph-bold ph-check-circle text-[#17A57A] text-base"></i> <span>Automated Backups, Firewall Hardening &amp; SSL</span></li>
                 <li class="flex items-center gap-2.5"><i class="ph-bold ph-check-circle text-[#17A57A] text-base"></i> <span>Seamless Support for Custom Web Apps &amp; APIs</span></li>
@@ -622,9 +776,9 @@
           </div>
 
           <div class="px-6 sm:px-8 pb-7">
-            <a href="#contact" onclick="preselectService('End-to-End Google Cloud (GCP) Setup')"
+            <a href="#contact" onclick="preselectService('End-to-End Dedicated Cloud Setup')"
               class="block w-full py-3.5 px-5 rounded-xl bg-[#17A57A] hover:bg-[#27C291] text-[#070E21] font-display font-bold text-sm text-center shadow-md shadow-[#17A57A]/20 transition">
-              Enquire GCP Cloud Setup
+              Enquire Cloud Infrastructure Setup
             </a>
           </div>
         </div>
@@ -660,7 +814,7 @@
               <span class="w-7 h-7 rounded-full bg-[#162958] border border-[#3A507B] text-white font-extrabold text-xs flex items-center justify-center shrink-0 mt-0.5">1</span>
               <div>
                 <strong class="text-white block">Share Your Requirements</strong>
-                <span class="text-slate-400 text-xs">Tell us your goals, timeline &amp; preferred hosting (GCP or Exabytes MY).</span>
+                <span class="text-slate-400 text-xs">Tell us your goals, timeline &amp; preferred hosting setup.</span>
               </div>
             </div>
             <div class="flex items-start gap-3">
@@ -709,11 +863,11 @@
                   <button type="button" data-service="WordPress Website" class="service-chip px-3.5 py-2 rounded-full border border-[#3A507B]/50 bg-[#070E21]/75 text-xs font-bold text-slate-200 hover:border-[#17A57A] transition">
                     🌐 WordPress Website
                   </button>
-                  <button type="button" data-service="End-to-End Google Cloud (GCP) Setup" class="service-chip px-3.5 py-2 rounded-full border border-[#3A507B]/50 bg-[#070E21]/75 text-xs font-bold text-slate-200 hover:border-[#17A57A] transition">
-                    ☁️ Google Cloud (GCP)
+                  <button type="button" data-service="End-to-End Dedicated Cloud Setup" class="service-chip px-3.5 py-2 rounded-full border border-[#3A507B]/50 bg-[#070E21]/75 text-xs font-bold text-slate-200 hover:border-[#17A57A] transition">
+                    ☁️ Dedicated Cloud Setup
                   </button>
-                  <button type="button" data-service="Website + Exabytes MY Hosting" class="service-chip px-3.5 py-2 rounded-full border border-[#3A507B]/50 bg-[#070E21]/75 text-xs font-bold text-slate-200 hover:border-[#17A57A] transition">
-                    🇲🇾 Exabytes MY Hosting
+                  <button type="button" data-service="Website + Managed Business Hosting" class="service-chip px-3.5 py-2 rounded-full border border-[#3A507B]/50 bg-[#070E21]/75 text-xs font-bold text-slate-200 hover:border-[#17A57A] transition">
+                    🖥️ Managed Business Hosting
                   </button>
                   <button type="button" data-service="Custom Web Application" class="service-chip px-3.5 py-2 rounded-full border border-[#3A507B]/50 bg-[#070E21]/75 text-xs font-bold text-slate-200 hover:border-[#17A57A] transition">
                     ⚡ Web App / Dashboard
@@ -762,7 +916,7 @@
        ======================================================================= -->
   <footer class="bg-[#050A18] text-slate-400 border-t border-[#3A507B]/35">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 flex flex-col sm:flex-row items-center justify-between gap-6">
-      <div class="flex items-center gap-3">
+      <a href="#top" class="flex items-center gap-3 group">
         <img src="./logo.png" alt="AnnuarFaiz Logo"
           onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
           class="h-9 w-auto object-contain rounded-xl shrink-0" />
@@ -773,15 +927,15 @@
           </svg>
         </div>
         <div>
-          <span class="font-display font-bold text-white text-base block leading-none">Annuar<span class="text-[#17A57A]">Faiz</span></span>
+          <span class="font-display font-bold text-white group-hover:text-[#17A57A] transition text-base block leading-none">Annuar<span class="text-[#17A57A]">Faiz</span></span>
           <span class="text-xs text-slate-400 mt-1 block">Web Engineering, Cloud &amp; Creative Studio · Malaysia</span>
         </div>
-      </div>
+      </a>
 
       <div class="flex flex-wrap items-center justify-center gap-6 text-xs font-bold text-slate-300">
         <a href="#services" class="hover:text-[#17A57A] transition">Services</a>
         <a href="#portfolio" class="hover:text-[#17A57A] transition">Client Work</a>
-        <a href="#hosting" class="hover:text-[#17A57A] transition">GCP &amp; Exabytes</a>
+        <a href="#hosting" class="hover:text-[#17A57A] transition">Hosting &amp; Cloud</a>
         <a href="#contact" class="hover:text-[#17A57A] transition">Contact</a>
       </div>
 
@@ -790,10 +944,32 @@
   </footer>
 
   <!-- =======================================================================
-       7. INTERACTIVE JAVASCRIPT (MOBILE NAV, SERVICE CHIPS, WHATSAPP/EMAIL REDIRECTS)
+       7. INTERACTIVE JAVASCRIPT (CLEAN URL NAVIGATION, MOBILE NAV, BRIEF BUILDER)
        ======================================================================= -->
   <script>
     const selectedServices = new Set();
+
+    // Smooth Scroll Without Adding "#section" to the Browser URL
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', (e) => {
+        const hash = anchor.getAttribute('href');
+        if (!hash || hash === '#') return;
+        const target = document.querySelector(hash);
+        if (target) {
+          e.preventDefault();
+          if (hash === '#top') {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          } else {
+            const headerOffset = 72;
+            const elementPosition = target.getBoundingClientRect().top + window.scrollY;
+            window.scrollTo({ top: elementPosition - headerOffset, behavior: 'smooth' });
+          }
+          if (window.history && window.history.replaceState) {
+            window.history.replaceState(null, '', window.location.pathname + window.location.search);
+          }
+        }
+      });
+    });
 
     // Contact Details Assembled Dynamically (Prevents Plaintext Exposure in HTML)
     function getWhatsAppEndpoint() {
