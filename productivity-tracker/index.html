@@ -722,24 +722,16 @@
   <!-- ===================================================================== -->
   <!-- MOBILE BOTTOM NAVIGATION BAR                                          -->
   <!-- ===================================================================== -->
-  <nav class="sm:hidden fixed bottom-0 inset-x-0 z-30 glass-header border-t border-slate-300/80 px-4 py-2 flex items-center justify-around">
-    <button onclick="openProjectManagerModal()" class="flex flex-col items-center gap-0.5 text-slate-600 hover:text-brand-700 text-[10px] font-bold">
-      <i class="ph-duotone ph-folders text-xl"></i>
-      <span>Projects</span>
-    </button>
+  <nav class="sm:hidden fixed bottom-0 inset-x-0 z-30 glass-header border-t border-slate-300/80 px-6 py-2 flex items-center justify-around">
     <button onclick="openTodoDrawer()" class="relative flex flex-col items-center gap-0.5 text-slate-600 hover:text-emerald-700 text-[10px] font-bold">
       <i class="ph-duotone ph-check-square-offset text-xl text-emerald-600"></i>
       <span>To-Do</span>
       <span id="mobile-todo-badge" class="hidden absolute -top-1 -right-2 px-1.5 py-0.2 rounded-full font-mono text-[9px] font-extrabold bg-emerald-600 text-white">0</span>
     </button>
     <button onclick="openLogDrawer('work')"
-      class="px-5 py-2.5 rounded-2xl font-display text-xs font-bold text-white bg-gradient-to-r from-slate-900 via-indigo-900 to-brand-700 shadow-md inline-flex items-center gap-1.5">
+      class="px-6 py-2.5 rounded-2xl font-display text-xs font-bold text-white bg-gradient-to-r from-slate-900 via-indigo-900 to-brand-700 shadow-md inline-flex items-center gap-1.5">
       <i class="ph-bold ph-plus text-sm"></i>
       <span>Log Activity</span>
-    </button>
-    <button onclick="openBulkImportModal()" class="flex flex-col items-center gap-0.5 text-slate-600 hover:text-brand-700 text-[10px] font-bold">
-      <i class="ph-duotone ph-arrows-left-right text-xl"></i>
-      <span>CSV</span>
     </button>
   </nav>
 
