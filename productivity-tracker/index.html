@@ -234,6 +234,13 @@
 
         <!-- Desktop Menu & Primary Log CTA -->
         <div class="hidden sm:flex items-center gap-2 shrink-0 relative">
+          <button onclick="openTodoDrawer()" id="desktop-todo-btn"
+            class="glass-pill px-3.5 py-2 rounded-2xl text-xs font-bold text-slate-800 hover:bg-slate-200/70 transition inline-flex items-center gap-1.5">
+            <i class="ph-duotone ph-check-square-offset text-sm text-emerald-600"></i>
+            <span>To-Do</span>
+            <span id="desktop-todo-badge" class="px-1.5 py-0.2 rounded-full font-mono text-[10px] font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-200">0</span>
+          </button>
+
           <button onclick="toggleHeaderMenu(event)" id="desktop-menu-btn"
             class="glass-pill px-3.5 py-2 rounded-2xl text-xs font-bold text-slate-800 hover:bg-slate-200/70 transition inline-flex items-center gap-1.5">
             <i class="ph-bold ph-list text-sm text-brand-700"></i>
@@ -384,19 +391,19 @@
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <button onclick="openTagReferenceModal()"
-            class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-[11px] font-bold bg-teal-100/85 text-teal-800 border border-teal-200/80 hover:bg-teal-200/70 transition">
-            <span>Tag Guide</span>
-            <i class="ph-bold ph-arrow-up-right text-xs"></i>
+            class="px-3 py-1.5 rounded-xl text-xs font-bold text-slate-700 bg-slate-100/90 border border-slate-300/80 hover:text-brand-700 transition inline-flex items-center gap-1.5">
+            <i class="ph-bold ph-book-open-text text-sm text-teal-600"></i>
+            <span>Tags Definition</span>
           </button>
           <button onclick="openCategoryManagerModal()"
-            class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-[11px] font-bold bg-slate-200/80 text-slate-700 hover:bg-slate-300/70 transition">
-            <i class="ph-bold ph-sliders-horizontal text-xs"></i>
+            class="px-3 py-1.5 rounded-xl text-xs font-bold text-slate-700 bg-slate-100/90 border border-slate-300/80 hover:text-brand-700 transition inline-flex items-center gap-1.5">
+            <i class="ph-bold ph-sliders-horizontal text-sm text-indigo-600"></i>
             <span>Customize</span>
           </button>
         </div>
       </div>
 
-      <!-- Card 4: Task Velocity -->
+      <!-- Card 4: Task Velocity & Portfolio Count -->
       <div class="glass-card rounded-3xl p-5 flex flex-col justify-between">
         <div class="flex items-start justify-between gap-2">
           <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Task Velocity</p>
@@ -406,7 +413,7 @@
         </div>
         <div class="my-3">
           <div class="flex items-baseline gap-2">
-            <span id="insight-completed-ratio" class="font-display text-3xl font-extrabold text-slate-900 tabular-nums">0/0</span>
+            <span id="insight-completed-ratio" class="font-display text-2xl font-extrabold text-slate-900 tabular-nums">0/0</span>
             <span class="text-xs font-semibold text-slate-500">completed</span>
           </div>
           <p id="insight-pipeline-sub" class="text-xs text-slate-500 mt-1">0 in progress · 0 upcoming</p>
@@ -419,52 +426,66 @@
       </div>
     </section>
 
-    <!-- SECTION 2: MULTI-MONTH ANNUAL SUMMARY (VISIBLE IN "ALL MONTHS" VIEW) -->
+    <!-- SECTION 2: ANNUAL SUMMARY TABLE (SHOWN WHEN "ALL MONTHS (ANNUAL)" IS SELECTED) -->
     <section id="annual-breakdown-section" class="hidden glass-card rounded-3xl overflow-hidden">
-      <div class="p-5 sm:p-6 border-b border-slate-300/60">
-        <h2 class="font-display text-lg font-bold text-slate-900">Multi-Month Annual Summary (<span id="annual-year-label">2026</span>)</h2>
-        <p class="text-xs text-slate-500 mt-0.5">Tap any month row to inspect its detailed breakdown</p>
+      <div class="px-6 py-4 border-b border-slate-300/60 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <h2 class="font-display text-base sm:text-lg font-bold text-slate-900">Annual Monthly Breakdown (<span id="annual-year-label">2026</span>)</h2>
+          <p class="text-xs text-slate-500">Click any month row to drill down into that month's detailed logs</p>
+        </div>
+        <span class="text-[11px] font-bold uppercase tracking-wider text-brand-700 bg-indigo-100/80 px-3 py-1 rounded-full border border-indigo-200/80 self-start sm:self-auto">
+          8h = 1 Standard Day
+        </span>
       </div>
       <div class="overflow-x-auto">
-        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+        <table class="w-full text-left border-collapse text-xs">
           <thead>
             <tr class="bg-slate-200/80 text-slate-600 font-display font-bold text-[11px] uppercase tracking-wider border-b border-slate-300/60">
               <th class="py-3 px-5">Month</th>
-              <th class="py-3 px-4 text-right">Gross</th>
-              <th class="py-3 px-4 text-right">Leave</th>
-              <th class="py-3 px-4 text-right">Net</th>
-              <th class="py-3 px-4 text-right">Logged</th>
+              <th class="py-3 px-4 text-right">Gross (h)</th>
+              <th class="py-3 px-4 text-right">Leave / PH (h)</th>
+              <th class="py-3 px-4 text-right">Net Cap. (h)</th>
+              <th class="py-3 px-4 text-right">Logged (h)</th>
               <th class="py-3 px-4 text-right">Days</th>
-              <th class="py-3 px-5 text-right">Util %</th>
+              <th class="py-3 px-5 text-right">Utilization</th>
             </tr>
           </thead>
-          <tbody id="annual-months-tbody" class="divide-y divide-slate-300/50">
+          <tbody id="annual-months-tbody" class="divide-y divide-slate-300/55 bg-slate-100/40">
           </tbody>
         </table>
       </div>
     </section>
 
-    <!-- SECTION 3: INTERACTIVE WORKLOAD ANALYTICS -->
+    <!-- SECTION 3: INTERACTIVE WORKLOAD ANALYTICS (3-CHART SUITE) -->
     <section class="glass-card rounded-3xl p-5 sm:p-6 space-y-5">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h2 class="font-display text-lg font-bold text-slate-900">Workload Analytics (<span id="chart-period-label">Nov 2026</span>)</h2>
-          <p class="text-xs text-slate-500 mt-0.5">Interactive portfolio allocation, category balance, and timeline pulse</p>
+          <h2 class="font-display text-base sm:text-lg font-bold text-slate-900">Workload Analytics (<span id="chart-period-label">November 2026</span>)</h2>
+          <p class="text-xs text-slate-500">Interactive portfolio allocation, category balance, and timeline pulse</p>
         </div>
 
         <!-- Mobile Chart Tab Switcher -->
-        <div class="flex sm:hidden items-center gap-1 p-1 rounded-xl bg-slate-200/80 self-start">
-          <button id="tab-btn-projects" onclick="switchMobileChartTab('projects')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-900 shadow-xs transition">Portfolios</button>
-          <button id="tab-btn-categories" onclick="switchMobileChartTab('categories')" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 transition">Categories</button>
-          <button id="tab-btn-pulse" onclick="switchMobileChartTab('pulse')" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 transition">Pulse</button>
+        <div class="flex sm:hidden p-1 rounded-xl bg-slate-300/65 self-start">
+          <button type="button" id="tab-btn-projects" onclick="switchMobileChartTab('projects')"
+            class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-900 shadow-xs transition">
+            Portfolios
+          </button>
+          <button type="button" id="tab-btn-categories" onclick="switchMobileChartTab('categories')"
+            class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 transition">
+            Categories
+          </button>
+          <button type="button" id="tab-btn-pulse" onclick="switchMobileChartTab('pulse')"
+            class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 transition">
+            Pulse
+          </button>
         </div>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <!-- Portfolio Effort Horizontal Stacked Bar -->
-        <div id="chart-panel-projects" class="lg:col-span-6 flex flex-col p-4 rounded-2xl bg-slate-100/70 border border-white/60">
+        <!-- Chart 1: Portfolio Effort Breakdown -->
+        <div id="chart-panel-projects" class="lg:col-span-5 p-4 rounded-2xl bg-slate-100/75 border border-white/60 flex flex-col justify-between">
           <div class="flex items-center justify-between mb-3">
-            <span class="font-display text-xs font-bold uppercase tracking-wider text-slate-600">Portfolio Effort Breakdown</span>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-600">Portfolio Effort Breakdown</span>
             <span class="text-[11px] font-mono text-slate-500">Hours by Tag</span>
           </div>
           <div class="relative h-64 w-full">
@@ -472,56 +493,53 @@
           </div>
         </div>
 
-        <!-- Category Share Donut + Legend -->
-        <div id="chart-panel-categories" class="hidden sm:flex lg:col-span-6 flex-col p-4 rounded-2xl bg-slate-100/70 border border-white/60">
+        <!-- Chart 2: Category Share Donut & Sorted Legend -->
+        <div id="chart-panel-categories" class="hidden sm:flex lg:col-span-4 p-4 rounded-2xl bg-slate-100/75 border border-white/60 flex-col justify-between">
           <div class="flex items-center justify-between mb-3">
-            <span id="category-donut-title" class="font-display text-xs font-bold uppercase tracking-wider text-slate-600">8-Category Share</span>
+            <span id="category-donut-title" class="text-[11px] font-bold uppercase tracking-wider text-slate-600">8-Category Share</span>
             <div class="flex items-center gap-2">
-              <button onclick="openCategoryManagerModal()" class="text-[11px] font-bold text-slate-600 hover:text-brand-700 transition">Edit Tags</button>
+              <button type="button" onclick="openCategoryManagerModal()" class="text-[11px] font-bold text-slate-600 hover:text-brand-700">Edit Tags</button>
               <span class="text-slate-300">·</span>
-              <button onclick="openTagReferenceModal()" class="text-[11px] font-bold text-brand-700 hover:underline">Definitions →</button>
+              <button type="button" onclick="openTagReferenceModal()" class="text-[11px] font-bold text-brand-700 hover:underline">Definitions &rarr;</button>
             </div>
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center my-auto">
-            <div class="sm:col-span-5 relative h-48">
-              <canvas id="categoryDonutChart"></canvas>
-            </div>
-            <div id="category-legend" class="sm:col-span-7 grid grid-cols-2 gap-1.5">
-            </div>
+          <div class="relative h-44 w-full my-auto">
+            <canvas id="categoryDonutChart"></canvas>
+          </div>
+          <div id="category-legend" class="grid grid-cols-2 gap-1.5 mt-3">
           </div>
         </div>
 
-        <!-- Effort & Absence Distribution Pulse Timeline -->
-        <div id="chart-panel-pulse" class="hidden sm:flex lg:col-span-12 flex-col p-4 rounded-2xl bg-slate-100/70 border border-white/60">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-            <div>
-              <span class="font-display text-xs font-bold uppercase tracking-wider text-slate-600">Effort &amp; Absence Distribution Pulse</span>
-              <span id="pulse-chart-sub" class="text-xs text-slate-500 ml-2">Working-day pro-rata work effort &amp; Leave/PH</span>
-            </div>
-            <span class="px-2.5 py-1 rounded-xl font-mono text-[11px] font-bold bg-indigo-100/80 text-indigo-800 border border-indigo-200/80">
+        <!-- Chart 3: Effort & Absence Distribution Pulse -->
+        <div id="chart-panel-pulse" class="hidden sm:flex lg:col-span-3 p-4 rounded-2xl bg-slate-100/75 border border-white/60 flex-col justify-between">
+          <div class="mb-2">
+            <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-600">Effort &amp; Absence Distribution Pulse</span>
+            <p id="pulse-chart-sub" class="text-[11px] text-slate-500 mt-0.5">Working-day pro-rata work effort &amp; Leave/PH</p>
+            <span class="inline-block mt-1.5 px-2.5 py-0.5 rounded-lg font-mono text-[10px] font-bold bg-indigo-100/85 text-indigo-800 border border-indigo-200/80">
               8h = 1 Standard Day
             </span>
           </div>
-          <div class="relative h-56 w-full">
+          <div class="relative h-52 w-full mt-1">
             <canvas id="effortPulseChart"></canvas>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- SECTION 4: PROJECT / PORTFOLIO BY CATEGORY MATRIX -->
+    <!-- SECTION 4: PORTFOLIO EFFORT TREEMAP & MATRIX (WITH TAGS DEFINITION & PERIOD PROJECT FILTER) -->
     <section class="glass-card rounded-3xl overflow-hidden">
-      <div class="p-5 sm:p-6 border-b border-slate-300/60 flex flex-wrap items-center justify-between gap-3">
+      <div class="px-6 py-4 border-b border-slate-300/60 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div>
-          <h2 id="matrix-section-title" class="font-display text-lg font-bold text-slate-900">Portfolio Effort Treemap &amp; Matrix</h2>
-          <p id="matrix-section-sub" class="text-xs text-slate-500 mt-0.5">Proportional workload distribution across active portfolios and category tags</p>
+          <h2 class="font-display text-base sm:text-lg font-bold text-slate-900">Portfolio Effort Treemap &amp; Matrix</h2>
+          <p class="text-xs text-slate-500">Proportional workload distribution across active portfolios and category tags</p>
         </div>
+
         <div class="flex flex-wrap items-center gap-2">
-          <!-- View Switcher: Treemap vs Matrix Table -->
-          <div class="flex items-center gap-1 p-1 rounded-xl bg-slate-200/85">
+          <!-- Treemap vs Matrix View Switcher -->
+          <div class="flex p-1 rounded-xl bg-slate-300/65">
             <button type="button" id="matrix-view-btn-treemap" onclick="setMatrixViewMode('treemap')"
               class="px-3 py-1 rounded-lg text-xs font-bold bg-slate-100 text-slate-900 shadow-2xs transition inline-flex items-center gap-1.5">
-              <i class="ph-bold ph-squares-four text-xs text-brand-600"></i>
+              <i class="ph-bold ph-squares-four text-xs"></i>
               <span>Treemap</span>
             </button>
             <button type="button" id="matrix-view-btn-table" onclick="setMatrixViewMode('table')"
@@ -531,119 +549,134 @@
             </button>
           </div>
 
-          <button onclick="openCategoryManagerModal()"
+          <!-- Tags Definition Button -->
+          <button onclick="openTagReferenceModal()"
             class="px-3 py-1.5 rounded-xl text-xs font-bold text-slate-700 bg-slate-100/90 border border-slate-300/80 hover:text-brand-700 transition inline-flex items-center gap-1.5">
-            <i class="ph-bold ph-tag text-sm text-teal-600"></i>
-            <span>Customize Tags</span>
+            <i class="ph-bold ph-book-open-text text-sm text-teal-600"></i>
+            <span>Tags Definition</span>
           </button>
+
+          <!-- Period-Scoped Project Filter -->
+          <select id="matrix-project-filter" onchange="handleMatrixProjectFilterChange()" aria-label="Filter Treemap & Matrix by Project"
+            class="rounded-xl border border-slate-300/90 bg-slate-100/90 px-3 py-1.5 text-xs font-bold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-600 max-w-[210px]">
+            <option value="ALL">All Projects</option>
+          </select>
         </div>
       </div>
 
-      <!-- Interactive Proportional Treemap View -->
+      <!-- View A: Interactive Proportional Treemap -->
       <div id="matrix-treemap-view" class="p-4 sm:p-6 space-y-3">
-        <div id="treemap-stage" class="relative w-full min-h-[340px] sm:min-h-[380px] rounded-2xl overflow-hidden bg-slate-200/65 border border-white/70 p-1.5">
+        <div class="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 rounded-2xl bg-slate-200/75 border border-white/60 text-xs">
+          <div id="treemap-inspector" class="flex flex-wrap items-center justify-between gap-2 flex-1 min-w-0">
+            <span class="text-slate-600 font-medium">Hover or tap any portfolio or category tile to inspect effort breakdown</span>
+          </div>
+          <span id="treemap-total-pill" class="font-mono text-[11px] font-extrabold text-brand-700 bg-indigo-100/85 px-2.5 py-0.5 rounded-lg border border-indigo-200 shrink-0">
+            0 hrs total
+          </span>
         </div>
-        <div id="treemap-inspector" class="px-3.5 py-2.5 rounded-2xl bg-slate-100/85 border border-white/70 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
-          <span>Tap or hover any portfolio or tag block to inspect exact hours &amp; share</span>
-          <span id="treemap-total-pill" class="font-mono font-bold text-brand-700">0 hrs total</span>
+        <div id="treemap-stage" class="w-full rounded-2xl bg-slate-200/55 border border-white/70 overflow-hidden">
         </div>
       </div>
 
-      <!-- Matrix Table View (Hidden when Treemap is active) -->
+      <!-- View B: Cross-Tabulation Matrix Table & Mobile Cards -->
       <div id="matrix-table-view" class="hidden">
-        <!-- Mobile Matrix Cards -->
         <div id="matrix-mobile-cards" class="sm:hidden divide-y divide-slate-300/60">
         </div>
-
-        <!-- Desktop Matrix Table -->
         <div class="hidden sm:block overflow-x-auto">
           <table class="w-full text-left border-collapse text-xs">
             <thead id="matrix-thead">
             </thead>
-            <tbody id="matrix-tbody" class="divide-y divide-slate-300/55 bg-slate-100/45">
+            <tbody id="matrix-tbody" class="divide-y divide-slate-300/55 bg-slate-100/40">
             </tbody>
-            <tfoot id="matrix-tfoot" class="bg-slate-300/85 font-bold text-xs border-t-2 border-slate-400/60">
+            <tfoot id="matrix-tfoot" class="bg-slate-200/85 font-bold border-t border-slate-300/80">
             </tfoot>
           </table>
         </div>
       </div>
     </section>
 
-    <!-- SECTION 5: EXECUTIVE TIMESHEET SUMMARY (COLLAPSIBLE) -->
+    <!-- SECTION 5: EXECUTIVE TIMESHEET SUMMARY GENERATOR -->
     <section class="glass-card rounded-3xl p-5 sm:p-6 space-y-4">
       <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div>
-          <h2 class="font-display text-lg font-bold text-slate-900">Executive Timesheet Summary</h2>
-          <p class="text-xs text-slate-500 mt-0.5">Collapsible activity summary ready to copy into Teams, WhatsApp, Email, or Docs</p>
+          <h2 class="font-display text-base sm:text-lg font-bold text-slate-900">Executive Timesheet Summary</h2>
+          <p class="text-xs text-slate-500">Collapsible activity summary ready to copy into Teams, WhatsApp, Email, or Docs</p>
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
-          <!-- Scope Toggle Pills -->
-          <div class="flex items-center gap-1 p-1 rounded-xl bg-slate-200/85">
-            <button id="summary-scope-period" onclick="setTimesheetSummaryScope('period')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-100 text-slate-900 shadow-2xs transition">Selected Period</button>
-            <button id="summary-scope-biweekly" onclick="setTimesheetSummaryScope('biweekly')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-600 transition">Bi-Weekly (14d)</button>
-            <button id="summary-scope-weekly" onclick="setTimesheetSummaryScope('weekly')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-600 transition">Weekly (7d)</button>
-            <button id="summary-scope-custom" onclick="setTimesheetSummaryScope('custom')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-600 transition">Custom Range</button>
+          <!-- Scope Switcher -->
+          <div class="flex p-1 rounded-xl bg-slate-300/65">
+            <button type="button" id="summary-scope-period" onclick="setTimesheetSummaryScope('period')"
+              class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-100 text-slate-900 shadow-2xs transition">
+              Selected Period
+            </button>
+            <button type="button" id="summary-scope-biweekly" onclick="setTimesheetSummaryScope('biweekly')"
+              class="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-600 transition">
+              Bi-Weekly (14d)
+            </button>
+            <button type="button" id="summary-scope-weekly" onclick="setTimesheetSummaryScope('weekly')"
+              class="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-600 transition">
+              Weekly (7d)
+            </button>
+            <button type="button" id="summary-scope-custom" onclick="setTimesheetSummaryScope('custom')"
+              class="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-600 transition">
+              Custom Range
+            </button>
           </div>
 
           <button type="button" onclick="toggleAllSummaryGroups()"
-            class="px-3 py-1.5 rounded-xl text-xs font-bold text-slate-700 bg-slate-100/90 border border-slate-300/80 hover:bg-slate-200/70 transition inline-flex items-center gap-1.5">
+            class="px-3 py-1.5 rounded-xl text-xs font-bold text-slate-700 bg-slate-100/90 border border-slate-300/80 hover:text-brand-700 transition inline-flex items-center gap-1.5">
             <i id="summary-expand-icon" class="ph-bold ph-arrows-out-simple text-sm"></i>
             <span id="summary-expand-label">Expand All</span>
           </button>
 
           <button type="button" onclick="copyTimesheetSummary()"
-            class="px-3.5 py-1.5 rounded-xl font-display text-xs font-bold text-white bg-brand-600 hover:bg-brand-700 transition inline-flex items-center gap-1.5 shadow-xs">
+            class="px-3.5 py-1.5 rounded-xl font-display text-xs font-bold text-white bg-brand-600 hover:bg-brand-700 shadow-2xs transition inline-flex items-center gap-1.5">
             <i class="ph-bold ph-copy text-sm"></i>
             <span>Copy Summary</span>
           </button>
         </div>
       </div>
 
-      <!-- Custom Date Range Bar -->
-      <div id="summary-custom-range-bar" class="hidden flex flex-wrap items-center gap-2 p-3 rounded-2xl bg-slate-200/65 border border-white/60 text-xs">
+      <!-- Optional Custom Date Range Bar -->
+      <div id="summary-custom-range-bar" class="hidden flex flex-wrap items-center gap-2 p-3 rounded-2xl bg-slate-200/70 border border-white/60 text-xs">
         <span class="font-bold text-slate-700">From:</span>
-        <input id="summary-start-date" type="date" onchange="renderTimesheetSummary()" class="rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 font-mono text-xs text-slate-800" />
+        <input id="summary-start-date" type="date" onchange="renderTimesheetSummary()"
+          class="rounded-xl border border-slate-300 bg-white px-2.5 py-1 font-mono text-xs font-semibold text-slate-900" />
         <span class="font-bold text-slate-700">To:</span>
-        <input id="summary-end-date" type="date" onchange="renderTimesheetSummary()" class="rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 font-mono text-xs text-slate-800" />
+        <input id="summary-end-date" type="date" onchange="renderTimesheetSummary()"
+          class="rounded-xl border border-slate-300 bg-white px-2.5 py-1 font-mono text-xs font-semibold text-slate-900" />
       </div>
 
-      <!-- Visual Collapsible Accordion -->
-      <div id="timesheet-summary-visual" class="space-y-2.5">
+      <!-- Visual Collapsible Project Summary -->
+      <div id="timesheet-summary-visual" class="space-y-2">
       </div>
-
-      <!-- Hidden Plain-Text Copy Buffer -->
-      <textarea id="timesheet-summary-text" readonly class="sr-only" aria-hidden="true"></textarea>
+      <textarea id="timesheet-summary-text" class="sr-only" readonly></textarea>
     </section>
 
-    <!-- SECTION 6: ACTIVITY & ABSENCE TAGGING LOG -->
+    <!-- SECTION 6: ACTIVITY & ABSENCE LOG TABLE (PAGINATED: 10 TASKS PER PAGE) -->
     <section class="glass-card rounded-3xl overflow-hidden">
-      <div class="p-5 sm:p-6 border-b border-slate-300/60 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-        <div class="flex flex-wrap items-center gap-3">
-          <div>
-            <h2 class="font-display text-lg font-bold text-slate-900">Activity &amp; Absence Log (<span id="log-period-label">Nov 2026</span>)</h2>
-            <p class="text-xs text-slate-500 mt-0.5">Chronological work deliverables &amp; Leave / Public Holiday records</p>
-          </div>
-          <button onclick="openLogDrawer('work')"
-            class="px-3.5 py-2 rounded-2xl font-display text-xs font-bold text-white bg-gradient-to-r from-slate-900 via-indigo-900 to-brand-700 hover:opacity-95 active:scale-[0.98] transition inline-flex items-center gap-1.5 shadow-sm">
-            <i class="ph-bold ph-plus text-sm"></i>
-            <span>Log Activity</span>
-          </button>
+      <div class="px-6 py-4 border-b border-slate-300/60 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div>
+          <h2 class="font-display text-base sm:text-lg font-bold text-slate-900">Activity &amp; Absence Log (<span id="log-period-label">November 2026</span>)</h2>
+          <p class="text-xs text-slate-500">Detailed work deliverables and gazetted Leave / Public Holiday records</p>
         </div>
 
-        <!-- Search & Filter Controls -->
         <div class="flex flex-wrap items-center gap-2">
           <div class="relative flex-1 sm:flex-initial">
             <i class="ph-bold ph-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-            <input id="filter-search" type="text" oninput="renderApp()" placeholder="Search deliverable or leave..."
-              class="w-full sm:w-52 rounded-xl border border-slate-300/90 bg-slate-100/90 pl-8 pr-3 py-1.5 text-xs text-slate-800 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-600" />
+            <input id="filter-search" type="text" oninput="handleActivityFilterChange()" placeholder="Search activity..."
+              class="w-full sm:w-44 rounded-xl border border-slate-300/90 bg-slate-100/90 pl-8 pr-3 py-1.5 text-xs font-medium text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-600" />
           </div>
-          <select id="filter-project" onchange="renderApp()" aria-label="Filter by Project"
-            class="rounded-xl border border-slate-300/90 bg-slate-100/90 px-3 py-1.5 text-xs font-semibold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-600">
+
+          <select id="filter-project" onchange="handleActivityFilterChange()" aria-label="Filter by Project"
+            class="rounded-xl border border-slate-300/90 bg-slate-100/90 px-3 py-1.5 text-xs font-bold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-600 max-w-[180px]">
+            <option value="ALL">All Entries</option>
           </select>
-          <select id="filter-status" onchange="renderApp()" aria-label="Filter by Status"
-            class="rounded-xl border border-slate-300/90 bg-slate-100/90 px-3 py-1.5 text-xs font-semibold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-600">
-            <option value="ALL">All Status</option>
+
+          <select id="filter-status" onchange="handleActivityFilterChange()" aria-label="Filter by Status"
+            class="rounded-xl border border-slate-300/90 bg-slate-100/90 px-3 py-1.5 text-xs font-bold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-600">
+            <option value="ALL">All Statuses</option>
             <option value="Completed">Completed</option>
             <option value="In Progress">In Progress</option>
             <option value="Upcoming">Upcoming</option>
@@ -675,6 +708,13 @@
           </tbody>
         </table>
       </div>
+
+      <!-- Activity Log Pagination Footer (10 Tasks Per Page) -->
+      <div id="activity-pagination-bar" class="hidden px-5 py-3.5 border-t border-slate-300/60 bg-slate-200/65 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs">
+        <span id="activity-pagination-info" class="font-semibold text-slate-600">Showing 1–10 of 10 logs</span>
+        <div id="activity-pagination-controls" class="flex items-center gap-1.5 flex-wrap">
+        </div>
+      </div>
     </section>
 
   </main>
@@ -687,6 +727,11 @@
       <i class="ph-duotone ph-folders text-xl"></i>
       <span>Projects</span>
     </button>
+    <button onclick="openTodoDrawer()" class="relative flex flex-col items-center gap-0.5 text-slate-600 hover:text-emerald-700 text-[10px] font-bold">
+      <i class="ph-duotone ph-check-square-offset text-xl text-emerald-600"></i>
+      <span>To-Do</span>
+      <span id="mobile-todo-badge" class="hidden absolute -top-1 -right-2 px-1.5 py-0.2 rounded-full font-mono text-[9px] font-extrabold bg-emerald-600 text-white">0</span>
+    </button>
     <button onclick="openLogDrawer('work')"
       class="px-5 py-2.5 rounded-2xl font-display text-xs font-bold text-white bg-gradient-to-r from-slate-900 via-indigo-900 to-brand-700 shadow-md inline-flex items-center gap-1.5">
       <i class="ph-bold ph-plus text-sm"></i>
@@ -697,6 +742,58 @@
       <span>CSV</span>
     </button>
   </nav>
+
+  <!-- ===================================================================== -->
+  <!-- DAILY QUICK TO-DO CHECKLIST DRAWER (OPTION 1 + RESET #2)              -->
+  <!-- ===================================================================== -->
+  <div id="todo-drawer-backdrop" onclick="closeTodoDrawer()" class="fixed inset-0 bg-slate-900/45 backdrop-blur-xs z-40 hidden transition-opacity"></div>
+  <aside id="todo-drawer" class="fixed top-0 right-0 h-full w-full max-w-md bg-[#F8FAFC] shadow-2xl z-50 transform translate-x-full transition-transform duration-300 flex flex-col border-l border-white">
+    <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-100/90">
+      <div>
+        <div class="flex items-center gap-2">
+          <h3 class="font-display text-base font-bold text-slate-900">Daily Quick To-Do</h3>
+          <span id="todo-drawer-count" class="px-2 py-0.5 rounded-full font-mono text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">0 open</span>
+        </div>
+        <p class="text-xs text-slate-500 mt-0.5">Lightweight daily tasks — separate from tracked hours</p>
+      </div>
+      <button onclick="closeTodoDrawer()" class="p-1.5 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-200/70">
+        <i class="ph-bold ph-x text-base"></i>
+      </button>
+    </div>
+
+    <!-- Quick Add Form -->
+    <form onsubmit="handleAddTodo(event)" class="p-4 bg-slate-100/75 border-b border-slate-200 space-y-2.5">
+      <div class="flex gap-2">
+        <input id="todo-new-text" type="text" required placeholder="Add a quick task for today..."
+          class="flex-1 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-600" />
+        <button type="submit"
+          class="px-4 py-2 rounded-xl font-display text-xs font-bold text-white bg-slate-900 hover:bg-brand-700 transition shrink-0">
+          + Add
+        </button>
+      </div>
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-[11px] font-semibold text-slate-500">Optional Portfolio Tag:</span>
+        <select id="todo-new-project" aria-label="Optional Project Tag"
+          class="rounded-xl border border-slate-300 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-600 max-w-[220px]">
+          <option value="">No project tag</option>
+        </select>
+      </div>
+    </form>
+
+    <!-- To-Do Items List -->
+    <div id="todo-items-list" class="p-4 overflow-y-auto space-y-2 flex-1">
+    </div>
+
+    <!-- Reset Completed Footer (Reset Behavior #2) -->
+    <div class="px-5 py-3.5 border-t border-slate-200 bg-slate-100/90 flex items-center justify-between gap-2">
+      <span id="todo-completed-summary" class="text-xs font-semibold text-slate-500">0 completed</span>
+      <button type="button" id="todo-clear-completed-btn" onclick="clearCompletedTodos()" disabled
+        class="px-3.5 py-2 rounded-xl font-display text-xs font-bold text-rose-700 bg-rose-100/80 border border-rose-200 hover:bg-rose-200/80 disabled:opacity-40 disabled:pointer-events-none transition inline-flex items-center gap-1.5">
+        <i class="ph-bold ph-broom text-sm"></i>
+        <span>Clear Completed</span>
+      </button>
+    </div>
+  </aside>
 
   <!-- ===================================================================== -->
   <!-- QUICK-LOG ACTIVITY & ABSENCE DRAWER                                   -->
@@ -1503,6 +1600,8 @@
       { badge: 'bg-fuchsia-100/90 text-fuchsia-900 border-fuchsia-200', dot: '#c026d3' }
     ];
 
+    const ACTIVITY_PAGE_SIZE = 10;
+
     let appState = {
       profile: {
         name: 'Productivity Tracker',
@@ -1517,11 +1616,14 @@
       categories: JSON.parse(JSON.stringify(SINGLE_AI_STARTER_CATEGORY)),
       projects: [],
       logs: [],
+      todos: [],
+      activityPage: 1,
       summaryScope: 'period',
       summaryExpandedGroups: {},
       summaryAllExpanded: false,
       isProjectEditMode: false,
-      matrixViewMode: 'treemap'
+      matrixViewMode: 'treemap',
+      matrixProjectFilter: 'ALL'
     };
 
     let projectStackedChartInstance = null;
@@ -1747,7 +1849,25 @@
     function handlePeriodChange() {
       appState.selectedYear = document.getElementById('year-selector').value;
       appState.selectedMonth = document.getElementById('month-selector').value;
+      appState.activityPage = 1;
+      appState.matrixProjectFilter = 'ALL';
       renderApp();
+    }
+
+    function handleMatrixProjectFilterChange() {
+      const sel = document.getElementById('matrix-project-filter');
+      appState.matrixProjectFilter = sel ? sel.value : 'ALL';
+      renderApp();
+    }
+
+    function handleActivityFilterChange() {
+      appState.activityPage = 1;
+      renderApp();
+    }
+
+    function setActivityPage(pageNum) {
+      appState.activityPage = Math.max(1, parseInt(pageNum, 10) || 1);
+      renderActivityLog(getLogsForCurrentPeriod());
     }
 
     function getLogsForCurrentPeriod() {
@@ -1830,6 +1950,18 @@
         ).join('');
         if (currentFormVal && projectList.includes(currentFormVal)) {
           formSel.value = currentFormVal;
+        }
+      }
+
+      const todoProjSel = document.getElementById('todo-new-project');
+      if (todoProjSel) {
+        const curTodoProj = todoProjSel.value;
+        todoProjSel.innerHTML = [
+          `<option value="">No project tag</option>`,
+          ...projectList.map(p => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`)
+        ].join('');
+        if (curTodoProj && projectList.includes(curTodoProj)) {
+          todoProjSel.value = curTodoProj;
         }
       }
     }
@@ -2279,6 +2411,7 @@
         appState.years.sort();
       }
       appState.selectedYear = yr;
+      appState.activityPage = 1;
       closeAddYearModal();
       syncPeriodSelectors();
       renderApp();
@@ -2341,9 +2474,30 @@
       renderSmartInsights(matrix, catTotals, grandTotalHours, workLogs);
       renderAnnualBreakdown(isAnnual);
       renderVisualCharts(matrix, catTotals, grandTotalHours, periodLogs, isAnnual);
+      syncMatrixProjectFilterDropdown(matrix);
       renderMatrix(matrix, catTotals, grandTotalHours);
       renderTimesheetSummary();
       renderActivityLog(periodLogs);
+      renderTodoList();
+    }
+
+    function syncMatrixProjectFilterDropdown(matrix) {
+      const sel = document.getElementById('matrix-project-filter');
+      if (!sel) return;
+
+      const visibleProjects = Object.keys(matrix)
+        .filter(p => (matrix[p]?.total || 0) > 0)
+        .sort((a, b) => (matrix[b]?.total || 0) - (matrix[a]?.total || 0));
+
+      const currentVal = appState.matrixProjectFilter || 'ALL';
+      const validSelection = currentVal !== 'ALL' && visibleProjects.includes(currentVal) ? currentVal : 'ALL';
+      appState.matrixProjectFilter = validSelection;
+
+      sel.innerHTML = [
+        `<option value="ALL">All Projects (${visibleProjects.length})</option>`,
+        ...visibleProjects.map(p => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`)
+      ].join('');
+      sel.value = validSelection;
     }
 
     function renderKPIs(totalHours, isAnnual) {
@@ -2469,6 +2623,7 @@
 
     window.drillDownMonth = function(monthCode) {
       appState.selectedMonth = monthCode;
+      appState.activityPage = 1;
       syncPeriodSelectors();
       renderApp();
     };
@@ -2599,7 +2754,7 @@
         }
       });
 
-      // Restored Effort & Absence Distribution Pulse (Smooth Indigo Area Line + Standard 8h Dashed Line + Amber Leave/PH Bars)
+      // Effort & Absence Distribution Pulse (Smooth Indigo Area Line + Standard 8h Dashed Line + Amber Leave/PH Bars)
       const pulseCtx = document.getElementById('effortPulseChart').getContext('2d');
       if (effortPulseChartInstance) effortPulseChartInstance.destroy();
 
@@ -2648,7 +2803,6 @@
         leaveData = new Array(workingDates.length).fill(0);
         standardBaseline = new Array(workingDates.length).fill(8);
 
-        // First collect Leave / Public Holiday hours and mark leave dates so work pro-rata excludes them
         const leaveDateSet = new Set();
         periodLogs.forEach(l => {
           if (!isLeaveEntry(l)) return;
@@ -2668,7 +2822,6 @@
           });
         });
 
-        // Pro-rate work entries across active non-leave working days only
         periodLogs.forEach(l => {
           if (isLeaveEntry(l)) return;
           const rawSpanDays = getWorkingDatesInRange(l.startDate, l.endDate || l.startDate);
@@ -2969,10 +3122,27 @@
     }
 
     function renderMatrix(matrix, catTotals, grandTotal) {
-      renderTreemap(matrix, catTotals, grandTotal);
-
+      const selectedProjFilter = appState.matrixProjectFilter || 'ALL';
       const activeCats = getActiveCategories();
-      const sortedCats = [...activeCats].sort((a, b) => (catTotals[b.code] || 0) - (catTotals[a.code] || 0));
+
+      const filteredMatrix = {};
+      const filteredCatTotals = {};
+      activeCats.forEach(c => { filteredCatTotals[c.code] = 0; });
+      let filteredGrandTotal = 0;
+
+      Object.keys(matrix).forEach(proj => {
+        if (selectedProjFilter !== 'ALL' && proj !== selectedProjFilter) return;
+        filteredMatrix[proj] = matrix[proj];
+        activeCats.forEach(c => {
+          const val = matrix[proj][c.code] || 0;
+          filteredCatTotals[c.code] += val;
+        });
+        filteredGrandTotal += matrix[proj].total || 0;
+      });
+
+      renderTreemap(filteredMatrix, filteredCatTotals, filteredGrandTotal);
+
+      const sortedCats = [...activeCats].sort((a, b) => (filteredCatTotals[b.code] || 0) - (filteredCatTotals[a.code] || 0));
       const thead = document.getElementById('matrix-thead');
       const tbody = document.getElementById('matrix-tbody');
       const tfoot = document.getElementById('matrix-tfoot');
@@ -2991,20 +3161,20 @@
         `;
       }
 
-      const allMatrixProjects = (appState.selectedMonth === 'ALL'
-        ? Object.keys(matrix)
-        : Object.keys(matrix).filter(p => (matrix[p]?.total || 0) > 0)
-      ).sort((a, b) => (matrix[b]?.total || 0) - (matrix[a]?.total || 0));
+      const allMatrixProjects = (appState.selectedMonth === 'ALL' && selectedProjFilter === 'ALL'
+        ? Object.keys(filteredMatrix)
+        : Object.keys(filteredMatrix).filter(p => (filteredMatrix[p]?.total || 0) > 0)
+      ).sort((a, b) => (filteredMatrix[b]?.total || 0) - (filteredMatrix[a]?.total || 0));
 
       if (mobileCards) {
-        const activeTotalPills = sortedCats.filter(c => (catTotals[c.code] || 0) > 0).map(c => `
+        const activeTotalPills = sortedCats.filter(c => (filteredCatTotals[c.code] || 0) > 0).map(c => `
           <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg font-mono text-[10px] font-bold border ${c.badgeBg}">
-            ${escapeHtml(c.code)}: ${formatNum(catTotals[c.code])}h
+            ${escapeHtml(c.code)}: ${formatNum(filteredCatTotals[c.code])}h
           </span>
         `).join('');
 
         const projectCardsHtml = allMatrixProjects.map(proj => {
-          const row = matrix[proj];
+          const row = filteredMatrix[proj];
           const projTheme = getProjectTheme(proj);
           const activeTags = [...activeCats]
             .filter(c => (row[c.code] || 0) > 0)
@@ -3038,7 +3208,7 @@
           <div class="p-4 bg-slate-300/55 space-y-2">
             <div class="flex items-center justify-between">
               <span class="font-display text-xs font-bold text-slate-900 uppercase tracking-wider">Category Grand Total</span>
-              <span class="font-mono text-sm font-extrabold text-brand-700 tabular-nums">${formatNum(grandTotal)} hrs</span>
+              <span class="font-mono text-sm font-extrabold text-brand-700 tabular-nums">${formatNum(filteredGrandTotal)} hrs</span>
             </div>
             <div class="flex flex-wrap gap-1.5">
               ${activeTotalPills || '<span class="text-xs text-slate-500">0 hrs total</span>'}
@@ -3050,12 +3220,12 @@
       let maxCell = 0;
       allMatrixProjects.forEach(p => {
         sortedCats.forEach(c => {
-          if ((matrix[p][c.code] || 0) > maxCell) maxCell = matrix[p][c.code];
+          if ((filteredMatrix[p][c.code] || 0) > maxCell) maxCell = filteredMatrix[p][c.code];
         });
       });
 
       tbody.innerHTML = allMatrixProjects.map(proj => {
-        const row = matrix[proj];
+        const row = filteredMatrix[proj];
         const projTheme = getProjectTheme(proj);
         const cells = sortedCats.map(cat => {
           const val = row[cat.code] || 0;
@@ -3084,7 +3254,7 @@
       }).join('');
 
       const footCells = sortedCats.map(cat => {
-        const val = catTotals[cat.code] || 0;
+        const val = filteredCatTotals[cat.code] || 0;
         return `<td class="py-3.5 px-3 text-center font-mono text-slate-800">${formatNum(val)}</td>`;
       }).join('');
 
@@ -3092,7 +3262,7 @@
         <tr>
           <td class="py-3.5 px-5 sticky left-0 bg-slate-300 z-10 font-display text-slate-900">Category Total</td>
           ${footCells}
-          <td class="py-3.5 px-5 text-right font-mono text-brand-900 bg-indigo-200/75 font-extrabold">${formatNum(grandTotal)}</td>
+          <td class="py-3.5 px-5 text-right font-mono text-brand-900 bg-indigo-200/75 font-extrabold">${formatNum(filteredGrandTotal)}</td>
         </tr>
       `;
     }
@@ -3356,13 +3526,17 @@
     }
 
     // =========================================================================
-    // 7. ACTIVITY & ABSENCE TAGGING LOG RENDERER
+    // 7. ACTIVITY & ABSENCE TAGGING LOG RENDERER (PAGINATED: 10 PER PAGE)
     // =========================================================================
     function renderActivityLog(logs) {
       const tbody = document.getElementById('activity-tbody');
       const mobileContainer = document.getElementById('activity-mobile-cards');
+      const paginationBar = document.getElementById('activity-pagination-bar');
+      const paginationInfo = document.getElementById('activity-pagination-info');
+      const paginationControls = document.getElementById('activity-pagination-controls');
 
       if (logs.length === 0) {
+        if (paginationBar) paginationBar.classList.add('hidden');
         const emptyHtml = `
           <div class="py-12 px-4 text-center">
             <div class="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-200/80 text-slate-500 mb-3">
@@ -3382,8 +3556,59 @@
         return;
       }
 
+      const totalCount = logs.length;
+      const totalPages = Math.max(1, Math.ceil(totalCount / ACTIVITY_PAGE_SIZE));
+      if (!appState.activityPage || appState.activityPage < 1) appState.activityPage = 1;
+      if (appState.activityPage > totalPages) appState.activityPage = totalPages;
+
+      const startIdx = (appState.activityPage - 1) * ACTIVITY_PAGE_SIZE;
+      const endIdx = Math.min(startIdx + ACTIVITY_PAGE_SIZE, totalCount);
+      const pagedLogs = logs.slice(startIdx, endIdx);
+
+      if (paginationBar && paginationInfo && paginationControls) {
+        if (totalCount <= ACTIVITY_PAGE_SIZE) {
+          paginationBar.classList.add('hidden');
+        } else {
+          paginationBar.classList.remove('hidden');
+          paginationInfo.textContent = `Showing ${startIdx + 1}–${endIdx} of ${totalCount} logs`;
+
+          const pageButtons = [];
+          for (let p = 1; p <= totalPages; p++) {
+            const isCurrent = p === appState.activityPage;
+            const isEdge = p === 1 || p === totalPages || Math.abs(p - appState.activityPage) <= 1;
+            if (isEdge) {
+              pageButtons.push(`
+                <button type="button" onclick="setActivityPage(${p})"
+                  class="min-w-[28px] h-7 px-2 rounded-lg font-mono text-xs font-bold transition ${isCurrent ? 'bg-slate-900 text-white shadow-2xs' : 'bg-white/90 text-slate-700 border border-slate-300/80 hover:bg-slate-100'}">
+                  ${p}
+                </button>
+              `);
+            } else if (
+              (p === 2 && appState.activityPage > 3) ||
+              (p === totalPages - 1 && appState.activityPage < totalPages - 2)
+            ) {
+              pageButtons.push(`<span class="px-1 text-slate-400 font-mono">…</span>`);
+            }
+          }
+
+          paginationControls.innerHTML = `
+            <button type="button" onclick="setActivityPage(${appState.activityPage - 1})" ${appState.activityPage <= 1 ? 'disabled' : ''}
+              class="h-7 px-2.5 rounded-lg font-display text-xs font-bold bg-white/90 text-slate-700 border border-slate-300/80 hover:bg-slate-100 disabled:opacity-40 disabled:pointer-events-none transition inline-flex items-center gap-1">
+              <i class="ph-bold ph-caret-left text-[11px]"></i>
+              <span>Prev</span>
+            </button>
+            ${pageButtons.join('')}
+            <button type="button" onclick="setActivityPage(${appState.activityPage + 1})" ${appState.activityPage >= totalPages ? 'disabled' : ''}
+              class="h-7 px-2.5 rounded-lg font-display text-xs font-bold bg-white/90 text-slate-700 border border-slate-300/80 hover:bg-slate-100 disabled:opacity-40 disabled:pointer-events-none transition inline-flex items-center gap-1">
+              <span>Next</span>
+              <i class="ph-bold ph-caret-right text-[11px]"></i>
+            </button>
+          `;
+        }
+      }
+
       if (mobileContainer) {
-        mobileContainer.innerHTML = logs.map(log => {
+        mobileContainer.innerHTML = pagedLogs.map(log => {
           const leaveFlag = isLeaveEntry(log);
 
           if (leaveFlag) {
@@ -3503,7 +3728,7 @@
         }).join('');
       }
 
-      tbody.innerHTML = logs.map(log => {
+      tbody.innerHTML = pagedLogs.map(log => {
         const leaveFlag = isLeaveEntry(log);
 
         if (leaveFlag) {
@@ -3917,6 +4142,154 @@
     }
 
     // =========================================================================
+    // 8B. DAILY QUICK TO-DO LIST DRAWER (OPTION 1 + RESET BEHAVIOR #2)
+    // =========================================================================
+    function openTodoDrawer() {
+      syncProjectDropdowns();
+      renderTodoList();
+      document.getElementById('todo-drawer-backdrop').classList.remove('hidden');
+      document.getElementById('todo-drawer').classList.remove('translate-x-full');
+      setTimeout(() => {
+        const inp = document.getElementById('todo-new-text');
+        if (inp) inp.focus();
+      }, 150);
+    }
+
+    function closeTodoDrawer() {
+      document.getElementById('todo-drawer').classList.add('translate-x-full');
+      document.getElementById('todo-drawer-backdrop').classList.add('hidden');
+    }
+
+    function renderTodoList() {
+      const todos = Array.isArray(appState.todos) ? appState.todos : [];
+      const openItems = todos.filter(t => !t.completed);
+      const completedItems = todos.filter(t => t.completed);
+
+      const desktopBadge = document.getElementById('desktop-todo-badge');
+      const mobileBadge = document.getElementById('mobile-todo-badge');
+      const drawerCount = document.getElementById('todo-drawer-count');
+      const completedSummary = document.getElementById('todo-completed-summary');
+      const clearBtn = document.getElementById('todo-clear-completed-btn');
+
+      if (desktopBadge) desktopBadge.textContent = openItems.length;
+      if (mobileBadge) {
+        mobileBadge.textContent = openItems.length;
+        mobileBadge.classList.toggle('hidden', openItems.length === 0);
+      }
+      if (drawerCount) drawerCount.textContent = `${openItems.length} open`;
+      if (completedSummary) completedSummary.textContent = `${completedItems.length} completed`;
+      if (clearBtn) clearBtn.disabled = completedItems.length === 0;
+
+      const listEl = document.getElementById('todo-items-list');
+      if (!listEl) return;
+
+      if (todos.length === 0) {
+        listEl.innerHTML = `
+          <div class="py-12 px-4 text-center">
+            <div class="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-200/80 text-slate-500 mb-3">
+              <i class="ph-duotone ph-check-square-offset text-2xl"></i>
+            </div>
+            <p class="font-display text-sm font-bold text-slate-800">No quick tasks yet</p>
+            <p class="text-xs text-slate-500 mt-1">Jot down small daily reminders or sub-steps above without cluttering your hours log.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const ordered = [...openItems, ...completedItems];
+      listEl.innerHTML = ordered.map(item => {
+        const projTheme = item.project ? getProjectTheme(item.project) : null;
+        return `
+          <div class="p-3 rounded-2xl border ${item.completed ? 'bg-slate-100/75 border-slate-200/80 opacity-75' : 'bg-white border-slate-200/90 shadow-2xs'} flex items-start justify-between gap-2.5 transition">
+            <button type="button" onclick="toggleTodoComplete('${item.id}')"
+              class="mt-0.5 h-5 w-5 rounded-lg border flex items-center justify-center shrink-0 transition ${item.completed ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-slate-300 bg-slate-50 hover:border-brand-600'}">
+              ${item.completed ? '<i class="ph-bold ph-check text-xs"></i>' : ''}
+            </button>
+
+            <div class="flex-1 min-w-0">
+              <p class="text-xs sm:text-sm font-medium leading-snug break-words ${item.completed ? 'line-through text-slate-400' : 'text-slate-900'}">
+                ${escapeHtml(item.text)}
+              </p>
+              ${item.project ? `
+                <span class="inline-flex items-center gap-1 mt-1.5 px-2 py-0.5 rounded-lg font-display text-[10px] font-bold border ${projTheme.badge}">
+                  <span class="w-1.5 h-1.5 rounded-full shrink-0" style="background-color: ${projTheme.dot};"></span>
+                  <span>${escapeHtml(item.project)}</span>
+                </span>
+              ` : ''}
+            </div>
+
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" onclick="promoteTodoToLog('${item.id}')" title="Promote to Activity Log"
+                class="px-2 py-1 rounded-lg text-[10px] font-display font-bold text-brand-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200/80 transition inline-flex items-center gap-1">
+                <span>Log</span>
+                <i class="ph-bold ph-arrow-right text-[10px]"></i>
+              </button>
+              <button type="button" onclick="deleteTodoItem('${item.id}')" title="Delete Task"
+                class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition">
+                <i class="ph-bold ph-trash text-xs"></i>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function handleAddTodo(e) {
+      e.preventDefault();
+      const input = document.getElementById('todo-new-text');
+      const projSel = document.getElementById('todo-new-project');
+      const text = input.value.trim();
+      if (!text) return;
+
+      const newTodo = {
+        id: `todo-${Date.now()}`,
+        text,
+        project: projSel ? projSel.value : '',
+        completed: false,
+        createdAt: toIsoDateStr(new Date())
+      };
+
+      appState.todos = [newTodo, ...(appState.todos || [])];
+      input.value = '';
+      renderTodoList();
+      await saveSettingsToCloud();
+    }
+
+    async function toggleTodoComplete(id) {
+      const target = (appState.todos || []).find(t => t.id === id);
+      if (!target) return;
+      target.completed = !target.completed;
+      renderTodoList();
+      await saveSettingsToCloud();
+    }
+
+    async function deleteTodoItem(id) {
+      appState.todos = (appState.todos || []).filter(t => t.id !== id);
+      renderTodoList();
+      await saveSettingsToCloud();
+    }
+
+    async function clearCompletedTodos() {
+      const completedCount = (appState.todos || []).filter(t => t.completed).length;
+      if (completedCount === 0) return;
+      appState.todos = (appState.todos || []).filter(t => !t.completed);
+      renderTodoList();
+      await saveSettingsToCloud();
+      showToast(`Cleared ${completedCount} completed task${completedCount === 1 ? '' : 's'}!`);
+    }
+
+    function promoteTodoToLog(id) {
+      const target = (appState.todos || []).find(t => t.id === id);
+      if (!target) return;
+      closeTodoDrawer();
+      openLogDrawer('work');
+      if (target.project && appState.projects.includes(target.project)) {
+        document.getElementById('form-project').value = target.project;
+      }
+      document.getElementById('form-activity').value = target.text;
+    }
+
+    // =========================================================================
     // 9. MODALS, MALAYSIAN HOLIDAYS, BULK IMPORT, EXCEL/CSV EXPORT & TOASTS
     // =========================================================================
     function openHolidayPresetModal() {
@@ -4270,6 +4643,7 @@
           }
 
           const count = parsedBulkLogs.length;
+          appState.activityPage = 1;
           closeBulkImportModal();
           renderApp();
           showToast(`Successfully imported ${count} records!`);
@@ -4638,7 +5012,7 @@
       XLSX.utils.book_append_sheet(wb, wsLogs, 'Activity Log');
 
       XLSX.writeFile(wb, `Productivity_Tracker_${getPeriodKey()}.xlsx`);
-      showToast('Multi-sheet Excel report (.xlsx) downloaded!');
+      showToast(`Multi-sheet Excel report (${periodLogs.length} logs) downloaded!`);
     }
 
     function exportToCSV() {
@@ -4684,7 +5058,7 @@
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
-      showToast('CSV exported successfully!');
+      showToast(`CSV exported (${periodLogs.length} logs)!`);
     }
 
     function showToast(msg, type = 'success') {
@@ -4889,6 +5263,7 @@
           } else {
             appState.projects = getEffectiveProjectList(true);
           }
+          appState.todos = Array.isArray(data.todos) ? data.todos : [];
           syncPeriodSelectors();
           syncProjectDropdowns();
           initFormElements();
@@ -4961,7 +5336,8 @@
           years: appState.years,
           capacities: appState.capacities,
           categories: appState.categories,
-          projects: appState.projects
+          projects: appState.projects,
+          todos: appState.todos || []
         });
       } catch (err) {
         console.error('Error saving settings to RTDB:', err);
@@ -5076,6 +5452,8 @@
       appState.categories = JSON.parse(JSON.stringify(SINGLE_AI_STARTER_CATEGORY));
       appState.projects = [];
       appState.logs = [];
+      appState.todos = [];
+      appState.activityPage = 1;
       isUiInitialized = false;
     }
 
@@ -5159,6 +5537,9 @@
     window.toggleLoginPasswordVisibility = toggleLoginPasswordVisibility;
     window.handleLogout = handleLogout;
     window.handlePeriodChange = handlePeriodChange;
+    window.handleMatrixProjectFilterChange = handleMatrixProjectFilterChange;
+    window.handleActivityFilterChange = handleActivityFilterChange;
+    window.setActivityPage = setActivityPage;
     window.openAddYearModal = openAddYearModal;
     window.closeAddYearModal = closeAddYearModal;
     window.handleAddYear = handleAddYear;
@@ -5226,6 +5607,13 @@
     window.switchMobileChartTab = switchMobileChartTab;
     window.setMatrixViewMode = setMatrixViewMode;
     window.inspectTreemapTile = inspectTreemapTile;
+    window.openTodoDrawer = openTodoDrawer;
+    window.closeTodoDrawer = closeTodoDrawer;
+    window.handleAddTodo = handleAddTodo;
+    window.toggleTodoComplete = toggleTodoComplete;
+    window.deleteTodoItem = deleteTodoItem;
+    window.clearCompletedTodos = clearCompletedTodos;
+    window.promoteTodoToLog = promoteTodoToLog;
     window.renderApp = renderApp;
 
     async function bootstrapApp() {
