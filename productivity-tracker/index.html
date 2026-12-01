@@ -184,13 +184,13 @@
   <div id="dashboard-shell" class="hidden">
 
   <!-- ===================================================================== -->
-  <!-- FROSTED GLASS TOP NAVIGATION BAR                                      -->
+  <!-- FROSTED GLASS TOP NAVIGATION BAR (RESPONSIVE PHONE / TABLET / DESKTOP)-->
   <!-- ===================================================================== -->
   <header class="glass-header sticky top-0 z-30">
     <div class="max-w-[1400px] mx-auto px-4 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5">
 
-      <!-- Row 1: Identity & Mobile Menu Button -->
-      <div class="flex items-center justify-between gap-2 min-w-0">
+      <!-- Row 1: Identity + (Phone Menu OR Tablet Action Buttons) -->
+      <div class="flex items-center justify-between gap-3 min-w-0">
         <div class="flex items-center gap-3 min-w-0">
           <div id="profile-avatar-badge" class="h-10 w-10 rounded-2xl bg-gradient-to-br from-slate-800 via-indigo-900 to-brand-600 text-white font-display font-bold flex items-center justify-center text-sm shadow-sm shrink-0 ring-2 ring-white/50 overflow-hidden">
             AF
@@ -203,21 +203,44 @@
           </div>
         </div>
 
-        <!-- Mobile Menu Button -->
-        <div class="relative flex items-center gap-2 shrink-0 sm:hidden">
+        <!-- Phone Menu Button (< sm) -->
+        <div class="flex items-center gap-2 shrink-0 sm:hidden">
           <button onclick="toggleHeaderMenu(event)" id="mobile-menu-btn" aria-label="Open menu"
             class="glass-pill p-2.5 rounded-xl text-slate-700 hover:bg-slate-200/70 transition flex items-center justify-center">
             <i class="ph-bold ph-dots-three-vertical text-base"></i>
           </button>
         </div>
+
+        <!-- Tablet Action Buttons (sm to lg: sits cleanly on Row 1 right side) -->
+        <div class="hidden sm:flex lg:hidden items-center gap-2 shrink-0">
+          <button onclick="openTodoDrawer()"
+            class="glass-pill px-3 py-2 rounded-2xl text-xs font-bold text-slate-800 hover:bg-slate-200/70 transition inline-flex items-center gap-1.5">
+            <i class="ph-duotone ph-check-square-offset text-sm text-emerald-600"></i>
+            <span>To-Do</span>
+            <span id="tablet-todo-badge" class="px-1.5 py-0.2 rounded-full font-mono text-[10px] font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-200">0</span>
+          </button>
+
+          <button onclick="toggleHeaderMenu(event)"
+            class="glass-pill px-3 py-2 rounded-2xl text-xs font-bold text-slate-800 hover:bg-slate-200/70 transition inline-flex items-center gap-1.5">
+            <i class="ph-bold ph-list text-sm text-brand-700"></i>
+            <span>Menu</span>
+            <i class="ph-bold ph-caret-down text-[11px] text-slate-500"></i>
+          </button>
+
+          <button onclick="openLogDrawer()"
+            class="px-3.5 py-2 rounded-2xl font-display text-xs font-bold text-white bg-gradient-to-r from-slate-900 via-indigo-900 to-brand-700 hover:opacity-95 active:scale-[0.98] transition inline-flex items-center gap-1.5 shadow-sm">
+            <i class="ph-bold ph-plus text-sm"></i>
+            <span>Log Activity</span>
+          </button>
+        </div>
       </div>
 
-      <!-- Row 2 (Mobile) / Right Side (Desktop): Period Selector + Attendance Check-in + Desktop Actions -->
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-end gap-2 sm:gap-2.5 w-full lg:w-auto">
+      <!-- Row 2 (Phone & Tablet) / Right Cluster (Desktop lg+): Period Selector + Attendance Check-in + Desktop Actions -->
+      <div class="relative flex flex-col sm:flex-row items-stretch sm:items-center justify-between lg:justify-end gap-2 sm:gap-2.5 w-full lg:w-auto">
 
         <!-- Unified Year & Month Period Pill -->
-        <div class="glass-pill flex items-center justify-between sm:justify-start rounded-2xl px-2 py-1 w-full sm:w-auto">
-          <div class="flex items-center">
+        <div class="glass-pill flex items-center justify-between sm:justify-start rounded-2xl px-2 py-1 flex-1 lg:flex-initial min-w-0">
+          <div class="flex items-center shrink-0">
             <select id="year-selector" onchange="handlePeriodChange()" aria-label="Select Year"
               class="bg-transparent font-display text-xs sm:text-sm font-bold text-slate-900 pl-2 pr-1 py-1 focus:outline-none cursor-pointer">
             </select>
@@ -226,14 +249,14 @@
               <i class="ph-bold ph-plus text-xs"></i>
             </button>
           </div>
-          <span class="h-4 w-px bg-slate-300 mx-1"></span>
+          <span class="h-4 w-px bg-slate-300 mx-1 shrink-0"></span>
           <select id="month-selector" onchange="handlePeriodChange()" aria-label="Select Month or Annual View"
-            class="bg-transparent font-display text-xs sm:text-sm font-bold text-brand-700 pl-1.5 pr-2 py-1 focus:outline-none cursor-pointer flex-1 sm:flex-initial text-right sm:text-left">
+            class="bg-transparent font-display text-xs sm:text-sm font-bold text-brand-700 pl-1.5 pr-2 py-1 focus:outline-none cursor-pointer flex-1 sm:flex-initial text-right sm:text-left truncate">
           </select>
         </div>
 
-        <!-- Row 3 on Mobile / Inline on Desktop: 1-Tap Office/WFH Check-in + Weekly 3:2 Quota Pill -->
-        <div class="glass-pill flex items-center justify-between sm:justify-start rounded-2xl p-1 w-full sm:w-auto">
+        <!-- 1-Tap Office/WFH Check-in + Weekly 3:2 Quota Pill -->
+        <div class="glass-pill flex items-center justify-between sm:justify-start rounded-2xl p-1 shrink-0">
           <button type="button" onclick="toggleTodayAttendance()" id="attendance-today-btn" title="Tap to toggle today's whereabouts (Office / WFH)"
             class="px-3 py-1 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-200/75 transition inline-flex items-center gap-1.5">
             <i id="attendance-today-icon" class="ph-duotone ph-map-pin text-sm text-slate-500"></i>
@@ -247,8 +270,8 @@
           </button>
         </div>
 
-        <!-- Desktop Menu & Primary Log CTA -->
-        <div class="hidden sm:flex items-center gap-2 shrink-0 relative">
+        <!-- Desktop Action Buttons (lg+ only) -->
+        <div class="hidden lg:flex items-center gap-2 shrink-0">
           <button onclick="openTodoDrawer()" id="desktop-todo-btn"
             class="glass-pill px-3.5 py-2 rounded-2xl text-xs font-bold text-slate-800 hover:bg-slate-200/70 transition inline-flex items-center gap-1.5">
             <i class="ph-duotone ph-check-square-offset text-sm text-emerald-600"></i>
@@ -270,9 +293,9 @@
           </button>
         </div>
 
-        <!-- Shared Dropdown Menu Anchored Directly Below Menu Button -->
+        <!-- Shared Dropdown Menu -->
         <div id="header-menu-dropdown"
-          class="hidden fixed sm:absolute right-4 sm:right-32 top-16 sm:top-full sm:mt-2 w-60 rounded-2xl bg-[#F1F5F9]/95 backdrop-blur-md border border-slate-300/80 shadow-xl py-1.5 z-50 text-xs font-semibold text-slate-800">
+          class="hidden fixed sm:fixed lg:absolute right-4 lg:right-32 top-16 lg:top-full lg:mt-2 w-60 rounded-2xl bg-[#F1F5F9]/95 backdrop-blur-md border border-slate-300/80 shadow-xl py-1.5 z-50 text-xs font-semibold text-slate-800">
           <button onclick="closeHeaderMenu(); openAttendanceModal();" class="w-full px-4 py-2.5 text-left hover:bg-slate-200/60 flex items-center gap-2.5 transition">
             <i class="ph-duotone ph-buildings text-base text-indigo-600"></i>
             <span>Office / WFH Attendance</span>
@@ -2744,7 +2767,7 @@
       const inProgress = workLogs.filter(l => l.status === 'In Progress').length;
       const upcoming = workLogs.filter(l => l.status === 'Upcoming').length;
       document.getElementById('insight-completed-ratio').textContent = `${completed}/${workLogs.length}`;
-      document.getElementById('insight-pipeline-sub').textContent = `${inProgress} in progress · ${upcoming} upcoming`;
+      document.getElementById('insight-pipeline-sub').textContent = `${inProgress} in progress · 0 upcoming`.replace('0 upcoming', `${upcoming} upcoming`);
     }
 
     function renderAnnualBreakdown(isAnnual) {
@@ -4390,12 +4413,14 @@
       const completedItems = todos.filter(t => t.completed);
 
       const desktopBadge = document.getElementById('desktop-todo-badge');
+      const tabletBadge = document.getElementById('tablet-todo-badge');
       const mobileBadge = document.getElementById('mobile-todo-badge');
       const drawerCount = document.getElementById('todo-drawer-count');
       const completedSummary = document.getElementById('todo-completed-summary');
       const clearBtn = document.getElementById('todo-clear-completed-btn');
 
       if (desktopBadge) desktopBadge.textContent = openItems.length;
+      if (tabletBadge) tabletBadge.textContent = openItems.length;
       if (mobileBadge) {
         mobileBadge.textContent = openItems.length;
         mobileBadge.classList.toggle('hidden', openItems.length === 0);
