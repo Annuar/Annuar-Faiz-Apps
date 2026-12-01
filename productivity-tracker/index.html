@@ -187,9 +187,9 @@
   <!-- FROSTED GLASS TOP NAVIGATION BAR                                      -->
   <!-- ===================================================================== -->
   <header class="glass-header sticky top-0 z-30">
-    <div class="max-w-[1400px] mx-auto px-4 sm:px-6 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+    <div class="max-w-[1400px] mx-auto px-4 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5">
 
-      <!-- Row 1: Identity & Actions -->
+      <!-- Row 1: Identity & Mobile Menu Button -->
       <div class="flex items-center justify-between gap-2 min-w-0">
         <div class="flex items-center gap-3 min-w-0">
           <div id="profile-avatar-badge" class="h-10 w-10 rounded-2xl bg-gradient-to-br from-slate-800 via-indigo-900 to-brand-600 text-white font-display font-bold flex items-center justify-center text-sm shadow-sm shrink-0 ring-2 ring-white/50 overflow-hidden">
@@ -203,7 +203,7 @@
           </div>
         </div>
 
-        <!-- Unified Header Menu Dropdown (Mobile + Desktop) -->
+        <!-- Mobile Menu Button -->
         <div class="relative flex items-center gap-2 shrink-0 sm:hidden">
           <button onclick="toggleHeaderMenu(event)" id="mobile-menu-btn" aria-label="Open menu"
             class="glass-pill p-2.5 rounded-xl text-slate-700 hover:bg-slate-200/70 transition flex items-center justify-center">
@@ -212,11 +212,11 @@
         </div>
       </div>
 
-      <!-- Row 2 (Mobile) / Right Side (Desktop): Period Selector + Menu + Primary Log CTA -->
-      <div class="flex items-center justify-between sm:justify-end gap-2 sm:gap-2.5 w-full sm:w-auto">
+      <!-- Row 2 (Mobile) / Right Side (Desktop): Period Selector + Attendance Check-in + Desktop Actions -->
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-end gap-2 sm:gap-2.5 w-full lg:w-auto">
 
         <!-- Unified Year & Month Period Pill -->
-        <div class="glass-pill flex items-center justify-between sm:justify-start rounded-2xl px-2 py-1 flex-1 sm:flex-initial">
+        <div class="glass-pill flex items-center justify-between sm:justify-start rounded-2xl px-2 py-1 w-full sm:w-auto">
           <div class="flex items-center">
             <select id="year-selector" onchange="handlePeriodChange()" aria-label="Select Year"
               class="bg-transparent font-display text-xs sm:text-sm font-bold text-slate-900 pl-2 pr-1 py-1 focus:outline-none cursor-pointer">
@@ -230,6 +230,21 @@
           <select id="month-selector" onchange="handlePeriodChange()" aria-label="Select Month or Annual View"
             class="bg-transparent font-display text-xs sm:text-sm font-bold text-brand-700 pl-1.5 pr-2 py-1 focus:outline-none cursor-pointer flex-1 sm:flex-initial text-right sm:text-left">
           </select>
+        </div>
+
+        <!-- Row 3 on Mobile / Inline on Desktop: 1-Tap Office/WFH Check-in + Weekly 3:2 Quota Pill -->
+        <div class="glass-pill flex items-center justify-between sm:justify-start rounded-2xl p-1 w-full sm:w-auto">
+          <button type="button" onclick="toggleTodayAttendance()" id="attendance-today-btn" title="Tap to toggle today's whereabouts (Office / WFH)"
+            class="px-3 py-1 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-200/75 transition inline-flex items-center gap-1.5">
+            <i id="attendance-today-icon" class="ph-duotone ph-map-pin text-sm text-slate-500"></i>
+            <span id="attendance-today-label">Check-in</span>
+          </button>
+          <span class="h-4 w-px bg-slate-300 mx-1"></span>
+          <button type="button" onclick="openAttendanceModal()" title="View Monthly Office/WFH Attendance Calendar (Target: 3 Office / 2 WFH)"
+            class="px-2.5 py-1 rounded-xl font-mono text-[11px] font-bold text-slate-700 hover:text-brand-700 hover:bg-slate-200/75 transition inline-flex items-center gap-1.5">
+            <span id="attendance-week-quota">0/3·0/2</span>
+            <i class="ph-bold ph-calendar-check text-xs text-indigo-600"></i>
+          </button>
         </div>
 
         <!-- Desktop Menu & Primary Log CTA -->
@@ -258,6 +273,10 @@
         <!-- Shared Dropdown Menu Anchored Directly Below Menu Button -->
         <div id="header-menu-dropdown"
           class="hidden fixed sm:absolute right-4 sm:right-32 top-16 sm:top-full sm:mt-2 w-60 rounded-2xl bg-[#F1F5F9]/95 backdrop-blur-md border border-slate-300/80 shadow-xl py-1.5 z-50 text-xs font-semibold text-slate-800">
+          <button onclick="closeHeaderMenu(); openAttendanceModal();" class="w-full px-4 py-2.5 text-left hover:bg-slate-200/60 flex items-center gap-2.5 transition">
+            <i class="ph-duotone ph-buildings text-base text-indigo-600"></i>
+            <span>Office / WFH Attendance</span>
+          </button>
           <button onclick="closeHeaderMenu(); openProfileModal();" class="w-full px-4 py-2.5 text-left hover:bg-slate-200/60 flex items-center gap-2.5 transition">
             <i class="ph-duotone ph-user-circle-gear text-base text-brand-600"></i>
             <span>Edit Profile &amp; Password</span>
@@ -733,6 +752,74 @@
       <span>Log Activity</span>
     </button>
   </nav>
+
+  <!-- ===================================================================== -->
+  <!-- OFFICE / WFH DAILY ATTENDANCE CALENDAR MODAL (3 OFFICE / 2 WFH)       -->
+  <!-- ===================================================================== -->
+  <div id="attendance-modal" onclick="closeAttendanceModal()" class="fixed inset-0 bg-slate-900/45 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+    <div onclick="event.stopPropagation()" class="bg-[#F8FAFC] rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl border border-white flex flex-col max-h-[90vh]">
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-100/80">
+        <div>
+          <h3 class="font-display text-base font-bold text-slate-900">Office / WFH Attendance (<span id="att-modal-period">December 2026</span>)</h3>
+          <p class="text-xs text-slate-500">Hybrid target: 3 days Office · 2 days WFH per week (tap any date to cycle)</p>
+        </div>
+        <button onclick="closeAttendanceModal()" class="p-1.5 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-200/70">
+          <i class="ph-bold ph-x text-base"></i>
+        </button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-4">
+        <!-- Monthly & Current Week Summary Cards -->
+        <div class="grid grid-cols-3 gap-2.5">
+          <div class="p-3 rounded-2xl bg-indigo-50/90 border border-indigo-200/80 text-center">
+            <span class="block text-[10px] font-bold uppercase tracking-wider text-indigo-800">Office Days</span>
+            <span id="att-stat-office" class="font-display text-xl font-extrabold text-indigo-950 tabular-nums">0</span>
+            <span id="att-stat-office-pct" class="block font-mono text-[10px] text-indigo-700">0%</span>
+          </div>
+          <div class="p-3 rounded-2xl bg-teal-50/90 border border-teal-200/80 text-center">
+            <span class="block text-[10px] font-bold uppercase tracking-wider text-teal-800">WFH Days</span>
+            <span id="att-stat-wfh" class="font-display text-xl font-extrabold text-teal-950 tabular-nums">0</span>
+            <span id="att-stat-wfh-pct" class="block font-mono text-[10px] text-teal-700">0%</span>
+          </div>
+          <div class="p-3 rounded-2xl bg-slate-100 border border-slate-200 text-center">
+            <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-600">This Week</span>
+            <span id="att-stat-week" class="font-mono text-sm font-extrabold text-slate-900 mt-1 block">0/3 · 0/2</span>
+            <span class="block text-[10px] text-slate-500">Office · WFH</span>
+          </div>
+        </div>
+
+        <!-- Legend -->
+        <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-200/65 text-[11px] font-semibold text-slate-700">
+          <div class="flex items-center gap-3">
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-indigo-600"></span> Office</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-teal-600"></span> WFH</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-amber-400"></span> Leave/PH</span>
+          </div>
+          <span class="text-slate-500">Tap date: Office &rarr; WFH &rarr; Clear</span>
+        </div>
+
+        <!-- Weekday Headers + Calendar Grid -->
+        <div>
+          <div class="grid grid-cols-7 gap-1.5 text-center text-[10px] font-bold uppercase text-slate-500 mb-1.5">
+            <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+          </div>
+          <div id="attendance-calendar-grid" class="grid grid-cols-7 gap-1.5">
+          </div>
+        </div>
+      </div>
+
+      <div class="px-6 py-3.5 border-t border-slate-200 bg-slate-100/80 flex items-center justify-between gap-2">
+        <button type="button" onclick="toggleTodayAttendance()"
+          class="px-3.5 py-2 rounded-xl font-display text-xs font-bold text-indigo-800 bg-indigo-100 hover:bg-indigo-200/80 transition inline-flex items-center gap-1.5">
+          <i class="ph-bold ph-check-circle text-sm"></i>
+          <span>Cycle Today</span>
+        </button>
+        <button type="button" onclick="closeAttendanceModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-700 bg-white border border-slate-300 hover:bg-slate-100">
+          Done
+        </button>
+      </div>
+    </div>
+  </div>
 
   <!-- ===================================================================== -->
   <!-- DAILY QUICK TO-DO CHECKLIST DRAWER (OPTION 1 + RESET #2)              -->
@@ -1608,6 +1695,7 @@
       projects: [],
       logs: [],
       todos: [],
+      attendance: {},
       activityPage: 1,
       summaryScope: 'period',
       summaryExpandedGroups: {},
@@ -2566,6 +2654,7 @@
       renderTimesheetSummary();
       renderActivityLog(periodLogs);
       renderTodoList();
+      renderAttendancePill();
     }
 
     function syncMatrixProjectFilterDropdown(matrix) {
@@ -4425,6 +4514,191 @@
     }
 
     // =========================================================================
+    // 8C. OFFICE / WFH DAILY ATTENDANCE & WEEKLY 3:2 QUOTA TRACKER
+    // =========================================================================
+    function getCurrentWeekMondayToFridayIsos() {
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const dow = today.getDay();
+      const diffToMon = dow === 0 ? -6 : 1 - dow;
+      const monday = new Date(today.getTime());
+      monday.setDate(today.getDate() + diffToMon);
+      const dates = [];
+      for (let i = 0; i < 5; i++) {
+        const d = new Date(monday.getTime());
+        d.setDate(monday.getDate() + i);
+        dates.push(toIsoDateStr(d));
+      }
+      return dates;
+    }
+
+    function getWeeklyAttendanceCounts() {
+      const att = appState.attendance || {};
+      const weekIsos = getCurrentWeekMondayToFridayIsos();
+      let office = 0;
+      let wfh = 0;
+      weekIsos.forEach(iso => {
+        if (att[iso] === 'office') office++;
+        else if (att[iso] === 'wfh') wfh++;
+      });
+      return { office, wfh };
+    }
+
+    function renderAttendancePill() {
+      const att = appState.attendance || {};
+      const todayIso = toIsoDateStr(new Date());
+      const todayStatus = att[todayIso] || '';
+
+      const todayBtn = document.getElementById('attendance-today-btn');
+      const todayIcon = document.getElementById('attendance-today-icon');
+      const todayLabel = document.getElementById('attendance-today-label');
+      const weekQuotaEl = document.getElementById('attendance-week-quota');
+
+      if (todayBtn && todayIcon && todayLabel) {
+        if (todayStatus === 'office') {
+          todayBtn.className = 'px-3 py-1 rounded-xl text-xs font-bold bg-indigo-600 text-white shadow-2xs transition inline-flex items-center gap-1.5';
+          todayIcon.className = 'ph-bold ph-buildings text-sm text-white';
+          todayLabel.textContent = 'Office';
+        } else if (todayStatus === 'wfh') {
+          todayBtn.className = 'px-3 py-1 rounded-xl text-xs font-bold bg-teal-600 text-white shadow-2xs transition inline-flex items-center gap-1.5';
+          todayIcon.className = 'ph-bold ph-house-line text-sm text-white';
+          todayLabel.textContent = 'WFH';
+        } else {
+          todayBtn.className = 'px-3 py-1 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-200/75 transition inline-flex items-center gap-1.5';
+          todayIcon.className = 'ph-duotone ph-map-pin text-sm text-slate-500';
+          todayLabel.textContent = 'Check-in';
+        }
+      }
+
+      if (weekQuotaEl) {
+        const wk = getWeeklyAttendanceCounts();
+        weekQuotaEl.textContent = `${wk.office}/3·${wk.wfh}/2`;
+      }
+    }
+
+    async function toggleTodayAttendance() {
+      const todayIso = toIsoDateStr(new Date());
+      await cycleDateAttendance(todayIso, true);
+    }
+
+    async function cycleDateAttendance(isoDate, showFeedbackToast = false) {
+      if (!appState.attendance) appState.attendance = {};
+      const current = appState.attendance[isoDate] || '';
+      const next = current === '' ? 'office' : (current === 'office' ? 'wfh' : '');
+
+      if (next) {
+        appState.attendance[isoDate] = next;
+      } else {
+        delete appState.attendance[isoDate];
+      }
+
+      renderAttendancePill();
+      const modal = document.getElementById('attendance-modal');
+      if (modal && !modal.classList.contains('hidden')) {
+        renderAttendanceCalendar();
+      }
+      await saveSettingsToCloud();
+
+      if (showFeedbackToast) {
+        const msg = next === 'office'
+          ? 'Checked in: Office (3/2 hybrid tracked)'
+          : next === 'wfh'
+          ? 'Checked in: Work From Home (WFH)'
+          : 'Today\'s check-in cleared';
+        showToast(msg, next ? 'success' : 'info');
+      }
+    }
+
+    function openAttendanceModal() {
+      renderAttendanceCalendar();
+      document.getElementById('attendance-modal').classList.remove('hidden');
+    }
+
+    function closeAttendanceModal() {
+      document.getElementById('attendance-modal').classList.add('hidden');
+    }
+
+    function renderAttendanceCalendar() {
+      const yearInt = parseInt(appState.selectedYear, 10) || new Date().getFullYear();
+      const mIdx = appState.selectedMonth === 'ALL' ? new Date().getMonth() : getMonthIndex(appState.selectedMonth);
+      const monthName = MONTHS[mIdx >= 0 ? mIdx : 0];
+      const periodLabel = document.getElementById('att-modal-period');
+      if (periodLabel) periodLabel.textContent = `${monthName} ${yearInt}`;
+
+      const att = appState.attendance || {};
+      const leaveSet = getAllLeaveDateSet();
+      const todayIso = toIsoDateStr(new Date());
+      const daysInMonth = new Date(yearInt, mIdx + 1, 0).getDate();
+
+      let officeCount = 0;
+      let wfhCount = 0;
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const iso = `${yearInt}-${String(mIdx + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        if (att[iso] === 'office') officeCount++;
+        else if (att[iso] === 'wfh') wfhCount++;
+      }
+
+      const totalLoggedDays = officeCount + wfhCount;
+      const officePct = totalLoggedDays > 0 ? Math.round((officeCount / totalLoggedDays) * 100) : 0;
+      const wfhPct = totalLoggedDays > 0 ? Math.round((wfhCount / totalLoggedDays) * 100) : 0;
+      const wk = getWeeklyAttendanceCounts();
+
+      document.getElementById('att-stat-office').textContent = officeCount;
+      document.getElementById('att-stat-office-pct').textContent = `${officePct}%`;
+      document.getElementById('att-stat-wfh').textContent = wfhCount;
+      document.getElementById('att-stat-wfh-pct').textContent = `${wfhPct}%`;
+      document.getElementById('att-stat-week').textContent = `${wk.office}/3 · ${wk.wfh}/2`;
+
+      const firstDow = new Date(yearInt, mIdx, 1).getDay();
+      const startPad = firstDow === 0 ? 6 : firstDow - 1;
+      const cells = [];
+
+      for (let p = 0; p < startPad; p++) {
+        cells.push(`<div class="h-12 rounded-xl bg-slate-200/35"></div>`);
+      }
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dt = new Date(yearInt, mIdx, d);
+        const dow = dt.getDay();
+        const isWeekend = dow === 0 || dow === 6;
+        const iso = `${yearInt}-${String(mIdx + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const status = att[iso] || '';
+        const isLeave = leaveSet.has(iso);
+        const isToday = iso === todayIso;
+
+        let cardCls = isWeekend
+          ? 'bg-slate-200/60 text-slate-400 border-transparent'
+          : 'bg-white text-slate-800 border-slate-200/90 hover:border-indigo-400';
+        let tagHtml = '';
+
+        if (status === 'office') {
+          cardCls = 'bg-indigo-600 text-white border-indigo-700 shadow-2xs';
+          tagHtml = `<span class="text-[9px] font-bold uppercase tracking-tight opacity-95">Office</span>`;
+        } else if (status === 'wfh') {
+          cardCls = 'bg-teal-600 text-white border-teal-700 shadow-2xs';
+          tagHtml = `<span class="text-[9px] font-bold uppercase tracking-tight opacity-95">WFH</span>`;
+        } else if (isLeave) {
+          cardCls = 'bg-amber-100/90 text-amber-900 border-amber-300';
+          tagHtml = `<span class="text-[9px] font-bold uppercase">Leave</span>`;
+        }
+
+        const todayRing = isToday ? 'ring-2 ring-rose-500 ring-offset-1' : '';
+
+        cells.push(`
+          <button type="button" onclick="cycleDateAttendance('${iso}', false)"
+            class="h-12 rounded-xl border ${cardCls} ${todayRing} flex flex-col items-center justify-center p-1 transition">
+            <span class="font-mono text-xs font-bold leading-none">${d}</span>
+            ${tagHtml}
+          </button>
+        `);
+      }
+
+      const gridEl = document.getElementById('attendance-calendar-grid');
+      if (gridEl) gridEl.innerHTML = cells.join('');
+    }
+
+    // =========================================================================
     // 9. MODALS, MALAYSIAN HOLIDAYS, BULK IMPORT, EXCEL/CSV EXPORT & TOASTS
     // =========================================================================
     function openHolidayPresetModal() {
@@ -5407,6 +5681,7 @@
             appState.projects = getEffectiveProjectList(true);
           }
           appState.todos = Array.isArray(data.todos) ? data.todos : [];
+          appState.attendance = (data.attendance && typeof data.attendance === 'object') ? data.attendance : {};
           syncPeriodSelectors();
           syncProjectDropdowns();
           initFormElements();
@@ -5480,7 +5755,8 @@
           capacities: appState.capacities,
           categories: appState.categories,
           projects: appState.projects,
-          todos: appState.todos || []
+          todos: appState.todos || [],
+          attendance: appState.attendance || {}
         });
       } catch (err) {
         console.error('Error saving settings to RTDB:', err);
@@ -5596,6 +5872,7 @@
       appState.projects = [];
       appState.logs = [];
       appState.todos = [];
+      appState.attendance = {};
       appState.activityPage = 1;
       isUiInitialized = false;
     }
@@ -5757,6 +6034,10 @@
     window.deleteTodoItem = deleteTodoItem;
     window.clearCompletedTodos = clearCompletedTodos;
     window.promoteTodoToLog = promoteTodoToLog;
+    window.toggleTodayAttendance = toggleTodayAttendance;
+    window.cycleDateAttendance = cycleDateAttendance;
+    window.openAttendanceModal = openAttendanceModal;
+    window.closeAttendanceModal = closeAttendanceModal;
     window.renderApp = renderApp;
 
     async function bootstrapApp() {
