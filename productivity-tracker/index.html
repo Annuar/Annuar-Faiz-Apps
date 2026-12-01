@@ -346,7 +346,6 @@
           <div class="p-2 rounded-2xl bg-slate-100/80 border border-white/60">
             <div class="flex items-center justify-between">
               <span class="text-[10px] font-bold uppercase text-slate-500">Leave / PH</span>
-              <span class="font-mono text-[10px] font-bold text-amber-700">Auto</span>
             </div>
             <input id="input-leave" type="number" readonly value="0"
               class="w-full bg-transparent font-mono text-sm font-extrabold text-amber-700 mt-0.5 focus:outline-none cursor-default" />
@@ -1750,6 +1749,84 @@
       return workingDays.length > 0 ? workingDays : allDays;
     }
 
+    function getAllLeaveDateSet() {
+      const setDates = new Set();
+      appState.logs.forEach(l => {
+        if (!isLeaveEntry(l)) return;
+        const spanDays = getWorkingDatesInRange(l.startDate, l.endDate || l.startDate);
+        spanDays.forEach(dt => setDates.add(toIsoDateStr(dt)));
+      });
+      return setDates;
+    }
+
+    function getEffectiveWorkDatesForLog(log, leaveDateSet = null) {
+      const rawSpan = getWorkingDatesInRange(log.startDate, log.endDate || log.startDate);
+      if (rawSpan.length === 0) return [];
+      const leaves = leaveDateSet || getAllLeaveDateSet();
+      const nonLeaveDays = rawSpan.filter(dt => !leaves.has(toIsoDateStr(dt)));
+      return nonLeaveDays.length > 0 ? nonLeaveDays : rawSpan;
+    }
+
+    function getLogProRatedAllocationForPeriod(log, yearStr, monthStr, leaveDateSet = null) {
+      if (!log || !log.startDate) return null;
+      const yInt = parseInt(yearStr, 10);
+      const targetMIdx = monthStr === 'ALL' ? -1 : getMonthIndex(monthStr);
+
+      if (isLeaveEntry(log)) {
+        const totalLeave = getLogLeaveHours(log);
+        if (totalLeave <= 0) return null;
+        const spanDays = getWorkingDatesInRange(log.startDate, log.endDate || log.startDate);
+        if (spanDays.length === 0) return null;
+        const matchedDays = spanDays.filter(dt =>
+          dt.getFullYear() === yInt && (monthStr === 'ALL' || dt.getMonth() === targetMIdx)
+        );
+        if (matchedDays.length === 0) return null;
+        const ratio = matchedDays.length / spanDays.length;
+        const periodLeaveHours = +(totalLeave * ratio).toFixed(2);
+        return {
+          ratio,
+          isSplit: ratio < 0.999,
+          totalHours: totalLeave,
+          periodHours: periodLeaveHours,
+          leaveHours: periodLeaveHours,
+          workHours: 0,
+          hours: {}
+        };
+      }
+
+      const totalWork = getLogWorkHours(log);
+      const workDays = getEffectiveWorkDatesForLog(log, leaveDateSet);
+      if (workDays.length === 0) return null;
+
+      const matchedDays = workDays.filter(dt =>
+        dt.getFullYear() === yInt && (monthStr === 'ALL' || dt.getMonth() === targetMIdx)
+      );
+      if (matchedDays.length === 0) return null;
+
+      const ratio = matchedDays.length / workDays.length;
+      const proRatedHours = {};
+      let sumPeriodWork = 0;
+
+      Object.keys(log.hours || {}).forEach(code => {
+        const rawVal = parseFloat(log.hours[code]) || 0;
+        if (rawVal > 0) {
+          const scaled = +(rawVal * ratio).toFixed(2);
+          proRatedHours[code] = scaled;
+          sumPeriodWork += scaled;
+        }
+      });
+
+      return {
+        ratio,
+        isSplit: ratio < 0.999,
+        totalHours: totalWork,
+        periodHours: +sumPeriodWork.toFixed(2),
+        leaveHours: 0,
+        workHours: +sumPeriodWork.toFixed(2),
+        hours: proRatedHours
+      };
+    }
+
     function getWorkingDaysInMonth(yearInt, monthIdx) {
       const daysInMonth = new Date(yearInt, monthIdx + 1, 0).getDate();
       let count = 0;
@@ -1866,32 +1943,38 @@
       const searchQ = (document.getElementById('filter-search')?.value || '').trim().toLowerCase();
       const projFilter = document.getElementById('filter-project')?.value || 'ALL';
       const statusFilter = document.getElementById('filter-status')?.value || 'ALL';
-      const targetMonthIdx = getMonthIndex(appState.selectedMonth);
+      const leaveDateSet = getAllLeaveDateSet();
 
-      return appState.logs.filter(log => {
-        if (!log.startDate) return false;
-        const [yStr, mStr] = log.startDate.split('-');
-        const mIdx = parseInt(mStr, 10) - 1;
+      const matched = [];
+      appState.logs.forEach(log => {
+        if (!log.startDate) return;
         const leaveFlag = isLeaveEntry(log);
 
-        if (yStr !== appState.selectedYear) return false;
-        if (appState.selectedMonth !== 'ALL' && mIdx !== targetMonthIdx) return false;
-        if (projFilter === 'LEAVE_ONLY' && !leaveFlag) return false;
+        if (projFilter === 'LEAVE_ONLY' && !leaveFlag) return;
         if (projFilter !== 'ALL' && projFilter !== 'LEAVE_ONLY') {
-          if (leaveFlag || log.project !== projFilter) return false;
+          if (leaveFlag || log.project !== projFilter) return;
         }
 
-        if (statusFilter === 'Leave / PH' && !leaveFlag) return false;
+        if (statusFilter === 'Leave / PH' && !leaveFlag) return;
         if (statusFilter !== 'ALL' && statusFilter !== 'Leave / PH') {
-          if (leaveFlag || log.status !== statusFilter) return false;
+          if (leaveFlag || log.status !== statusFilter) return;
         }
 
         if (searchQ) {
           const hay = `${log.project || ''} ${log.leaveType || ''} ${log.activity || ''}`.toLowerCase();
-          if (!hay.includes(searchQ)) return false;
+          if (!hay.includes(searchQ)) return;
         }
-        return true;
+
+        const alloc = getLogProRatedAllocationForPeriod(log, appState.selectedYear, appState.selectedMonth, leaveDateSet);
+        if (!alloc) return;
+
+        matched.push({
+          ...log,
+          _periodAlloc: alloc
+        });
       });
+
+      return matched;
     }
 
     // =========================================================================
@@ -2412,7 +2495,7 @@
     }
 
     // =========================================================================
-    // 5. CORE RENDERING & CHART ENGINE
+    // 5. CORE RENDERING & CHART ENGINE (WITH CROSS-MONTH PRO-RATA ALLOCATION)
     // =========================================================================
     function renderApp() {
       const isAnnual = appState.selectedMonth === 'ALL';
@@ -2446,21 +2529,33 @@
         if (!matrix[log.project]) {
           matrix[log.project] = makeZeroRow();
         }
+        const periodHoursMap = log._periodAlloc ? log._periodAlloc.hours : (log.hours || {});
         activeCats.forEach(cat => {
-          const h = parseFloat((log.hours || {})[cat.code]) || 0;
+          const h = parseFloat(periodHoursMap[cat.code]) || 0;
           matrix[log.project][cat.code] += h;
           matrix[log.project].total += h;
           catTotals[cat.code] += h;
           grandTotalHours += h;
         });
-        Object.keys(log.hours || {}).forEach(code => {
+        Object.keys(periodHoursMap).forEach(code => {
           if (!activeCats.some(c => c.code === code)) {
-            const legacyH = parseFloat(log.hours[code]) || 0;
+            const legacyH = parseFloat(periodHoursMap[code]) || 0;
             matrix[log.project].total += legacyH;
             grandTotalHours += legacyH;
           }
         });
       });
+
+      Object.keys(matrix).forEach(p => {
+        matrix[p].total = +matrix[p].total.toFixed(2);
+        activeCats.forEach(c => {
+          matrix[p][c.code] = +matrix[p][c.code].toFixed(2);
+        });
+      });
+      activeCats.forEach(c => {
+        catTotals[c.code] = +catTotals[c.code].toFixed(2);
+      });
+      grandTotalHours = +grandTotalHours.toFixed(2);
 
       renderKPIs(grandTotalHours, isAnnual);
       renderSmartInsights(matrix, catTotals, grandTotalHours, workLogs);
@@ -2572,18 +2667,18 @@
       section.classList.remove('hidden');
       document.getElementById('annual-year-label').textContent = appState.selectedYear;
 
+      const leaveDateSet = getAllLeaveDateSet();
       const tbody = document.getElementById('annual-months-tbody');
-      tbody.innerHTML = MONTHS.map((m, idx) => {
-        const monthLogs = appState.logs.filter(l => {
-          if (!l.startDate) return false;
-          const [yStr, mStr] = l.startDate.split('-');
-          return yStr === appState.selectedYear && (parseInt(mStr, 10) - 1) === idx;
-        });
-
+      tbody.innerHTML = MONTHS.map((m) => {
         let hrs = 0;
-        monthLogs.forEach(l => {
-          hrs += getLogWorkHours(l);
+        appState.logs.forEach(l => {
+          if (isLeaveEntry(l)) return;
+          const alloc = getLogProRatedAllocationForPeriod(l, appState.selectedYear, m, leaveDateSet);
+          if (alloc) {
+            hrs += alloc.workHours;
+          }
         });
+        hrs = +hrs.toFixed(2);
 
         const cap = getPeriodCapacity(appState.selectedYear, m);
         const net = Math.max(0, cap.gross - cap.leave);
@@ -2755,23 +2850,27 @@
       let leaveData = [];
       let standardBaseline = [];
       const yearInt = parseInt(appState.selectedYear, 10) || 2026;
+      const globalLeaveDates = getAllLeaveDateSet();
 
       if (isAnnual) {
-        document.getElementById('pulse-chart-sub').textContent = `Monthly work effort vs Leave/PH in ${appState.selectedYear}`;
+        document.getElementById('pulse-chart-sub').textContent = `Monthly pro-rata work effort vs Leave/PH in ${appState.selectedYear}`;
         pulseLabels = SHORT_MONTHS;
         workData = new Array(12).fill(0);
         leaveData = new Array(12).fill(0);
 
-        periodLogs.forEach(l => {
-          if (!l.startDate) return;
-          const mIdx = parseInt(l.startDate.split('-')[1], 10) - 1;
-          if (mIdx < 0 || mIdx > 11) return;
-          if (isLeaveEntry(l)) {
-            leaveData[mIdx] += getLogLeaveHours(l);
-          } else {
-            workData[mIdx] += getLogWorkHours(l);
-          }
+        MONTHS.forEach((mName, mIdx) => {
+          periodLogs.forEach(l => {
+            const alloc = getLogProRatedAllocationForPeriod(l, String(yearInt), mName, globalLeaveDates);
+            if (!alloc) return;
+            if (isLeaveEntry(l)) {
+              leaveData[mIdx] += alloc.leaveHours;
+            } else {
+              workData[mIdx] += alloc.workHours;
+            }
+          });
         });
+        workData = workData.map(v => +v.toFixed(2));
+        leaveData = leaveData.map(v => +v.toFixed(2));
         standardBaseline = SHORT_MONTHS.map((_, mIdx) => {
           const cap = getPeriodCapacity(String(yearInt), MONTHS[mIdx]);
           return Math.max(0, cap.gross - cap.leave);
@@ -2795,7 +2894,6 @@
         leaveData = new Array(workingDates.length).fill(0);
         standardBaseline = new Array(workingDates.length).fill(8);
 
-        const leaveDateSet = new Set();
         periodLogs.forEach(l => {
           if (!isLeaveEntry(l)) return;
           const spanDays = getWorkingDatesInRange(l.startDate, l.endDate || l.startDate);
@@ -2804,7 +2902,6 @@
           const perDayH = totalH / spanDays.length;
 
           spanDays.forEach(dt => {
-            leaveDateSet.add(toIsoDateStr(dt));
             if (dt.getFullYear() === yearInt && dt.getMonth() === mIdx) {
               const wdIdx = workingDates.findIndex(w => w.getDate() === dt.getDate());
               if (wdIdx !== -1) {
@@ -2816,9 +2913,7 @@
 
         periodLogs.forEach(l => {
           if (isLeaveEntry(l)) return;
-          const rawSpanDays = getWorkingDatesInRange(l.startDate, l.endDate || l.startDate);
-          if (rawSpanDays.length === 0) return;
-          const activeWorkDays = rawSpanDays.filter(dt => !leaveDateSet.has(toIsoDateStr(dt)));
+          const activeWorkDays = getEffectiveWorkDatesForLog(l, globalLeaveDates);
           if (activeWorkDays.length === 0) return;
 
           const totalH = getLogWorkHours(l);
@@ -3316,17 +3411,18 @@
       if (!visualEl || !hiddenTextarea) return;
 
       const scope = appState.summaryScope || 'period';
+      const leaveDateSet = getAllLeaveDateSet();
       let scopedLogs = [];
       let headerTitle = '';
 
       if (scope === 'period') {
         const isAnnual = appState.selectedMonth === 'ALL';
         headerTitle = isAnnual ? `Annual Summary (${appState.selectedYear})` : `${appState.selectedMonth} ${appState.selectedYear}`;
-        scopedLogs = appState.logs.filter(l => {
-          if (!l.startDate) return false;
-          const [yStr, mStr] = l.startDate.split('-');
-          const mIdx = parseInt(mStr, 10) - 1;
-          return yStr === appState.selectedYear && (isAnnual || mIdx === getMonthIndex(appState.selectedMonth));
+        appState.logs.forEach(l => {
+          const alloc = getLogProRatedAllocationForPeriod(l, appState.selectedYear, appState.selectedMonth, leaveDateSet);
+          if (alloc) {
+            scopedLogs.push({ ...l, _scopedHours: alloc.periodHours });
+          }
         });
       } else {
         let winStart = null;
@@ -3346,11 +3442,25 @@
           headerTitle = winStart && winEnd ? `${formatDisplayDate(sIso)} – ${formatDisplayDate(eIso)}` : 'Custom Range';
         }
 
-        scopedLogs = appState.logs.filter(l => {
-          const s = parseLocalDate(l.startDate);
-          const e = parseLocalDate(l.endDate || l.startDate);
-          if (!s || !winStart || !winEnd) return false;
-          return s <= winEnd && (e || s) >= winStart;
+        appState.logs.forEach(l => {
+          if (!l.startDate || !winStart || !winEnd) return;
+          if (isLeaveEntry(l)) {
+            const span = getWorkingDatesInRange(l.startDate, l.endDate || l.startDate);
+            if (span.length === 0) return;
+            const inWin = span.filter(dt => dt >= winStart && dt <= winEnd);
+            if (inWin.length > 0) {
+              const h = +((getLogLeaveHours(l) * inWin.length) / span.length).toFixed(2);
+              scopedLogs.push({ ...l, _scopedHours: h });
+            }
+          } else {
+            const workSpan = getEffectiveWorkDatesForLog(l, leaveDateSet);
+            if (workSpan.length === 0) return;
+            const inWin = workSpan.filter(dt => dt >= winStart && dt <= winEnd);
+            if (inWin.length > 0) {
+              const h = +((getLogWorkHours(l) * inWin.length) / workSpan.length).toFixed(2);
+              scopedLogs.push({ ...l, _scopedHours: h });
+            }
+          }
         });
       }
 
@@ -3362,9 +3472,9 @@
       workLogs.forEach(l => {
         const p = l.project || 'General';
         if (!grouped[p]) grouped[p] = { hrs: 0, items: [] };
-        const h = getLogWorkHours(l);
-        grouped[p].hrs += h;
-        totalWorkHrs += h;
+        const h = l._scopedHours !== undefined ? l._scopedHours : getLogWorkHours(l);
+        grouped[p].hrs = +(grouped[p].hrs + h).toFixed(2);
+        totalWorkHrs = +(totalWorkHrs + h).toFixed(2);
         grouped[p].items.push({
           dateLabel: formatDateRange(l.startDate, l.endDate),
           activity: l.activity,
@@ -3373,7 +3483,7 @@
         });
       });
 
-      const totalLeaveHrs = leaveLogs.reduce((acc, l) => acc + getLogLeaveHours(l), 0);
+      const totalLeaveHrs = +leaveLogs.reduce((acc, l) => acc + (l._scopedHours !== undefined ? l._scopedHours : getLogLeaveHours(l)), 0).toFixed(2);
 
       const expandIcon = document.getElementById('summary-expand-icon');
       const expandLabel = document.getElementById('summary-expand-label');
@@ -3406,15 +3516,18 @@
         const safeKey = escapeHtml(key).replace(/'/g, "\\'");
 
         if (key === '__LEAVE__') {
-          const rowsHtml = leaveLogs.map(l => `
-            <div class="flex items-start justify-between gap-2 py-1.5 text-xs text-amber-950 border-t border-amber-200/60">
-              <div class="min-w-0">
-                <span class="font-mono text-[11px] font-semibold text-amber-800 mr-1.5">[${formatDateRange(l.startDate, l.endDate)}]</span>
-                <span>${escapeHtml(l.leaveType || 'Leave / PH')}: ${escapeHtml(l.activity)}</span>
+          const rowsHtml = leaveLogs.map(l => {
+            const lh = l._scopedHours !== undefined ? l._scopedHours : getLogLeaveHours(l);
+            return `
+              <div class="flex items-start justify-between gap-2 py-1.5 text-xs text-amber-950 border-t border-amber-200/60">
+                <div class="min-w-0">
+                  <span class="font-mono text-[11px] font-semibold text-amber-800 mr-1.5">[${formatDateRange(l.startDate, l.endDate)}]</span>
+                  <span>${escapeHtml(l.leaveType || 'Leave / PH')}: ${escapeHtml(l.activity)}</span>
+                </div>
+                <span class="font-mono text-[11px] font-bold shrink-0">${formatNum(lh)}h</span>
               </div>
-              <span class="font-mono text-[11px] font-bold shrink-0">${formatNum(getLogLeaveHours(l))}h</span>
-            </div>
-          `).join('');
+            `;
+          }).join('');
 
           return `
             <div class="rounded-2xl bg-amber-50/75 border border-amber-200/90 overflow-hidden">
@@ -3495,7 +3608,8 @@
       if (leaveLogs.length > 0) {
         textLines.push(`\nLeave & Public Holidays — ${formatNum(totalLeaveHrs)} hrs`);
         leaveLogs.forEach(l => {
-          textLines.push(`  • [${formatDateRange(l.startDate, l.endDate)}] ${l.leaveType || 'Leave/PH'}: ${l.activity} (${formatNum(getLogLeaveHours(l))}h)`);
+          const lh = l._scopedHours !== undefined ? l._scopedHours : getLogLeaveHours(l);
+          textLines.push(`  • [${formatDateRange(l.startDate, l.endDate)}] ${l.leaveType || 'Leave/PH'}: ${l.activity} (${formatNum(lh)}h)`);
         });
       }
 
@@ -3556,6 +3670,7 @@
       const startIdx = (appState.activityPage - 1) * ACTIVITY_PAGE_SIZE;
       const endIdx = Math.min(startIdx + ACTIVITY_PAGE_SIZE, totalCount);
       const pagedLogs = logs.slice(startIdx, endIdx);
+      const shortMonthLabel = appState.selectedMonth === 'ALL' ? appState.selectedYear : SHORT_MONTHS[getMonthIndex(appState.selectedMonth)];
 
       if (paginationBar && paginationInfo && paginationControls) {
         if (totalCount <= ACTIVITY_PAGE_SIZE) {
@@ -3602,11 +3717,16 @@
       if (mobileContainer) {
         mobileContainer.innerHTML = pagedLogs.map(log => {
           const leaveFlag = isLeaveEntry(log);
+          const alloc = log._periodAlloc;
 
           if (leaveFlag) {
-            const leaveHrs = getLogLeaveHours(log);
+            const leaveHrs = alloc ? alloc.leaveHours : getLogLeaveHours(log);
+            const fullLeaveHrs = getLogLeaveHours(log);
             const leaveDays = +(leaveHrs / 8).toFixed(2);
             const leaveLabel = log.leaveType || 'Leave / Public Holiday';
+            const splitBadge = alloc && alloc.isSplit
+              ? `<span class="text-[10px] font-mono font-bold text-amber-800 bg-amber-100/90 px-1.5 py-0.5 rounded-md border border-amber-300">${formatNum(leaveHrs)}h in ${shortMonthLabel} / ${formatNum(fullLeaveHrs)}h total</span>`
+              : '';
             return `
               <div class="p-4 space-y-2.5 bg-amber-50/55 hover:bg-amber-100/45 transition">
                 <div class="flex items-start justify-between gap-2">
@@ -3630,6 +3750,7 @@
                   <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg font-mono text-[11px] font-bold border bg-amber-100/90 text-amber-900 border-amber-300">
                     Leave/PH: ${formatNum(leaveHrs)}h
                   </span>
+                  ${splitBadge}
                 </div>
 
                 <div class="pt-1 flex items-center justify-between border-t border-amber-200/70">
@@ -3653,8 +3774,10 @@
           let rowHours = 0;
           const tagPills = [];
           const projTheme = getProjectTheme(log.project);
-          Object.keys(log.hours || {}).forEach(code => {
-            const h = parseFloat(log.hours[code]) || 0;
+          const hoursMap = alloc ? alloc.hours : (log.hours || {});
+          const fullWorkHrs = getLogWorkHours(log);
+          Object.keys(hoursMap).forEach(code => {
+            const h = parseFloat(hoursMap[code]) || 0;
             if (h > 0) {
               const cat = getCategoryMetaByCode(code);
               rowHours += h;
@@ -3665,7 +3788,12 @@
               `);
             }
           });
+          rowHours = +rowHours.toFixed(2);
           const rowDays = +(rowHours / 8).toFixed(2);
+          const splitBadge = alloc && alloc.isSplit
+            ? `<span class="inline-flex items-center px-2 py-0.5 rounded-lg font-mono text-[10px] font-bold bg-indigo-100/90 text-indigo-800 border border-indigo-200">${formatNum(rowHours)}h in ${shortMonthLabel} / ${formatNum(fullWorkHrs)}h total</span>`
+            : '';
+
           const statusStyle = log.status === 'Completed'
             ? 'bg-emerald-100/90 text-emerald-800 border-emerald-200'
             : log.status === 'In Progress'
@@ -3699,6 +3827,7 @@
 
               <div class="flex flex-wrap gap-1.5">
                 ${tagPills.join('')}
+                ${splitBadge}
               </div>
 
               <div class="pt-1 flex items-center justify-between border-t border-slate-300/60">
@@ -3722,11 +3851,16 @@
 
       tbody.innerHTML = pagedLogs.map(log => {
         const leaveFlag = isLeaveEntry(log);
+        const alloc = log._periodAlloc;
 
         if (leaveFlag) {
-          const leaveHrs = getLogLeaveHours(log);
+          const leaveHrs = alloc ? alloc.leaveHours : getLogLeaveHours(log);
+          const fullLeaveHrs = getLogLeaveHours(log);
           const leaveDays = +(leaveHrs / 8).toFixed(2);
           const leaveLabel = log.leaveType || 'Leave / Public Holiday';
+          const splitSub = alloc && alloc.isSplit
+            ? `<div class="text-[10px] font-mono text-amber-800 mt-0.5">${formatNum(leaveHrs)}h in ${shortMonthLabel} / ${formatNum(fullLeaveHrs)}h total</div>`
+            : '';
           return `
             <tr class="bg-amber-50/55 hover:bg-amber-100/45 transition group">
               <td class="py-3.5 px-5 align-top">
@@ -3741,6 +3875,7 @@
                 <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg font-mono text-[11px] font-bold border bg-amber-100/90 text-amber-900 border-amber-300">
                   Leave/PH: ${formatNum(leaveHrs)}h
                 </span>
+                ${splitSub}
               </td>
               <td class="py-3.5 px-4 text-right font-mono font-bold text-amber-900 tabular-nums align-top">${formatNum(leaveHrs)}</td>
               <td class="py-3.5 px-4 text-right font-mono text-xs text-slate-500 tabular-nums align-top">${leaveDays}</td>
@@ -3766,8 +3901,10 @@
         let rowHours = 0;
         const tagPills = [];
         const projTheme = getProjectTheme(log.project);
-        Object.keys(log.hours || {}).forEach(code => {
-          const h = parseFloat(log.hours[code]) || 0;
+        const hoursMap = alloc ? alloc.hours : (log.hours || {});
+        const fullWorkHrs = getLogWorkHours(log);
+        Object.keys(hoursMap).forEach(code => {
+          const h = parseFloat(hoursMap[code]) || 0;
           if (h > 0) {
             const cat = getCategoryMetaByCode(code);
             rowHours += h;
@@ -3778,7 +3915,12 @@
             `);
           }
         });
+        rowHours = +rowHours.toFixed(2);
         const rowDays = +(rowHours / 8).toFixed(2);
+        const splitSub = alloc && alloc.isSplit
+          ? `<div class="text-[10px] font-mono text-brand-700 mt-1">${formatNum(rowHours)}h in ${shortMonthLabel} / ${formatNum(fullWorkHrs)}h total</div>`
+          : '';
+
         const statusStyle = log.status === 'Completed'
           ? 'bg-emerald-100/90 text-emerald-800 border-emerald-200'
           : log.status === 'In Progress'
@@ -3802,6 +3944,7 @@
             <td class="py-3.5 px-4 text-xs text-slate-800 align-top leading-relaxed">${escapeHtml(log.activity)}</td>
             <td class="py-3.5 px-4 align-top">
               <div class="flex flex-wrap gap-1.5">${tagPills.join('')}</div>
+              ${splitSub}
             </td>
             <td class="py-3.5 px-4 text-right font-mono font-bold text-slate-900 tabular-nums align-top">${formatNum(rowHours)}</td>
             <td class="py-3.5 px-4 text-right font-mono text-xs text-slate-500 tabular-nums align-top">${rowDays}</td>
@@ -4906,6 +5049,7 @@
       const periodLogs = getLogsForCurrentPeriod();
       const activeCats = getActiveCategories();
       const cap = getPeriodCapacity();
+      const leaveDateSet = getAllLeaveDateSet();
 
       let totalWork = 0;
       const catSums = {};
@@ -4913,13 +5057,15 @@
 
       periodLogs.forEach(log => {
         if (!isLeaveEntry(log)) {
+          const hMap = log._periodAlloc ? log._periodAlloc.hours : (log.hours || {});
           activeCats.forEach(c => {
-            const v = parseFloat((log.hours || {})[c.code]) || 0;
+            const v = parseFloat(hMap[c.code]) || 0;
             catSums[c.code] += v;
             totalWork += v;
           });
         }
       });
+      totalWork = +totalWork.toFixed(2);
 
       const netCap = Math.max(0, cap.gross - cap.leave);
       const utilPct = netCap > 0 ? +((totalWork / netCap) * 100).toFixed(1) : 0;
@@ -4943,7 +5089,7 @@
         ...activeCats.map(c => [
           c.name,
           c.code,
-          catSums[c.code] || 0,
+          +(catSums[c.code] || 0).toFixed(2),
           totalWork > 0 ? +(((catSums[c.code] || 0) / totalWork) * 100).toFixed(1) : 0
         ])
       ];
@@ -4951,17 +5097,16 @@
       const annualRows = [
         ['Month', 'Gross Capacity (h)', 'Leave / PH (h)', 'Net Capacity (h)', 'Logged Work (h)', 'Logged Work (d)', 'Utilization (%)']
       ];
-      MONTHS.forEach((m, idx) => {
+      MONTHS.forEach((m) => {
         const mCap = getPeriodCapacity(appState.selectedYear, m);
         const mNet = Math.max(0, mCap.gross - mCap.leave);
         let mWork = 0;
         appState.logs.forEach(l => {
-          if (!l.startDate) return;
-          const [yStr, mStr] = l.startDate.split('-');
-          if (yStr === appState.selectedYear && (parseInt(mStr, 10) - 1) === idx) {
-            mWork += getLogWorkHours(l);
-          }
+          if (isLeaveEntry(l)) return;
+          const alloc = getLogProRatedAllocationForPeriod(l, appState.selectedYear, m, leaveDateSet);
+          if (alloc) mWork += alloc.workHours;
         });
+        mWork = +mWork.toFixed(2);
         const mUtil = mNet > 0 ? +((mWork / mNet) * 100).toFixed(1) : 0;
         annualRows.push([`${m} ${appState.selectedYear}`, mCap.gross, mCap.leave, mNet, mWork, +(mWork / 8).toFixed(2), mUtil]);
       });
@@ -4971,13 +5116,16 @@
         logHeaders,
         ...periodLogs.map(log => {
           const leaveFlag = isLeaveEntry(log);
+          const alloc = log._periodAlloc;
+          const hMap = alloc ? alloc.hours : (log.hours || {});
           let workTotal = 0;
           const catVals = activeCats.map(c => {
-            const v = leaveFlag ? 0 : (parseFloat((log.hours || {})[c.code]) || 0);
+            const v = leaveFlag ? 0 : (parseFloat(hMap[c.code]) || 0);
             workTotal += v;
             return v || 0;
           });
-          const leaveHrs = leaveFlag ? getLogLeaveHours(log) : 0;
+          workTotal = +workTotal.toFixed(2);
+          const leaveHrs = leaveFlag ? (alloc ? alloc.leaveHours : getLogLeaveHours(log)) : 0;
           const days = +((leaveFlag ? leaveHrs : workTotal) / 8).toFixed(3);
           const label = leaveFlag ? (log.leaveType || 'Leave / Public Holiday') : log.project;
           return [
@@ -5013,21 +5161,24 @@
       const headers = ['Entry Type', 'Project / Absence Type', 'Date Range', 'Activity / Remarks', ...activeCats.map(c => c.code), 'Leave / PH Hours', 'Work Hours', 'Days', 'Status'];
       const rows = periodLogs.map(log => {
         const leaveFlag = isLeaveEntry(log);
+        const alloc = log._periodAlloc;
+        const hMap = alloc ? alloc.hours : (log.hours || {});
         let workTotal = 0;
         const catVals = activeCats.map(c => {
-          const v = leaveFlag ? 0 : (parseFloat((log.hours || {})[c.code]) || 0);
+          const v = leaveFlag ? 0 : (parseFloat(hMap[c.code]) || 0);
           workTotal += v;
           return v || '';
         });
         if (!leaveFlag) {
-          Object.keys(log.hours || {}).forEach(code => {
+          Object.keys(hMap).forEach(code => {
             if (!activeCats.some(c => c.code === code)) {
-              workTotal += parseFloat(log.hours[code]) || 0;
+              workTotal += parseFloat(hMap[code]) || 0;
             }
           });
         }
-        const leaveHrs = leaveFlag ? getLogLeaveHours(log) : '';
-        const days = +((leaveFlag ? getLogLeaveHours(log) : workTotal) / 8).toFixed(3);
+        workTotal = +workTotal.toFixed(2);
+        const leaveHrs = leaveFlag ? (alloc ? alloc.leaveHours : getLogLeaveHours(log)) : '';
+        const days = +((leaveFlag ? (alloc ? alloc.leaveHours : getLogLeaveHours(log)) : workTotal) / 8).toFixed(3);
         const label = leaveFlag ? (log.leaveType || 'Leave / Public Holiday') : log.project;
         return [
           leaveFlag ? 'Leave / PH' : 'Work',
