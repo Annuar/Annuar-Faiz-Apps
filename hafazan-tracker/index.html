@@ -248,7 +248,7 @@
 
     <!-- Footer Credit -->
     <div class="relative z-10 w-full max-w-2xl mx-auto flex items-center justify-between text-xs text-emerald-200/80 pt-4 border-t border-white/15">
-      <span class="font-semibold">© 2026 AnnuarFaiz · v0.72</span>
+      <span class="font-semibold">© 2026 AnnuarFaiz · v0.73</span>
       <span class="font-arabic italic text-sm text-amber-300" data-i18n="landingBlessing">Barakallahu fiikum</span>
     </div>
   </div>
@@ -536,8 +536,8 @@
               <div class="w-8 h-8 rounded bg-amber-100 text-amber-900 border border-amber-300 flex items-center justify-center text-sm font-bold">🌙</div>
               <span class="text-xs font-extrabold text-amber-700 group-hover:translate-x-0.5 transition-transform">→</span>
             </div>
-            <span class="font-extrabold text-sm text-slate-900 block" data-i18n="qaOffTitle">Cuti / Off Day</span>
-            <span class="text-[11px] text-slate-500 font-medium block mt-0.5" data-i18n="qaOffSub">Weekend, Cuti, or Riadah</span>
+            <span class="font-extrabold text-sm text-slate-900 block" data-i18n="qaOffTitle">Cuti / Off / Exam</span>
+            <span class="text-[11px] text-slate-500 font-medium block mt-0.5" data-i18n="qaOffSub">Weekend, Cuti, Riadah, or Exam</span>
           </button>
 
           <button type="button" data-nav="progress"
@@ -647,14 +647,14 @@
 
       <!-- Top Compact Control Bar: Date + Day Status Segmented Tabs + Lightweight Murojaah Tick -->
       <div class="arch-card p-4 sm:p-5 space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div class="flex items-center gap-3">
             <label for="entryDate" class="text-xs font-extrabold uppercase tracking-wider text-slate-600" data-i18n="lblSessionDate">Date</label>
             <input type="date" id="entryDate" class="px-3.5 py-2 rounded-lg border-2 border-slate-300 font-bold text-sm text-slate-900 bg-slate-50 focus:bg-white focus:border-brand-800 focus:outline-none" />
           </div>
 
-          <!-- Day Status Segmented Control -->
-          <div id="statusPills" class="grid grid-cols-4 gap-1 bg-slate-200/80 p-1 rounded-lg border border-slate-300"></div>
+          <!-- Day Status Segmented Control (5 options: Active · Weekend · Cuti · Riadah · Exam) -->
+          <div id="statusPills" class="grid grid-cols-5 gap-1 bg-slate-200/80 p-1 rounded-lg border border-slate-300"></div>
         </div>
 
         <!-- Active Session Notes + One-Tap Murojaah Done Today Toggle & Session Counter -->
@@ -693,9 +693,9 @@
           </div>
         </div>
 
-        <!-- Non-Active Status Panel (Weekend / Cuti / Riadah) -->
+        <!-- Non-Active Status Panel (Weekend / Cuti / Riadah / Exam Option B) -->
         <div id="nonActivePanel" class="hidden pt-3 border-t border-slate-200 space-y-4">
-          <div class="p-4 rounded-lg bg-amber-50 border-l-4 border-amber-500 text-amber-950">
+          <div id="nonActiveBannerBox" class="p-4 rounded-lg bg-amber-50 border-l-4 border-amber-500 text-amber-950">
             <h3 id="nonActiveTitle" class="font-extrabold text-sm">Cuti Selected</h3>
             <p id="nonActiveDesc" class="text-xs text-amber-900 mt-1" data-i18n="nonActiveDesc">Logs 1 consolidated row while preserving your Saba sequence.</p>
           </div>
@@ -712,7 +712,31 @@
 
           <div id="nonActiveNotesWrapper">
             <input type="text" id="nonActiveNotes" data-i18n-ph="phNonActiveNotes" placeholder="Details / notes..."
-              class="w-full px-4 py-3 rounded-lg border-2 border-slate-300 text-sm font-semibold" />
+              class="w-full px-4 py-3 rounded-lg border-2 border-slate-300 text-sm font-semibold focus:outline-none focus:border-brand-800" />
+          </div>
+
+          <!-- Option B Hybrid Exam Add-on: Optional Murojaah / Exam Recitation Tick -->
+          <div id="examHybridMurojaahSection" class="hidden p-3.5 rounded-lg bg-indigo-50 border border-indigo-300 space-y-2.5">
+            <label class="flex items-center justify-between gap-3 cursor-pointer select-none">
+              <div class="flex items-center gap-2.5">
+                <input type="checkbox" id="chkExamAlsoMurojaah" class="w-4 h-4 accent-indigo-700" />
+                <div>
+                  <span class="text-xs font-extrabold text-indigo-950 block" data-i18n="examHybridMurLbl">Also log Murojaah / Exam Recitation</span>
+                  <span class="text-[11px] font-medium text-indigo-800/85 block" data-i18n="examHybridMurSub">Logs an additional Murojaah session alongside Exam Day</span>
+                </div>
+              </div>
+              <span class="text-base">🔁</span>
+            </label>
+
+            <div id="examHybridMurDetails" class="hidden pt-2 border-t border-indigo-200 flex flex-wrap items-center justify-between gap-2">
+              <span class="text-[11px] font-extrabold uppercase text-indigo-900" data-i18n="examHybridSessionsLbl">Sessions:</span>
+              <div id="examMurCountWrap" class="inline-flex items-center bg-white border border-indigo-300 rounded-lg p-0.5 gap-0.5">
+                <button type="button" data-exam-mur-cnt="1" class="exam-mur-btn px-2.5 py-1 rounded text-xs font-extrabold bg-indigo-700 text-white">1×</button>
+                <button type="button" data-exam-mur-cnt="2" class="exam-mur-btn px-2.5 py-1 rounded text-xs font-extrabold text-indigo-900 hover:bg-indigo-100">2×</button>
+                <button type="button" data-exam-mur-cnt="3" class="exam-mur-btn px-2.5 py-1 rounded text-xs font-extrabold text-indigo-900 hover:bg-indigo-100">3×</button>
+                <button type="button" data-exam-mur-cnt="4" class="exam-mur-btn px-2.5 py-1 rounded text-xs font-extrabold text-indigo-900 hover:bg-indigo-100">4×</button>
+              </div>
+            </div>
           </div>
 
           <button type="button" id="btnSaveNonActive"
@@ -1165,6 +1189,7 @@
             <span><strong class="text-slate-400">■</strong> <span data-i18n="weekendLegend">Weekend</span></span>
             <span><strong class="text-amber-500">■</strong> Cuti</span>
             <span><strong class="text-sky-500">■</strong> Riadah</span>
+            <span><strong class="text-rose-600">■</strong> <span data-i18n="examLegend">Exam</span></span>
           </div>
 
           <div class="grid grid-cols-3 gap-2.5 pt-2 border-t border-slate-200">
@@ -1222,7 +1247,8 @@
           <option value="Mukhtar">Mukhtar</option>
           <option value="Murojaah">Murojaah</option>
           <option value="CUTI_ONLY" data-i18n="filterCuti">Cuti Days</option>
-          <option value="NON_ACTIVE" data-i18n="filterOff">All Off Days</option>
+          <option value="EXAM_ONLY" data-i18n="filterExam">Exam Days</option>
+          <option value="NON_ACTIVE" data-i18n="filterOff">All Off / Exam Days</option>
         </select>
       </div>
 
@@ -1446,6 +1472,7 @@
             <option value="Weekend">Weekend</option>
             <option value="Cuti">Cuti</option>
             <option value="Riadah">Riadah</option>
+            <option value="Exam">Exam</option>
           </select>
         </div>
 
@@ -1663,6 +1690,7 @@
     let currentDayStatus = 'Active';
     let isMurojaahDoneToday = false;
     let murojaahSessionMultiplier = 1;
+    let examHybridMurCount = 1;
 
     let activeWorkspaceKey = '';
     let activeWorkspaceDisplayCode = '';
@@ -1812,7 +1840,7 @@
       604: [114, 6]
     };
 
-    const DAY_STATUS_OPTIONS = ['Active', 'Weekend', 'Cuti', 'Riadah'];
+    const DAY_STATUS_OPTIONS = ['Active', 'Weekend', 'Cuti', 'Riadah', 'Exam'];
     const CUTI_REASON_CHIPS = ['Sakit', 'Raya / Perayaan', 'Awal Ramadan', 'Cuti Umum', 'Balik Kampung'];
     const RIADAH_ACTIVITY_CHIPS = ['Jumaat Akhir Bulan', 'Bola Sepak', 'Badminton', 'Futsal', 'Jogging'];
 
@@ -1915,8 +1943,8 @@
         qaStandardSub: 'Saba + Pra Saba + Mukhtar',
         qaMurojaahTitle: 'Murojaah Day',
         qaMurojaahSub: 'Quick general revision tick',
-        qaOffTitle: 'Cuti / Off Day',
-        qaOffSub: 'Weekend, Cuti, or Riadah',
+        qaOffTitle: 'Cuti / Off / Exam',
+        qaOffSub: 'Weekend, Cuti, Riadah, or Exam',
         qaQuranTitle: '114 Surahs',
         lblHeroMilestone: 'Current Saba Milestone',
         kpiScopeLifetime: 'Lifetime Totals',
@@ -1942,10 +1970,16 @@
         murojaahSessionUnit: 'Session',
         selectedSuffix: 'Selected',
         nonActiveDesc: 'Logs 1 consolidated row while preserving your Saba sequence.',
+        examDayDesc: 'Logs Exam Day while preserving your Saba streak. Add notes or optionally tick Murojaah recitation below.',
+        examHybridMurLbl: 'Also log Murojaah / Exam Recitation',
+        examHybridMurSub: 'Logs a general Murojaah session alongside Exam Day',
+        examHybridSessionsLbl: 'Sessions:',
         lblCutiReason: 'Quick-Tap Reason',
         lblRiadahActivity: 'Quick-Tap Riadah Activity',
         phNonActiveNotes: 'Details / notes...',
+        phExamNotes: 'Exam notes (e.g., Paper / subject / remarks)...',
         saveOffRow: (st) => `Save ${st} Row`,
+        saveExamWithMurRow: (cnt) => `Save Exam + Murojaah (${cnt}×)`,
         subSabaTag: '(New)',
         subPraSabaTag: '(Recent)',
         subMukhtarTag: '(Selected)',
@@ -2047,6 +2081,7 @@
         heatmapTitle: 'Last 30 Days Consistency',
         activeLegend: 'Active',
         weekendLegend: 'Weekend',
+        examLegend: 'Exam',
         peakDayTitle: 'Peak Day',
         revisionBalanceTitle: 'Rev Ratio',
         personalBestTitle: 'Best Day',
@@ -2059,7 +2094,8 @@
         filterMonthAll: 'All Months',
         filterAll: 'All Entries',
         filterCuti: 'Cuti Days',
-        filterOff: 'All Off Days',
+        filterExam: 'Exam Days',
+        filterOff: 'All Off / Exam Days',
         thDate: 'Date',
         thStatusCat: 'Category',
         thSurahJuz: 'Surah / Juz',
@@ -2093,7 +2129,7 @@
         rankStatusCurrent: 'Current',
         rankStatusLocked: 'Upcoming',
         closeBtn: 'Close',
-        statusLabels: { Active: 'Active', Weekend: 'Weekend', Cuti: 'Cuti', Riadah: 'Riadah' },
+        statusLabels: { Active: 'Active', Weekend: 'Weekend', Cuti: 'Cuti', Riadah: 'Riadah', Exam: 'Exam' },
         saveSessionRows: (n) => n === 1 ? 'Save Session (1 Row)' : `Save Session (${n} Rows)`
       },
       MY: {
@@ -2165,8 +2201,8 @@
         qaStandardSub: 'Saba + Pra Saba + Mukhtar',
         qaMurojaahTitle: 'Hari Murojaah',
         qaMurojaahSub: 'Ulang kaji umum pantas',
-        qaOffTitle: 'Hari Cuti / Rehat',
-        qaOffSub: 'Weekend, Cuti, atau Riadah',
+        qaOffTitle: 'Cuti / Rehat / Exam',
+        qaOffSub: 'Weekend, Cuti, Riadah, atau Exam',
         qaQuranTitle: '114 Surah',
         lblHeroMilestone: 'Pencapaian Saba Semasa',
         kpiScopeLifetime: 'Jumlah Keseluruhan',
@@ -2192,10 +2228,16 @@
         murojaahSessionUnit: 'Sesi',
         selectedSuffix: 'Dipilih',
         nonActiveDesc: 'Merekodkan 1 baris status tanpa mengganggu turutan Saba anda.',
+        examDayDesc: 'Merekodkan Hari Peperiksaan tanpa memutuskan rekod istiqamah Saba. Tambah catatan atau tanda Murojaah di bawah jika ada.',
+        examHybridMurLbl: 'Rekod juga Murojaah / Bacaan Ulangan',
+        examHybridMurSub: 'Menambah 1 baris sesi Murojaah bersama rekod Exam',
+        examHybridSessionsLbl: 'Bilangan Sesi:',
         lblCutiReason: 'Pilihan Pantas Sebab',
         lblRiadahActivity: 'Pilihan Pantas Aktiviti Riadah',
         phNonActiveNotes: 'Butiran / catatan...',
+        phExamNotes: 'Catatan peperiksaan (cth., Subjek / kertas / ulasan)...',
         saveOffRow: (st) => `Simpan Rekod ${st}`,
+        saveExamWithMurRow: (cnt) => `Simpan Exam + Murojaah (${cnt}×)`,
         subSabaTag: '(Baharu)',
         subPraSabaTag: '(Terkini)',
         subMukhtarTag: '(Terpilih)',
@@ -2297,6 +2339,7 @@
         heatmapTitle: 'Konsistensi 30 Hari Terakhir',
         activeLegend: 'Aktif',
         weekendLegend: 'Hujung Minggu',
+        examLegend: 'Exam',
         peakDayTitle: 'Hari Terbaik',
         revisionBalanceTitle: 'Nisbah Ulang Kaji',
         personalBestTitle: 'Rekod Tertinggi',
@@ -2309,7 +2352,8 @@
         filterMonthAll: 'Semua Bulan',
         filterAll: 'Semua Rekod',
         filterCuti: 'Hari Cuti',
-        filterOff: 'Semua Hari Cuti/Rehat',
+        filterExam: 'Hari Exam',
+        filterOff: 'Semua Hari Cuti / Rehat / Exam',
         thDate: 'Tarikh',
         thStatusCat: 'Kategori',
         thSurahJuz: 'Surah / Juzuk',
@@ -2343,7 +2387,7 @@
         rankStatusCurrent: 'Semasa',
         rankStatusLocked: 'Akan Datang',
         closeBtn: 'Tutup',
-        statusLabels: { Active: 'Aktif', Weekend: 'Hujung Minggu', Cuti: 'Cuti', Riadah: 'Riadah' },
+        statusLabels: { Active: 'Aktif', Weekend: 'Hujung Minggu', Cuti: 'Cuti', Riadah: 'Riadah', Exam: 'Exam' },
         saveSessionRows: (n) => n === 1 ? 'Simpan Sesi (1 Baris)' : `Simpan Sesi (${n} Baris)`
       }
     };
@@ -2371,9 +2415,7 @@
       syncMurojaahDoneUI();
       renderStatusPills();
       if (currentDayStatus !== 'Active') {
-        const stDisp = t().statusLabels[currentDayStatus] || currentDayStatus;
-        document.getElementById('nonActiveTitle').textContent = `${stDisp} ${t().selectedSuffix}`;
-        document.getElementById('saveNonActiveBtnLabel').textContent = t().saveOffRow(stDisp);
+        setDayStatus(currentDayStatus);
       }
       renderMukhtarSurahChips();
       renderDailyQuestBanner();
@@ -2871,13 +2913,13 @@
         document.getElementById('homeNextUpSummary').textContent = currentLang === 'MY' ? 'Mula: Al-Baqarah Ayat 1' : 'Start: Al-Baqarah Ayat 1';
       }
 
-      // Streak calculation
+      // Streak calculation (Preserves streak across Weekend, Cuti, Riadah, and Exam)
       const dateStatusMap = {};
       sorted.forEach(r => { dateStatusMap[r.Date] = r.Day_Status; });
       let streak = 0;
       for (const d of Object.keys(dateStatusMap).sort().reverse()) {
         if (dateStatusMap[d] === 'Active') streak++;
-        else if (['Weekend', 'Cuti', 'Riadah'].includes(dateStatusMap[d])) continue;
+        else if (['Weekend', 'Cuti', 'Riadah', 'Exam'].includes(dateStatusMap[d])) continue;
         else break;
       }
       document.getElementById('homeStreakText').textContent = currentLang === 'MY' ? `🔥 ${streak}h Berturut` : `🔥 ${streak}d Streak`;
@@ -2891,14 +2933,15 @@
         recentList.innerHTML = recentFive.map(r => {
           const isOff = r.Day_Status !== 'Active';
           const statusLabel = tr.statusLabels[r.Day_Status] || r.Day_Status;
-          const badgeCls = isOff ? 'bg-amber-100 text-amber-800'
+          const badgeCls = r.Day_Status === 'Exam' ? 'bg-rose-100 text-rose-800'
+            : isOff ? 'bg-amber-100 text-amber-800'
             : r.Category === 'Saba' ? 'bg-emerald-100 text-emerald-900'
             : r.Category === 'Pra Saba' ? 'bg-cyan-100 text-cyan-900'
             : r.Category === 'Murojaah' ? 'bg-indigo-100 text-indigo-900'
             : 'bg-amber-100 text-amber-900';
           const isGeneralMur = r.Category === 'Murojaah' && (r.Tracking_Unit === 'Session' || (!r.Start_Unit && !r.End_Unit));
           const detail = isOff
-            ? (r.Notes || (currentLang === 'MY' ? 'Hari tidak aktif' : 'Off day'))
+            ? (r.Notes || statusLabel)
             : isGeneralMur
             ? `${tr.murojaahSessionsSub(Math.max(1, Number(r.Total_Amount) || 1))}${r.Notes ? ' · ' + r.Notes : ''}`
             : `${r.Start_Unit}–${r.End_Unit} (${r.Total_Amount} ${r.Tracking_Unit})`;
@@ -3012,13 +3055,20 @@
 
       if (offRow) {
         const stDisp = tr.statusLabels[offRow.Day_Status] || offRow.Day_Status;
-        card.className = 'arch-card border-l-4 border-l-sky-500 p-4 sm:px-5 sm:py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3';
-        iconBox.className = 'w-10 h-10 rounded-lg bg-sky-100 border border-sky-300 text-sky-800 flex items-center justify-center text-lg shrink-0';
-        iconBox.textContent = '🌙';
-        pill.className = 'px-2 py-0.5 rounded bg-sky-100 text-sky-900 border border-sky-300 text-[10px] font-extrabold uppercase';
+        const isExam = offRow.Day_Status === 'Exam';
+        card.className = isExam
+          ? 'arch-card border-l-4 border-l-rose-600 p-4 sm:px-5 sm:py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3'
+          : 'arch-card border-l-4 border-l-sky-500 p-4 sm:px-5 sm:py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3';
+        iconBox.className = isExam
+          ? 'w-10 h-10 rounded-lg bg-rose-100 border border-rose-300 text-rose-800 flex items-center justify-center text-lg shrink-0'
+          : 'w-10 h-10 rounded-lg bg-sky-100 border border-sky-300 text-sky-800 flex items-center justify-center text-lg shrink-0';
+        iconBox.textContent = isExam ? '📝' : '🌙';
+        pill.className = isExam
+          ? 'px-2 py-0.5 rounded bg-rose-100 text-rose-900 border border-rose-300 text-[10px] font-extrabold uppercase'
+          : 'px-2 py-0.5 rounded bg-sky-100 text-sky-900 border border-sky-300 text-[10px] font-extrabold uppercase';
         pill.textContent = tr.questBadgeOff(stDisp);
         subEl.textContent = tr.questSubOffDay(targetDate, stDisp);
-        listEl.innerHTML = `<span class="px-2.5 py-1 rounded bg-sky-50 border border-sky-300 text-sky-900 text-xs font-extrabold">✓ ${escapeHTML(stDisp)}</span>`;
+        listEl.innerHTML = `<span class="px-2.5 py-1 rounded ${isExam ? 'bg-rose-50 border-rose-300 text-rose-900' : 'bg-sky-50 border-sky-300 text-sky-900'} border text-xs font-extrabold">✓ ${escapeHTML(stDisp)}</span>`;
         return;
       }
 
@@ -3055,11 +3105,33 @@
     // =======================================================================
     // FAST DAILY LOG CONTROLS & SMART AUTO-FILL
     // =======================================================================
+    function syncExamHybridUI() {
+      const tr = t();
+      const chk = document.getElementById('chkExamAlsoMurojaah');
+      const details = document.getElementById('examHybridMurDetails');
+      const saveBtnLbl = document.getElementById('saveNonActiveBtnLabel');
+      const isChecked = chk && chk.checked;
+      if (details) details.classList.toggle('hidden', !isChecked);
+
+      document.querySelectorAll('.exam-mur-btn').forEach(b => {
+        const val = parseInt(b.getAttribute('data-exam-mur-cnt'), 10);
+        b.className = val === examHybridMurCount
+          ? 'exam-mur-btn px-2.5 py-1 rounded text-xs font-extrabold bg-indigo-700 text-white'
+          : 'exam-mur-btn px-2.5 py-1 rounded text-xs font-extrabold text-indigo-900 hover:bg-indigo-100';
+      });
+
+      if (currentDayStatus === 'Exam' && saveBtnLbl) {
+        const stDisp = tr.statusLabels.Exam || 'Exam';
+        saveBtnLbl.textContent = isChecked ? tr.saveExamWithMurRow(examHybridMurCount) : tr.saveOffRow(stDisp);
+      }
+    }
+
     function setDayStatus(statusVal) {
       const tr = t();
       currentDayStatus = statusVal;
       renderStatusPills();
       const isAct = currentDayStatus === 'Active';
+      const isExam = currentDayStatus === 'Exam';
       document.getElementById('activeTopToolbar').classList.toggle('hidden', !isAct);
       document.getElementById('activeSessionWrapper').classList.toggle('hidden', !isAct);
       document.getElementById('stickySaveBar').classList.toggle('hidden', !isAct);
@@ -3067,11 +3139,32 @@
 
       if (!isAct) {
         const stDisp = tr.statusLabels[currentDayStatus] || currentDayStatus;
+        const bannerBox = document.getElementById('nonActiveBannerBox');
+        const descEl = document.getElementById('nonActiveDesc');
+        const notesInput = document.getElementById('nonActiveNotes');
+        const saveBtn = document.getElementById('btnSaveNonActive');
+
         document.getElementById('nonActiveTitle').textContent = `${stDisp} ${tr.selectedSuffix}`;
-        document.getElementById('saveNonActiveBtnLabel').textContent = tr.saveOffRow(stDisp);
         document.getElementById('cutiReasonSection').classList.toggle('hidden', currentDayStatus !== 'Cuti');
         document.getElementById('riadahActivitySection').classList.toggle('hidden', currentDayStatus !== 'Riadah');
         document.getElementById('nonActiveNotesWrapper').classList.toggle('hidden', currentDayStatus === 'Weekend');
+        document.getElementById('examHybridMurojaahSection').classList.toggle('hidden', !isExam);
+
+        if (isExam) {
+          bannerBox.className = 'p-4 rounded-lg bg-rose-50 border-l-4 border-rose-600 text-rose-950';
+          descEl.className = 'text-xs text-rose-900 mt-1';
+          descEl.textContent = tr.examDayDesc;
+          notesInput.placeholder = tr.phExamNotes;
+          saveBtn.className = 'w-full py-3.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-xs uppercase tracking-wider shadow-[0_3px_0_#9f1239] transition';
+          syncExamHybridUI();
+        } else {
+          bannerBox.className = 'p-4 rounded-lg bg-amber-50 border-l-4 border-amber-500 text-amber-950';
+          descEl.className = 'text-xs text-amber-900 mt-1';
+          descEl.textContent = tr.nonActiveDesc;
+          notesInput.placeholder = tr.phNonActiveNotes;
+          saveBtn.className = 'w-full py-3.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold text-xs uppercase tracking-wider shadow-[0_3px_0_#b45309] transition';
+          document.getElementById('saveNonActiveBtnLabel').textContent = tr.saveOffRow(stDisp);
+        }
       }
     }
 
@@ -3081,9 +3174,9 @@
       box.innerHTML = DAY_STATUS_OPTIONS.map(st => {
         const active = st === currentDayStatus;
         const cls = active
-          ? (st === 'Active' ? 'bg-brand-900 text-white' : 'bg-amber-500 text-slate-950')
+          ? (st === 'Active' ? 'bg-brand-900 text-white' : st === 'Exam' ? 'bg-rose-600 text-white' : 'bg-amber-500 text-slate-950')
           : 'text-slate-700 hover:text-slate-950';
-        return `<button type="button" data-status="${st}" class="py-1.5 rounded text-xs font-extrabold transition ${cls}">${tr.statusLabels[st] || st}</button>`;
+        return `<button type="button" data-status="${st}" class="py-1.5 px-1 rounded text-[11px] sm:text-xs font-extrabold transition truncate ${cls}">${tr.statusLabels[st] || st}</button>`;
       }).join('');
 
       box.querySelectorAll('[data-status]').forEach(btn => {
@@ -3325,9 +3418,24 @@
       if (currentDayStatus !== 'Active') {
         const notes = currentDayStatus === 'Weekend' ? '' : document.getElementById('nonActiveNotes').value.trim();
         newRows.push({
-          id: baseId, Date: dateVal, Day_Status: currentDayStatus, Category: '', Surah_or_Juz: '',
+          id: baseId++, Date: dateVal, Day_Status: currentDayStatus, Category: '', Surah_or_Juz: '',
           Tracking_Unit: '', Start_Unit: '', End_Unit: '', Total_Amount: 0, Notes: notes
         });
+        // Option B Hybrid Exam: Also log general Murojaah session if ticked
+        if (currentDayStatus === 'Exam' && document.getElementById('chkExamAlsoMurojaah').checked) {
+          newRows.push({
+            id: baseId++,
+            Date: dateVal,
+            Day_Status: 'Active',
+            Category: 'Murojaah',
+            Surah_or_Juz: 'General Revision',
+            Tracking_Unit: 'Session',
+            Start_Unit: '',
+            End_Unit: '',
+            Total_Amount: examHybridMurCount,
+            Notes: notes
+          });
+        }
       } else {
         const notes = document.getElementById('sessionNotes').value.trim();
         let noteAttached = false;
@@ -3453,6 +3561,10 @@
         document.getElementById('sessionNotes').value = '';
         document.getElementById('nonActiveNotes').value = '';
         document.getElementById('murojaahQuickNoteInput').value = '';
+        const chkExamMur = document.getElementById('chkExamAlsoMurojaah');
+        if (chkExamMur) chkExamMur.checked = false;
+        examHybridMurCount = 1;
+        syncExamHybridUI();
         isMurojaahDoneToday = false;
         murojaahSessionMultiplier = 1;
         syncMurojaahDoneUI();
@@ -3932,12 +4044,14 @@
             }).join('');
       }
 
-      // 30-day heatmap & best streak calculation
+      // 30-day heatmap & best streak calculation (Preserves streak across Weekend, Cuti, Riadah, and Exam)
       const dateStatusMap = {};
       const sabaDates = new Set();
       const murOnlyDates = new Set();
       sorted.forEach(r => {
-        dateStatusMap[r.Date] = r.Day_Status;
+        if (!dateStatusMap[r.Date] || r.Day_Status === 'Active') {
+          dateStatusMap[r.Date] = r.Day_Status;
+        }
         if (r.Day_Status === 'Active' && r.Category === 'Saba') sabaDates.add(r.Date);
       });
       sorted.forEach(r => {
@@ -3950,7 +4064,7 @@
         if (st === 'Active') {
           runningStreak++;
           if (runningStreak > bestStreak) bestStreak = runningStreak;
-        } else if (!['Weekend', 'Cuti', 'Riadah'].includes(st)) {
+        } else if (!['Weekend', 'Cuti', 'Riadah', 'Exam'].includes(st)) {
           runningStreak = 0;
         }
       });
@@ -3973,8 +4087,9 @@
           : st === 'Weekend' ? 'bg-slate-300 text-slate-900'
           : st === 'Cuti' ? 'bg-amber-400 text-slate-950'
           : st === 'Riadah' ? 'bg-sky-600 text-white'
+          : st === 'Exam' ? 'bg-rose-600 text-white'
           : 'bg-slate-100 border border-slate-300 text-slate-400';
-        heatHtml += `<div class="aspect-square rounded flex items-center justify-center text-[10px] font-extrabold ${cls}" title="${iso}">${d.getDate()}</div>`;
+        heatHtml += `<div class="aspect-square rounded flex items-center justify-center text-[10px] font-extrabold ${cls}" title="${iso}${st ? ' (' + st + ')' : ''}">${d.getDate()}</div>`;
       }
       document.getElementById('heatmapGrid').innerHTML = heatHtml;
 
@@ -4049,8 +4164,9 @@
         .filter(r => {
           if (moSel.value !== 'ALL' && !r.Date.startsWith(moSel.value)) return false;
           if (cat === 'CUTI_ONLY' && r.Day_Status !== 'Cuti') return false;
+          if (cat === 'EXAM_ONLY' && r.Day_Status !== 'Exam') return false;
           if (cat === 'NON_ACTIVE' && r.Day_Status === 'Active') return false;
-          if (!['ALL', 'CUTI_ONLY', 'NON_ACTIVE'].includes(cat) && r.Category !== cat) return false;
+          if (!['ALL', 'CUTI_ONLY', 'EXAM_ONLY', 'NON_ACTIVE'].includes(cat) && r.Category !== cat) return false;
           if (!q) return true;
           return `${r.Date} ${r.Day_Status} ${r.Category} ${r.Surah_or_Juz} ${r.Notes}`.toLowerCase().includes(q);
         });
@@ -4081,7 +4197,8 @@
       tbody.innerHTML = pageRows.map(r => {
         const isOff = r.Day_Status !== 'Active';
         const statusLabel = tr.statusLabels[r.Day_Status] || r.Day_Status;
-        const pill = isOff ? 'bg-amber-100 text-amber-800'
+        const pill = r.Day_Status === 'Exam' ? 'bg-rose-100 text-rose-800'
+          : isOff ? 'bg-amber-100 text-amber-800'
           : r.Category === 'Saba' ? 'bg-emerald-100 text-emerald-900'
           : r.Category === 'Pra Saba' ? 'bg-cyan-100 text-cyan-900'
           : r.Category === 'Murojaah' ? 'bg-indigo-100 text-indigo-900'
@@ -4135,6 +4252,15 @@
       document.getElementById('riadahActivityChips').addEventListener('click', e => {
         const b = e.target.closest('[data-chip]');
         if (b) document.getElementById('nonActiveNotes').value = b.getAttribute('data-chip');
+      });
+
+      // Option B Exam Hybrid Murojaah Toggle & Session Counter Listeners
+      document.getElementById('chkExamAlsoMurojaah').addEventListener('change', syncExamHybridUI);
+      document.getElementById('examMurCountWrap').addEventListener('click', e => {
+        const b = e.target.closest('[data-exam-mur-cnt]');
+        if (!b) return;
+        examHybridMurCount = parseInt(b.getAttribute('data-exam-mur-cnt'), 10) || 1;
+        syncExamHybridUI();
       });
 
       // Language Switchers
