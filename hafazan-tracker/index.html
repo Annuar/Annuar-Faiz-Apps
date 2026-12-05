@@ -175,7 +175,7 @@
 <body class="min-h-screen flex flex-col selection:bg-brand-800 selection:text-white">
 
   <!-- =======================================================================
-       1. LANDING PAGE (ARCHITECTURAL EDITORIAL GATE)
+       1. LANDING PAGE (ARCHITECTURAL EDITORIAL GATE: STUDENT OR PARENT SIGN IN)
        ======================================================================= -->
   <div id="landingView" class="min-h-screen islamic-pattern text-white p-6 sm:p-10 flex flex-col justify-between relative overflow-hidden">
     <!-- Top Brand & Lang Switch -->
@@ -199,7 +199,7 @@
       </div>
     </div>
 
-    <!-- Center Flow: Greeting -> Headline & Description -> Student Sign In Card -> Hadith Quote -->
+    <!-- Center Flow: Greeting -> Headline & Description -> Student / Parent Sign In Card -> Hadith Quote -->
     <div class="relative z-10 my-8 w-full max-w-xl mx-auto space-y-6">
       <div>
         <p class="font-arabic text-2xl sm:text-3xl text-amber-300 mb-2.5 leading-relaxed" lang="ar" dir="rtl">
@@ -213,11 +213,19 @@
         </p>
       </div>
 
-      <!-- Student Sign In Card Positioned Directly Between Description and Hadith -->
+      <!-- Student / Parent Sign In Card -->
       <div class="arch-card border-2 border-brand-950 border-t-4 border-t-amber-400 p-6 sm:p-7 space-y-5 text-slate-900 shadow-2xl panel-enter">
-        <div>
-          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight" data-i18n="landingSignInTitle">Student Sign In</h2>
-          <p class="text-xs sm:text-sm text-slate-500 mt-0.5" data-i18n="landingSignInSub">Enter your Student Code &amp; optional PIN to open your workspace.</p>
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 id="landingCardTitle" class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight" data-i18n="landingSignInTitle">Student Sign In</h2>
+            <p id="landingCardSub" class="text-xs sm:text-sm text-slate-500 mt-0.5" data-i18n="landingSignInSub">Enter your Student Code &amp; optional PIN to open your workspace.</p>
+          </div>
+
+          <!-- Role Switcher: Student vs Parent (Option 3) -->
+          <div class="inline-flex bg-slate-100 border border-slate-300 rounded-lg p-1 self-start sm:self-center shrink-0">
+            <button type="button" id="btnRoleStudent" class="px-3 py-1.5 rounded-md text-xs font-extrabold bg-brand-900 text-white transition" data-i18n="roleStudentBtn">📖 Student</button>
+            <button type="button" id="btnRoleParent" class="px-3 py-1.5 rounded-md text-xs font-bold text-slate-600 hover:text-slate-900 transition" data-i18n="roleParentBtn">👨‍👩‍👦 Parent</button>
+          </div>
         </div>
 
         <!-- Quick Recent Profiles (One-tap fill) -->
@@ -235,7 +243,7 @@
             </div>
 
             <div>
-              <label for="landingInputPin" class="block text-xs font-extrabold uppercase tracking-wider text-slate-700 mb-1.5" data-i18n="lblWsPin">PIN / Password (Optional)</label>
+              <label for="landingInputPin" id="lblLandingPin" class="block text-xs font-extrabold uppercase tracking-wider text-slate-700 mb-1.5" data-i18n="lblWsPin">PIN / Password (Optional)</label>
               <input type="password" id="landingInputPin" autocomplete="off" placeholder="••••••••"
                 class="w-full px-4 py-3 rounded-lg border-2 border-slate-300 bg-slate-50 focus:bg-white text-slate-900 font-bold text-base focus:outline-none focus:border-brand-800 transition" />
             </div>
@@ -245,16 +253,17 @@
 
           <button type="submit" id="btnLandingEnterWorkspace"
             class="w-full py-3.5 px-5 rounded-lg bg-brand-800 hover:bg-brand-900 active:translate-y-0.5 text-white font-extrabold text-sm uppercase tracking-wider shadow-[0_3px_0_#022c22] transition flex items-center justify-center gap-2">
-            <span data-i18n="openTrackerBtn">Open Student Dashboard</span>
+            <span id="btnLandingEnterLabel" data-i18n="openTrackerBtn">Open Student Dashboard</span>
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
               <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
             </svg>
           </button>
         </form>
 
-        <div class="pt-3.5 border-t border-slate-200 flex items-center justify-end">
+        <div class="pt-3.5 border-t border-slate-200 flex items-center justify-between gap-2">
+          <span id="parentRoleInfoHint" class="text-[11px] font-semibold text-slate-500" data-i18n="parentLoginSubHint">Parents can also open a direct share link sent by student/Ustaz.</span>
           <button type="button" id="btnLandingOpenAdmin"
-            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-indigo-50 hover:bg-indigo-100 text-indigo-800 text-xs font-extrabold border border-indigo-300 transition">
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-indigo-50 hover:bg-indigo-100 text-indigo-800 text-xs font-extrabold border border-indigo-300 transition shrink-0">
             <span>🛡️</span>
             <span data-i18n="adminModeBtn">Admin Portal</span>
           </button>
@@ -271,7 +280,7 @@
 
     <!-- Footer Credit -->
     <div class="relative z-10 w-full max-w-2xl mx-auto flex items-center justify-between text-xs text-emerald-200/80 pt-4 border-t border-white/15">
-      <span class="font-semibold">© 2026 AnnuarFaiz · v0.74</span>
+      <span class="font-semibold">© 2026 AnnuarFaiz · v0.80</span>
       <span class="font-arabic italic text-sm text-amber-300" data-i18n="landingBlessing">Barakallahu fiikum</span>
     </div>
   </div>
@@ -382,20 +391,24 @@
         <!-- Create New Student Drawer -->
         <div id="wsAdminCreateForm" class="hidden arch-card-emerald p-5 sm:p-6 space-y-4">
           <h3 class="text-xs font-extrabold uppercase tracking-wider text-brand-900" data-i18n="adminCreateTitle">Create New Student Account</h3>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
             <div>
               <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="lblAdminNewCode">Student Code *</label>
               <input type="text" id="adminNewCodeInput" placeholder="e.g., Ahmad2026" class="w-full px-3.5 py-2.5 rounded-lg border-2 border-slate-300 bg-white text-sm font-bold" />
             </div>
             <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="lblAdminNewPin">PIN (Optional)</label>
-              <input type="text" id="adminNewPinInput" placeholder="Optional PIN" class="w-full px-3.5 py-2.5 rounded-lg border-2 border-slate-300 bg-white text-sm font-bold" />
+              <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="lblAdminNewPin">Student PIN (Optional)</label>
+              <input type="text" id="adminNewPinInput" placeholder="Optional Student PIN" class="w-full px-3.5 py-2.5 rounded-lg border-2 border-slate-300 bg-white text-sm font-bold" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-amber-900 mb-1" data-i18n="lblAdminNewParentPin">Parent Read-Only PIN (Optional)</label>
+              <input type="text" id="adminNewParentPinInput" placeholder="e.g., 8899 (Parent login)" class="w-full px-3.5 py-2.5 rounded-lg border-2 border-amber-300 bg-amber-50/40 text-sm font-bold" />
             </div>
             <div>
               <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="lblAdminNewName">Student Name</label>
               <input type="text" id="adminNewNameInput" placeholder="Full Name" class="w-full px-3.5 py-2.5 rounded-lg border-2 border-slate-300 bg-white text-sm font-bold" />
             </div>
-            <div>
+            <div class="sm:col-span-2">
               <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="lblAdminNewSchool">School / Tahfiz</label>
               <input type="text" id="adminNewSchoolInput" placeholder="Institution" class="w-full px-3.5 py-2.5 rounded-lg border-2 border-slate-300 bg-white text-sm font-bold" />
             </div>
@@ -420,6 +433,19 @@
        ======================================================================= -->
   <div id="appShell" class="hidden flex-1 flex flex-col pb-24 lg:pb-10">
 
+    <!-- Parent Read-Only Mode Sticky Top Strip (Option 2 & Option 3) -->
+    <div id="parentReadOnlyBanner" class="hidden bg-amber-400 text-brand-950 border-b-2 border-amber-600 px-4 py-2 text-xs font-extrabold">
+      <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="px-2 py-0.5 rounded bg-brand-950 text-amber-300 text-[10px] uppercase tracking-wider">👁️ Read-Only</span>
+          <span id="parentBannerText" data-i18n="parentReadOnlyBannerMsg">Parent View Mode — Live Hafazan &amp; Exam Progress (Editing Disabled)</span>
+        </div>
+        <button type="button" id="btnParentExitToLogin" class="px-3 py-1 rounded bg-brand-950 hover:bg-black text-white text-[11px] font-extrabold transition" data-i18n="parentExitBtn">
+          Sign In / Switch
+        </button>
+      </div>
+    </div>
+
     <!-- Top Application Bar -->
     <header class="islamic-pattern text-white border-b-4 border-amber-400 sticky top-0 z-30 shadow-md">
       <div class="max-w-6xl mx-auto px-3.5 sm:px-6 py-2.5 sm:py-3 flex items-center justify-between gap-2 sm:gap-3">
@@ -439,12 +465,12 @@
           </button>
         </div>
 
-        <!-- Desktop Architectural Tab Bar (5 Tabs Including Exams) -->
+        <!-- Desktop Architectural Tab Bar (Quick Log hidden in Parent Read-Only Mode) -->
         <nav class="hidden lg:flex items-center gap-1 bg-black/35 p-1 rounded-lg border border-white/20" aria-label="Main Navigation">
           <button type="button" data-nav="home" class="nav-pill px-3.5 py-1.5 rounded-md text-xs font-extrabold transition flex items-center gap-1.5 bg-amber-400 text-brand-950 shadow-xs">
             <span>🏠</span> <span data-i18n="navHome">Home</span>
           </button>
-          <button type="button" data-nav="log" class="nav-pill px-3.5 py-1.5 rounded-md text-xs font-bold transition flex items-center gap-1.5 text-emerald-100 hover:text-white">
+          <button type="button" data-nav="log" class="nav-pill student-only-el px-3.5 py-1.5 rounded-md text-xs font-bold transition flex items-center gap-1.5 text-emerald-100 hover:text-white">
             <span>✍️</span> <span data-i18n="navQuickLog">Quick Log</span>
           </button>
           <button type="button" data-nav="exams" class="nav-pill px-3.5 py-1.5 rounded-md text-xs font-bold transition flex items-center gap-1.5 text-emerald-100 hover:text-white">
@@ -501,9 +527,12 @@
               </div>
               <h1 id="homeStudentName" class="text-xl sm:text-2xl font-extrabold tracking-tight truncate">Set Student Profile</h1>
               <p id="homeStudentSchool" class="text-xs sm:text-sm text-emerald-100/85 truncate mt-0.5">Tap Edit Profile to personalize</p>
-              <div class="mt-3 flex flex-wrap items-center gap-2.5">
-                <button type="button" id="btnHomeEditProfile" class="px-3 py-1 rounded bg-brand-950 hover:bg-black border border-white/25 text-xs font-bold transition">
+              <div class="mt-3 flex flex-wrap items-center gap-2">
+                <button type="button" id="btnHomeEditProfile" class="student-only-el px-3 py-1 rounded bg-brand-950 hover:bg-black border border-white/25 text-xs font-bold transition">
                   ✏️ <span data-i18n="editProfileBtn">Edit Profile</span>
+                </button>
+                <button type="button" id="btnHomeShareParentAccess" class="student-only-el px-3 py-1 rounded bg-emerald-700/80 hover:bg-emerald-700 border border-emerald-300/60 text-white text-xs font-extrabold transition">
+                  🔗 <span data-i18n="shareParentLinkBtn">Parent Access</span>
                 </button>
                 <button type="button" id="btnHomeShareParentReport" class="px-3 py-1 rounded bg-amber-400/20 hover:bg-amber-400/30 border border-amber-400/60 text-amber-200 text-xs font-extrabold transition">
                   📄 <span data-i18n="parentReportQuickBtn">Parent Report</span>
@@ -513,8 +542,8 @@
             </div>
           </div>
 
-          <!-- Primary Fast-Log Call to Action Box -->
-          <div class="bg-brand-950 border-2 border-amber-500/60 rounded-lg p-4 sm:p-5 flex flex-col sm:flex-row lg:flex-col xl:flex-row items-stretch sm:items-center gap-4 shrink-0">
+          <!-- Primary Fast-Log Call to Action Box (Student/Admin Only) -->
+          <div class="student-only-el bg-brand-950 border-2 border-amber-500/60 rounded-lg p-4 sm:p-5 flex flex-col sm:flex-row lg:flex-col xl:flex-row items-stretch sm:items-center gap-4 shrink-0">
             <div class="pr-2">
               <span class="text-[10px] font-extrabold uppercase tracking-widest text-amber-400 block" id="homeTodayDateLabel">Today</span>
               <span id="homeNextUpSummary" class="text-sm font-extrabold text-white block mt-0.5">Next: Al-Baqarah Ayat 222</span>
@@ -538,9 +567,9 @@
           <span class="text-[11px] font-semibold text-slate-500" data-i18n="quickActionsSub">Tap to launch</span>
         </div>
 
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
+        <div id="homeQuickActionsGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
           <button type="button" id="btnQuickActionStandard"
-            class="arch-card-emerald p-4 text-left hover:-translate-y-0.5 active:translate-y-0 transition group cursor-pointer">
+            class="student-only-el arch-card-emerald p-4 text-left hover:-translate-y-0.5 active:translate-y-0 transition group cursor-pointer">
             <div class="flex items-center justify-between mb-2.5">
               <div class="w-8 h-8 rounded bg-emerald-100 text-emerald-900 border border-emerald-300 flex items-center justify-center text-sm font-bold">📖</div>
               <span class="text-xs font-extrabold text-emerald-700 group-hover:translate-x-0.5 transition-transform">→</span>
@@ -550,7 +579,7 @@
           </button>
 
           <button type="button" id="btnQuickActionMurojaah"
-            class="arch-card-indigo p-4 text-left hover:-translate-y-0.5 active:translate-y-0 transition group cursor-pointer">
+            class="student-only-el arch-card-indigo p-4 text-left hover:-translate-y-0.5 active:translate-y-0 transition group cursor-pointer">
             <div class="flex items-center justify-between mb-2.5">
               <div class="w-8 h-8 rounded bg-indigo-100 text-indigo-900 border border-indigo-300 flex items-center justify-center text-sm font-bold">🔁</div>
               <span class="text-xs font-extrabold text-indigo-700 group-hover:translate-x-0.5 transition-transform">→</span>
@@ -795,13 +824,11 @@
           </div>
 
           <div id="body-saba" class="p-5 space-y-4 flex-1">
-            <!-- Mode Toggle -->
             <div class="grid grid-cols-2 gap-1 bg-slate-100 p-1 rounded-lg border border-slate-300">
               <button type="button" id="btnSabaModeSurah" class="py-1.5 rounded text-xs font-extrabold bg-emerald-800 text-white" data-i18n="modeSurahAyat">Surah / Ayat</button>
               <button type="button" id="btnSabaModePage" class="py-1.5 rounded text-xs font-bold text-slate-600" data-i18n="modeJuzPage">Juz / Page</button>
             </div>
 
-            <!-- Saba Surah/Ayat -->
             <div id="sabaSurahPanel" class="space-y-3.5">
               <button type="button" id="btnOpenSabaSurah"
                 class="w-full px-4 py-3 rounded-lg bg-slate-50 hover:bg-emerald-50 border-2 border-emerald-600 flex items-center justify-between gap-2 text-left transition">
@@ -829,7 +856,6 @@
 
               <p id="sabaValidationMsg" class="hidden text-xs font-bold text-rose-700 bg-rose-50 px-3 py-2 rounded-lg border-l-4 border-rose-600"></p>
 
-              <!-- Fast Thumb Increment Buttons -->
               <div class="flex items-center justify-between gap-1.5 pt-1">
                 <span class="text-[11px] font-extrabold uppercase text-slate-500" data-i18n="quickEnd">Quick End:</span>
                 <div class="flex gap-1.5">
@@ -842,7 +868,6 @@
               </div>
             </div>
 
-            <!-- Saba Juz/Page -->
             <div id="sabaPagePanel" class="hidden space-y-3.5">
               <div class="flex items-center justify-between gap-2">
                 <select id="sabaJuzSelect" class="flex-1 px-3 py-2.5 rounded-lg border-2 border-slate-300 font-bold text-sm bg-white"></select>
@@ -902,7 +927,6 @@
               <button type="button" id="btnPraSabaModePage" class="py-1.5 rounded text-xs font-bold text-slate-600" data-i18n="modeJuzPage">Juz / Page</button>
             </div>
 
-            <!-- Pra Saba Surah/Ayat -->
             <div id="praSabaSurahPanel" class="space-y-3.5">
               <button type="button" id="btnOpenPraSabaSurah"
                 class="w-full px-4 py-3 rounded-lg bg-slate-50 hover:bg-cyan-50 border-2 border-cyan-600 flex items-center justify-between gap-2 text-left transition">
@@ -941,7 +965,6 @@
               </div>
             </div>
 
-            <!-- Pra Saba Juz/Page -->
             <div id="praSabaPagePanel" class="hidden space-y-3.5">
               <div class="flex items-center justify-between gap-2">
                 <select id="praSabaJuzSelect" class="flex-1 px-3 py-2.5 rounded-lg border-2 border-slate-300 font-bold text-sm bg-white"></select>
@@ -1002,7 +1025,6 @@
               <button type="button" id="btnMukhtarModeSurah" class="py-1.5 rounded text-xs font-bold text-slate-600" data-i18n="modeFullSurahs">Full Surahs</button>
             </div>
 
-            <!-- Mukhtar Ayat Range -->
             <div id="mukhtarAyatPanel" class="hidden space-y-3.5">
               <button type="button" id="btnOpenMukhtarSurah"
                 class="w-full px-4 py-3 rounded-lg bg-slate-50 hover:bg-amber-50 border-2 border-amber-600 flex items-center justify-between gap-2 text-left transition">
@@ -1041,7 +1063,6 @@
               </div>
             </div>
 
-            <!-- Mukhtar Juz/Page -->
             <div id="mukhtarPagePanel" class="space-y-3.5">
               <div class="flex items-center justify-between gap-2">
                 <select id="mukhtarJuzSelect" class="flex-1 px-3 py-2.5 rounded-lg border-2 border-slate-300 font-bold text-sm bg-white"></select>
@@ -1077,7 +1098,6 @@
               </div>
             </div>
 
-            <!-- Mukhtar Full Surahs -->
             <div id="mukhtarSurahPanel" class="hidden space-y-3">
               <div class="flex items-center justify-between text-xs">
                 <span class="font-extrabold text-slate-700"><span data-i18n="selectSurahs">Selected</span>: <strong id="selectedSurahCount" class="text-amber-700">0</strong></span>
@@ -1116,7 +1136,7 @@
     </section>
 
     <!-- ===================================================================
-         SCREEN C: EXAM REPORTS & PARENT SHARE SLIP (NEW SECTION)
+         SCREEN C: EXAM REPORTS & PARENT SHARE SLIP
          =================================================================== -->
     <section id="view-exams" class="hidden max-w-6xl w-full mx-auto px-4 sm:px-6 pt-5 sm:pt-7 space-y-6 panel-enter">
 
@@ -1138,7 +1158,7 @@
             <span data-i18n="btnViewFullParentSlip">Generate Parent Slip</span>
           </button>
           <button type="button" id="btnToggleNewExamForm"
-            class="px-4 py-2.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold uppercase tracking-wider shadow-[0_2px_0_#9f1239] transition flex items-center gap-1.5">
+            class="student-only-el px-4 py-2.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold uppercase tracking-wider shadow-[0_2px_0_#9f1239] transition flex items-center gap-1.5">
             <span>+</span>
             <span data-i18n="btnAddExamResult">Record Exam Result</span>
           </button>
@@ -1169,8 +1189,8 @@
         </div>
       </div>
 
-      <!-- Collapsible Record / Edit Exam Form -->
-      <div id="examEditorFormCard" class="hidden arch-card-rose p-5 sm:p-6 space-y-4 panel-enter">
+      <!-- Collapsible Record / Edit Exam Form (Student/Admin Only) -->
+      <div id="examEditorFormCard" class="hidden student-only-el arch-card-rose p-5 sm:p-6 space-y-4 panel-enter">
         <div class="flex items-center justify-between border-b border-rose-100 pb-3">
           <h3 id="examFormHeading" class="text-sm font-extrabold uppercase tracking-wider text-rose-900" data-i18n="examFormTitle">Record New Exam Assessment</h3>
           <button type="button" id="btnCloseExamForm" class="w-7 h-7 rounded bg-slate-100 border border-slate-300 text-slate-700 font-extrabold text-xs">✕</button>
@@ -1216,7 +1236,7 @@
           </div>
         </div>
 
-        <!-- Optional Breakdown Sub-scores (Hafazan Fluency, Tajwid, Fasohah) -->
+        <!-- Optional Breakdown Sub-scores -->
         <div class="p-3.5 rounded-lg bg-slate-50 border border-slate-200 space-y-2.5">
           <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-600 block" data-i18n="lblExamSubScores">Optional Component Marks (For Detailed Parent Report)</span>
           <div class="grid grid-cols-3 gap-2.5">
@@ -1403,11 +1423,11 @@
         <div class="flex flex-wrap items-center gap-2">
           <button type="button" id="btnCopyTSV" class="px-3.5 py-2 rounded bg-brand-800 hover:bg-brand-900 text-white text-xs font-extrabold transition" data-i18n="copyForSheets">Copy for Sheets</button>
           <button type="button" id="btnDownloadCSV" class="px-3.5 py-2 rounded bg-teal-50 hover:bg-teal-100 text-teal-900 border border-teal-300 text-xs font-extrabold transition" data-i18n="downloadCSV">Download CSV</button>
-          <label class="px-3.5 py-2 rounded bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 text-xs font-extrabold cursor-pointer transition">
+          <label class="student-only-el px-3.5 py-2 rounded bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 text-xs font-extrabold cursor-pointer transition">
             <span data-i18n="importCSV">+ Import CSV</span>
             <input type="file" id="csvImportInput" accept=".csv,text/csv" class="hidden" />
           </label>
-          <button type="button" id="btnClearAllData" class="px-3.5 py-2 rounded bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-300 text-xs font-extrabold transition" data-i18n="clearAllBtn">Clear All...</button>
+          <button type="button" id="btnClearAllData" class="student-only-el px-3.5 py-2 rounded bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-300 text-xs font-extrabold transition" data-i18n="clearAllBtn">Clear All...</button>
         </div>
       </div>
 
@@ -1442,7 +1462,7 @@
                 <th class="py-3.5 px-3 text-center" data-i18n="thRange">Range</th>
                 <th class="py-3.5 px-3 text-center" data-i18n="thTotal">Total</th>
                 <th class="py-3.5 px-3" data-i18n="thNotes">Notes</th>
-                <th class="py-3.5 px-4 text-right" data-i18n="thAction">Edit / Del</th>
+                <th class="student-only-el py-3.5 px-4 text-right" data-i18n="thAction">Edit / Del</th>
               </tr>
             </thead>
             <tbody id="historyTableBody" class="divide-y divide-slate-200"></tbody>
@@ -1462,14 +1482,14 @@
       </div>
     </section>
 
-    <!-- Mobile Sticky Bottom Navigation (5 Tabs Including Exams) -->
+    <!-- Mobile Sticky Bottom Navigation (5 Tabs for Student; 4 Tabs for Parent Read-Only) -->
     <nav class="lg:hidden fixed bottom-0 inset-x-0 bg-white border-t-2 border-slate-300 z-30 px-1.5 py-1.5">
-      <div class="max-w-lg mx-auto grid grid-cols-5 gap-1">
+      <div id="mobileBottomNavGrid" class="max-w-lg mx-auto grid grid-cols-5 gap-1">
         <button type="button" data-nav="home" class="mobile-nav-btn py-2 rounded-lg flex flex-col items-center justify-center gap-0.5 bg-brand-900 text-white font-extrabold text-[10px]">
           <span class="text-sm leading-none">🏠</span>
           <span data-i18n="navHome">Home</span>
         </button>
-        <button type="button" data-nav="log" class="mobile-nav-btn py-2 rounded-lg flex flex-col items-center justify-center gap-0.5 text-slate-600 font-bold text-[10px]">
+        <button type="button" data-nav="log" class="mobile-nav-btn student-only-el py-2 rounded-lg flex flex-col items-center justify-center gap-0.5 text-slate-600 font-bold text-[10px]">
           <span class="text-sm leading-none">✍️</span>
           <span data-i18n="navQuickLog">Quick Log</span>
         </button>
@@ -1493,24 +1513,102 @@
        4. MODALS (SOLID ARCHITECTURAL DIALOGS)
        ======================================================================= -->
 
+  <!-- Option 2 & Option 3 Parent Access Hub Modal (1-Click Direct Share Link + Parent PIN Config) -->
+  <div id="parentAccessShareModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-lg rounded-t-xl sm:rounded-xl border-2 border-slate-300 border-t-4 border-t-emerald-700 p-6 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto panel-enter">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+        <div>
+          <h3 class="font-extrabold text-base sm:text-lg text-slate-900" data-i18n="parentAccessModalTitle">Parent Dashboard Access</h3>
+          <p class="text-xs text-slate-500 font-medium" data-i18n="parentAccessModalSub">Share a 1-click live link or configure a read-only Parent PIN</p>
+        </div>
+        <button type="button" id="btnCloseParentAccessModal" class="w-8 h-8 rounded bg-slate-100 border border-slate-300 text-slate-700 font-extrabold">✕</button>
+      </div>
+
+      <!-- Option 2: 1-Click Direct Read-Only Share Link -->
+      <div class="p-4 rounded-xl bg-emerald-50 border-2 border-emerald-300 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-950" data-i18n="opt2Title">Option 1 · 1-Click Direct Parent Link</span>
+          <span class="px-2 py-0.5 rounded bg-emerald-700 text-white text-[10px] font-extrabold uppercase">Read-Only</span>
+        </div>
+        <p class="text-xs text-emerald-900/90 leading-relaxed" data-i18n="opt2Desc">
+          Opens straight to this student’s live dashboard without requiring a password. Parents can view daily logs, 114-Surah progress, and exam slips—but cannot edit or delete anything.
+        </p>
+        <div class="flex items-center gap-2">
+          <input type="text" id="parentDirectShareUrlInput" readonly
+            class="flex-1 px-3 py-2 rounded-lg border border-emerald-400 bg-white text-xs font-bold text-slate-800 select-all focus:outline-none" />
+          <button type="button" id="btnCopyParentDirectUrl"
+            class="px-3.5 py-2 rounded-lg bg-brand-800 hover:bg-brand-900 text-white text-xs font-extrabold shrink-0 transition" data-i18n="copyLinkBtn">
+            Copy Link
+          </button>
+        </div>
+        <button type="button" id="btnShareParentLinkWhatsApp"
+          class="w-full py-2.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold uppercase tracking-wider shadow-[0_2px_0_#064e3b] transition flex items-center justify-center gap-2">
+          <span>💬</span>
+          <span data-i18n="sendLinkWhatsAppBtn">Copy WhatsApp Invite Message</span>
+        </button>
+      </div>
+
+      <!-- Option 3: Student Code + Dedicated Read-Only Parent PIN -->
+      <div class="p-4 rounded-xl bg-amber-50 border-2 border-amber-300 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-extrabold uppercase tracking-wider text-amber-950" data-i18n="opt3Title">Option 2 · Parent Login PIN</span>
+          <span id="parentPinStatusTag" class="px-2 py-0.5 rounded bg-amber-200 text-amber-950 text-[10px] font-extrabold uppercase">Not Set</span>
+        </div>
+        <p class="text-xs text-amber-900/90 leading-relaxed" data-i18n="opt3Desc">
+          Set a separate Parent PIN so parents can sign in on the main homepage using the Student Code + Parent PIN in read-only mode.
+        </p>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[10px] font-extrabold uppercase text-slate-600 mb-1" data-i18n="lblWsCode">Student Code</label>
+            <input type="text" id="parentShareCodeReadonly" readonly class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs font-extrabold text-slate-900" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-extrabold uppercase text-amber-900 mb-1" data-i18n="lblParentPinField">Parent Read-Only PIN</label>
+            <input type="text" id="parentSharePinInput" placeholder="e.g., 8899" class="w-full px-3 py-2 rounded-lg border-2 border-amber-400 bg-white text-xs font-extrabold text-slate-900 focus:outline-none focus:border-amber-600" />
+          </div>
+        </div>
+        <button type="button" id="btnSaveParentPinQuick"
+          class="w-full py-2.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-brand-950 text-xs font-extrabold uppercase tracking-wider shadow-[0_2px_0_#b45309] transition" data-i18n="saveParentPinBtn">
+          Save Parent PIN
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Official Parent Report Slip & WhatsApp Share Modal -->
   <div id="parentReportSlipModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white w-full max-w-xl rounded-t-xl sm:rounded-xl border-2 border-slate-300 border-t-4 border-t-brand-800 shadow-2xl max-h-[92vh] overflow-y-auto panel-enter">
       <!-- Top Action Bar (Hidden when printing) -->
-      <div class="no-print px-5 py-3.5 bg-slate-100 border-b border-slate-300 flex items-center justify-between gap-2 sticky top-0 z-10">
-        <span class="text-xs font-extrabold uppercase tracking-wider text-slate-700" data-i18n="parentSlipPreviewLbl">Parent Report Slip Preview</span>
-        <div class="flex items-center gap-1.5">
-          <button type="button" id="btnCopyParentWhatsApp"
-            class="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold flex items-center gap-1.5 transition">
-            <span>💬</span>
-            <span data-i18n="btnCopyWhatsAppMsg">Copy WhatsApp</span>
-          </button>
-          <button type="button" id="btnPrintParentSlip"
-            class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-extrabold flex items-center gap-1 transition">
-            <span>🖨️</span>
-            <span data-i18n="btnPrintSlip">Print / PDF</span>
-          </button>
-          <button type="button" id="btnCloseParentSlipModal" class="w-8 h-8 rounded bg-white border border-slate-300 text-slate-700 font-extrabold">✕</button>
+      <div class="no-print px-5 py-3.5 bg-slate-100 border-b border-slate-300 space-y-2.5 sticky top-0 z-10">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-extrabold uppercase tracking-wider text-slate-700" data-i18n="parentSlipPreviewLbl">Parent Report Slip Preview</span>
+          <div class="flex items-center gap-1.5">
+            <button type="button" id="btnCopyParentWhatsApp"
+              class="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold flex items-center gap-1.5 transition">
+              <span>💬</span>
+              <span data-i18n="btnCopyWhatsAppMsg">Copy WhatsApp</span>
+            </button>
+            <button type="button" id="btnPrintParentSlip"
+              class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-extrabold flex items-center gap-1 transition">
+              <span>🖨️</span>
+              <span data-i18n="btnPrintSlip">Print / PDF</span>
+            </button>
+            <button type="button" id="btnCloseParentSlipModal" class="w-8 h-8 rounded bg-white border border-slate-300 text-slate-700 font-extrabold">✕</button>
+          </div>
+        </div>
+
+        <!-- Exam Selector Dropdown & Overall Progress Toggle Controls -->
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2 pt-2 border-t border-slate-200/80">
+          <div class="flex items-center gap-2 flex-1 min-w-0">
+            <label for="slipExamSelector" class="text-[11px] font-extrabold uppercase text-slate-600 shrink-0" data-i18n="slipSelectExamLbl">Exam:</label>
+            <select id="slipExamSelector" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border-2 border-slate-300 bg-white text-xs font-extrabold text-slate-900 focus:outline-none focus:border-brand-800">
+              <option value="LATEST">Latest Exam</option>
+            </select>
+          </div>
+          <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-[11px] font-extrabold text-slate-800 cursor-pointer select-none shrink-0">
+            <input type="checkbox" id="chkSlipShowOverallProgress" checked class="w-3.5 h-3.5 accent-brand-800" />
+            <span data-i18n="slipShowOverallLbl">Show Overall Al-Quran Progress</span>
+          </label>
         </div>
       </div>
 
@@ -1530,17 +1628,17 @@
           </div>
         </div>
 
-        <!-- Student Bio Strip -->
-        <div class="p-4 rounded-lg bg-slate-50 border border-slate-300 grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
+        <!-- Student Bio Strip (Always shows Student Name; Overall Progress columns toggleable) -->
+        <div id="slipBioGrid" class="p-4 rounded-lg bg-slate-50 border border-slate-300 grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
           <div>
             <span class="text-[10px] font-extrabold uppercase text-slate-500 block" data-i18n="slipStudentNameLbl">Student Name</span>
             <strong id="slipStudentName" class="text-sm font-extrabold text-slate-900">—</strong>
           </div>
-          <div>
+          <div id="slipMilestoneCol">
             <span class="text-[10px] font-extrabold uppercase text-slate-500 block" data-i18n="slipCurrentSurahLbl">Current Saba Milestone</span>
             <strong id="slipCurrentMilestone" class="text-sm font-extrabold text-brand-900">—</strong>
           </div>
-          <div>
+          <div id="slipMasteryCol">
             <span class="text-[10px] font-extrabold uppercase text-slate-500 block" data-i18n="slipQuranMasteryLbl">Al-Quran Mastery</span>
             <strong id="slipQuranMastery" class="text-sm font-extrabold text-emerald-800">0% (0 / 30 Juz)</strong>
           </div>
@@ -1605,14 +1703,18 @@
           <input type="text" id="profSchool" placeholder="e.g., Maahad Tahfiz Sains" class="w-full px-3.5 py-2.5 rounded-lg border-2 border-slate-300 text-sm font-bold" />
         </div>
 
-        <div class="pt-3 border-t border-slate-200 grid grid-cols-2 gap-3">
+        <div class="pt-3 border-t border-slate-200 grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
             <label class="block text-xs font-extrabold uppercase text-slate-700 mb-1" data-i18n="lblProfStudentCode">Student Code</label>
             <input type="text" id="profStudentCode" class="w-full px-3.5 py-2.5 rounded-lg border-2 border-slate-300 text-sm font-extrabold" />
           </div>
           <div>
-            <label class="block text-xs font-extrabold uppercase text-slate-700 mb-1" data-i18n="lblProfStudentPin">PIN (Optional)</label>
-            <input type="text" id="profStudentPin" placeholder="Leave blank if none" class="w-full px-3.5 py-2.5 rounded-lg border-2 border-slate-300 text-sm font-extrabold" />
+            <label class="block text-xs font-extrabold uppercase text-slate-700 mb-1" data-i18n="lblProfStudentPin">Student PIN</label>
+            <input type="text" id="profStudentPin" placeholder="Optional" class="w-full px-3.5 py-2.5 rounded-lg border-2 border-slate-300 text-sm font-extrabold" />
+          </div>
+          <div>
+            <label class="block text-xs font-extrabold uppercase text-amber-900 mb-1" data-i18n="lblProfParentPin">Parent PIN</label>
+            <input type="text" id="profParentPin" placeholder="Read-only PIN" class="w-full px-3.5 py-2.5 rounded-lg border-2 border-amber-300 bg-amber-50/40 text-sm font-extrabold" />
           </div>
         </div>
         <div id="credChangeFeedback" class="hidden p-3 rounded-lg bg-rose-50 border-l-4 border-rose-600 text-rose-800 text-xs font-bold"></div>
@@ -1784,18 +1886,18 @@
   <div id="sessionAccountModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white w-full max-w-sm rounded-t-xl sm:rounded-xl border-2 border-slate-300 border-t-4 border-t-brand-800 p-6 shadow-2xl space-y-4 panel-enter">
       <div class="flex items-center justify-between">
-        <h3 class="font-extrabold text-base text-slate-900">Student Workspace</h3>
+        <h3 id="sessionAccountModalHeading" class="font-extrabold text-base text-slate-900">Student Workspace</h3>
         <button type="button" id="btnCloseSessionModal" class="w-8 h-8 rounded bg-slate-100 border border-slate-300 text-slate-700 font-extrabold">✕</button>
       </div>
       <div class="p-4 rounded-lg bg-emerald-50 border border-emerald-300 flex items-center justify-between">
         <div>
-          <span class="text-[10px] font-extrabold uppercase text-brand-800 block">Active Code</span>
+          <span id="modalAccountRoleBadge" class="text-[10px] font-extrabold uppercase text-brand-800 block">Active Code</span>
           <strong id="modalActiveCodeDisplay" class="text-base font-extrabold text-brand-950">LuqmanAF</strong>
         </div>
-        <button type="button" id="btnModalEditProfile" class="px-3 py-1.5 rounded bg-white border border-emerald-300 text-brand-900 text-xs font-extrabold">Edit Profile</button>
+        <button type="button" id="btnModalEditProfile" class="student-only-el px-3 py-1.5 rounded bg-white border border-emerald-300 text-brand-900 text-xs font-extrabold">Edit Profile</button>
       </div>
       <button type="button" id="btnLogoutWorkspace" class="w-full py-3 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold uppercase tracking-wider">
-        Log Out / Switch Student
+        Log Out / Switch User
       </button>
     </div>
   </div>
@@ -1803,11 +1905,11 @@
   <!-- Admin Reset PIN Modal -->
   <div id="adminResetPinModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 flex items-center justify-center p-4">
     <div class="bg-white w-full max-w-sm rounded-xl border-2 border-slate-300 p-6 shadow-2xl space-y-4">
-      <h3 class="font-extrabold text-base text-slate-900">Reset Student PIN?</h3>
+      <h3 class="font-extrabold text-base text-slate-900">Reset Student &amp; Parent PINs?</h3>
       <p id="resetPinTargetSubtitle" class="text-xs font-extrabold text-indigo-800">Code: LuqmanAF</p>
       <label class="flex items-center gap-2.5 p-3 rounded-lg bg-slate-50 border border-slate-300 text-xs font-bold text-slate-800 cursor-pointer">
         <input type="checkbox" id="chkConfirmResetPin" class="w-4 h-4 accent-rose-600" />
-        <span>Yes, remove this student's PIN</span>
+        <span>Yes, remove both Student &amp; Parent PINs</span>
       </label>
       <div class="grid grid-cols-2 gap-2">
         <button type="button" id="btnCancelResetPinModal" class="py-2.5 rounded-lg bg-slate-100 border border-slate-300 text-slate-800 text-xs font-extrabold">Cancel</button>
@@ -1943,7 +2045,10 @@
     let activeWorkspaceKey = '';
     let activeWorkspaceDisplayCode = '';
     let activeWorkspacePin = '';
+    let activeWorkspaceParentPin = '';
     let isLoggedIn = false;
+    let isParentReadOnly = false;
+    let landingSignInRole = 'STUDENT'; // 'STUDENT' | 'PARENT'
     let isAdminUnlocked = false;
     let isViewingAsAdmin = false;
     let workspacesIndexCache = {};
@@ -2134,8 +2239,31 @@
         landingHadith: '“The best among you are those who learn the Qur\'an and teach it.” — Sahih al-Bukhari',
         landingBlessing: 'Barakallahu fiikum',
         cloudReadyBadge: 'Real-Time Cloud Sync',
+        roleStudentBtn: '📖 Student',
+        roleParentBtn: '👨‍👩‍👦 Parent',
         landingSignInTitle: 'Student Sign In',
         landingSignInSub: 'Enter your Student Code & optional PIN to open your workspace.',
+        landingParentSignInTitle: 'Parent Portal Sign In',
+        landingParentSignInSub: 'Enter your child’s Student Code & Read-Only Parent PIN to view live progress.',
+        lblParentPinSignIn: 'Parent Read-Only PIN',
+        openParentDashBtn: 'Open Parent View (Read-Only)',
+        parentLoginSubHint: 'Parents can also open a direct share link sent by student/Ustaz.',
+        parentReadOnlyBannerMsg: 'Parent View Mode — Live Hafazan & Exam Progress (Editing Disabled)',
+        parentExitBtn: 'Sign In / Switch',
+        shareParentLinkBtn: 'Parent Access',
+        parentAccessModalTitle: 'Parent Dashboard Access',
+        parentAccessModalSub: 'Share a 1-click live link or configure a read-only Parent PIN',
+        opt2Title: 'Option 1 · 1-Click Direct Parent Link',
+        opt2Desc: 'Opens straight to this student’s live dashboard without requiring a password. Parents can view daily logs, 114-Surah progress, and exam slips—but cannot edit or delete anything.',
+        copyLinkBtn: 'Copy Link',
+        sendLinkWhatsAppBtn: 'Copy WhatsApp Invite Message',
+        opt3Title: 'Option 2 · Parent Login PIN',
+        opt3Desc: 'Set a separate Parent PIN so parents can sign in on the main homepage using the Student Code + Parent PIN in read-only mode.',
+        lblParentPinField: 'Parent Read-Only PIN',
+        saveParentPinBtn: 'Save Parent PIN',
+        parentLinkCopiedToast: 'Direct parent link copied!',
+        parentInviteCopiedToast: 'WhatsApp parent invite link copied!',
+        parentPinSavedToast: 'Parent PIN saved!',
         quickResumeLabel: 'Quick Resume',
         lblWsCode: 'Student Code',
         lblWsPin: 'PIN / Password (Optional)',
@@ -2167,7 +2295,8 @@
         adminNewStudentBtn: '+ New Student',
         adminCreateTitle: 'Create New Student Account',
         lblAdminNewCode: 'Student Code *',
-        lblAdminNewPin: 'PIN (Optional)',
+        lblAdminNewPin: 'Student PIN (Optional)',
+        lblAdminNewParentPin: 'Parent Read-Only PIN (Optional)',
         lblAdminNewName: 'Student Name',
         lblAdminNewSchool: 'School / Tahfiz',
         createStudentBtn: 'Create Account',
@@ -2189,7 +2318,8 @@
         lblProfGender: 'Gender',
         lblProfSchool: 'School / Tahfiz Institution',
         lblProfStudentCode: 'Student Code',
-        lblProfStudentPin: 'PIN (Optional)',
+        lblProfStudentPin: 'Student PIN',
+        lblProfParentPin: 'Parent PIN',
         saveProfile: 'Save Profile',
         tapEditSchoolHint: 'Tap Edit Profile to add school & photo',
         quickActionsHeading: 'Quick Actions',
@@ -2201,7 +2331,6 @@
         qaExamsTitle: 'Exam & Parent Slip',
         qaExamsSub: 'Results & WhatsApp slip',
         qaQuranTitle: '114 Surahs',
-        // Exam Section Strings
         examTagOfficial: 'Official Evaluation',
         examSectionTitle: 'Exam Reports & Parent Result Slip',
         examSectionSub: 'Record Syafawi / Tahriri Hafazan exams and generate an instant report slip to share with parents.',
@@ -2233,6 +2362,10 @@
         chkSyncExamToDailyLog: 'Also mark this date as "Exam" in Daily Attendance Log',
         btnSaveExam: 'Save Exam Report',
         parentSlipPreviewLbl: 'Parent Report Slip Preview',
+        slipSelectExamLbl: 'Exam:',
+        slipShowOverallLbl: 'Show Overall Al-Quran Progress',
+        slipAllRecentOption: 'All Recent Exams (Combined Summary)',
+        slipNoExamOption: 'Overall Hafazan Progress Only (No Exam)',
         btnCopyWhatsAppMsg: 'Copy WhatsApp',
         btnPrintSlip: 'Print / PDF',
         slipHeaderTitle: 'Hafazan Progress & Exam Result Slip',
@@ -2258,7 +2391,7 @@
         murojaahSessionsSub: (n) => `${n} session${n === 1 ? '' : 's'}`,
         recentLogsTitle: 'Recent Logs',
         viewAllLogsBtn: 'View All →',
-        noRecentLogs: 'No logs recorded yet. Tap "Log Today\'s Session" to start!',
+        noRecentLogs: 'No logs recorded yet.',
         lblSessionDate: 'Date',
         phSessionNotes: "Session notes (e.g., Lancar, Tasmi' Ustaz)...",
         murojaahDoneOff: 'Murojaah Done Today',
@@ -2438,8 +2571,31 @@
         landingHadith: '“Sebaik-baik kalian adalah orang yang mempelajari Al-Quran dan mengajarkannya.” — Sahih al-Bukhari',
         landingBlessing: 'Barakallahu fiikum',
         cloudReadyBadge: 'Segerak Awan Masa Nyata',
+        roleStudentBtn: '📖 Pelajar',
+        roleParentBtn: '👨‍👩‍👦 Ibu Bapa',
         landingSignInTitle: 'Log Masuk Pelajar',
         landingSignInSub: 'Masukkan Kod Pelajar & PIN pilihan untuk membuka papan pemuka anda.',
+        landingParentSignInTitle: 'Log Masuk Portal Ibu Bapa',
+        landingParentSignInSub: 'Masukkan Kod Pelajar & PIN Ibu Bapa (Baca Sahaja) untuk memantau kemajuan anak.',
+        lblParentPinSignIn: 'PIN Ibu Bapa (Baca Sahaja)',
+        openParentDashBtn: 'Buka Paparan Ibu Bapa (Baca Sahaja)',
+        parentLoginSubHint: 'Ibu bapa juga boleh terus membuka pautan kongsi yang dihantar oleh anak/Ustaz.',
+        parentReadOnlyBannerMsg: 'Mod Paparan Ibu Bapa — Kemajuan Langsung Hafazan & Peperiksaan (Baca Sahaja)',
+        parentExitBtn: 'Log Masuk / Tukar',
+        shareParentLinkBtn: 'Akses Ibu Bapa',
+        parentAccessModalTitle: 'Akses Papan Pemuka Ibu Bapa',
+        parentAccessModalSub: 'Kongsi pautan terus 1-klik atau tetapkan PIN Ibu Bapa (baca sahaja)',
+        opt2Title: 'Pilihan 1 · Pautan Terus Ibu Bapa (1-Klik)',
+        opt2Desc: 'Membuka terus papan pemuka langsung pelajar ini tanpa perlu kata laluan. Ibu bapa boleh melihat rekod harian, 114 Surah, dan slip peperiksaan—tetapi tidak boleh mengubah data.',
+        copyLinkBtn: 'Salin Pautan',
+        sendLinkWhatsAppBtn: 'Salin Mesej Jemputan WhatsApp',
+        opt3Title: 'Pilihan 2 · PIN Log Masuk Ibu Bapa',
+        opt3Desc: 'Tetapkan PIN Ibu Bapa berasingan supaya ibu bapa boleh log masuk dari halaman utama menggunakan Kod Pelajar + PIN Ibu Bapa dalam mod baca sahaja.',
+        lblParentPinField: 'PIN Ibu Bapa (Baca Sahaja)',
+        saveParentPinBtn: 'Simpan PIN Ibu Bapa',
+        parentLinkCopiedToast: 'Pautan terus ibu bapa disalin!',
+        parentInviteCopiedToast: 'Mesej pautan WhatsApp ibu bapa disalin!',
+        parentPinSavedToast: 'PIN Ibu Bapa berjaya disimpan!',
         quickResumeLabel: 'Sambung Pantas',
         lblWsCode: 'Kod Pelajar',
         lblWsPin: 'PIN / Kata Laluan (Pilihan)',
@@ -2471,7 +2627,8 @@
         adminNewStudentBtn: '+ Pelajar Baharu',
         adminCreateTitle: 'Daftar Akaun Pelajar Baharu',
         lblAdminNewCode: 'Kod Pelajar *',
-        lblAdminNewPin: 'PIN (Pilihan)',
+        lblAdminNewPin: 'PIN Pelajar (Pilihan)',
+        lblAdminNewParentPin: 'PIN Ibu Bapa Baca Sahaja (Pilihan)',
         lblAdminNewName: 'Nama Pelajar',
         lblAdminNewSchool: 'Sekolah / Maahad',
         createStudentBtn: 'Cipta Akaun',
@@ -2493,7 +2650,8 @@
         lblProfGender: 'Jantina',
         lblProfSchool: 'Sekolah / Maahad Tahfiz',
         lblProfStudentCode: 'Kod Pelajar',
-        lblProfStudentPin: 'PIN (Pilihan)',
+        lblProfStudentPin: 'PIN Pelajar',
+        lblProfParentPin: 'PIN Ibu Bapa',
         saveProfile: 'Simpan Profil',
         tapEditSchoolHint: 'Tekan Edit Profil untuk tambah sekolah & gambar',
         quickActionsHeading: 'Tindakan Pantas',
@@ -2505,7 +2663,6 @@
         qaExamsTitle: 'Slip Peperiksaan',
         qaExamsSub: 'Markah & kongsi WhatsApp',
         qaQuranTitle: '114 Surah',
-        // Exam Section Strings (MY)
         examTagOfficial: 'Penilaian Rasmi',
         examSectionTitle: 'Laporan Peperiksaan & Slip Keputusan Ibu Bapa',
         examSectionSub: 'Rekod markah ujian Syafawi / Tahriri dan jana slip rasmi untuk dikongsi terus bersama ibu bapa.',
@@ -2537,6 +2694,10 @@
         chkSyncExamToDailyLog: 'Tandakan tarikh ini sebagai "Exam" dalam Rekod Kehadiran Harian',
         btnSaveExam: 'Simpan Laporan Ujian',
         parentSlipPreviewLbl: 'Pratonton Slip Laporan Ibu Bapa',
+        slipSelectExamLbl: 'Peperiksaan:',
+        slipShowOverallLbl: 'Papar Prestasi Keseluruhan Al-Quran',
+        slipAllRecentOption: 'Semua Peperiksaan Terkini (Ringkasan Gabungan)',
+        slipNoExamOption: 'Prestasi Hafazan Semasa Sahaja (Tanpa Exam)',
         btnCopyWhatsAppMsg: 'Salin WhatsApp',
         btnPrintSlip: 'Cetak / PDF',
         slipHeaderTitle: 'Slip Laporan Prestasi & Peperiksaan Hafazan',
@@ -2562,7 +2723,7 @@
         murojaahSessionsSub: (n) => `${n} sesi`,
         recentLogsTitle: 'Rekod Terkini',
         viewAllLogsBtn: 'Lihat Semua →',
-        noRecentLogs: 'Belum ada rekod lagi. Tekan "Rekod Sesi Hari Ini" untuk mula!',
+        noRecentLogs: 'Belum ada rekod lagi.',
         lblSessionDate: 'Tarikh',
         phSessionNotes: "Catatan sesi (cth., Lancar, Tasmi' Ustaz)...",
         murojaahDoneOff: 'Murojaah Selesai Hari Ini',
@@ -2739,6 +2900,58 @@
 
     function t() { return I18N[currentLang] || I18N.EN; }
 
+    function setLandingSignInRole(role) {
+      landingSignInRole = role === 'PARENT' ? 'PARENT' : 'STUDENT';
+      const tr = t();
+      const isParent = landingSignInRole === 'PARENT';
+      const btnStud = document.getElementById('btnRoleStudent');
+      const btnPar = document.getElementById('btnRoleParent');
+      if (btnStud && btnPar) {
+        btnStud.className = !isParent
+          ? 'px-3 py-1.5 rounded-md text-xs font-extrabold bg-brand-900 text-white transition'
+          : 'px-3 py-1.5 rounded-md text-xs font-bold text-slate-600 hover:text-slate-900 transition';
+        btnPar.className = isParent
+          ? 'px-3 py-1.5 rounded-md text-xs font-extrabold bg-amber-500 text-brand-950 transition'
+          : 'px-3 py-1.5 rounded-md text-xs font-bold text-slate-600 hover:text-slate-900 transition';
+      }
+      document.getElementById('landingCardTitle').textContent = isParent ? tr.landingParentSignInTitle : tr.landingSignInTitle;
+      document.getElementById('landingCardSub').textContent = isParent ? tr.landingParentSignInSub : tr.landingSignInSub;
+      document.getElementById('lblLandingPin').textContent = isParent ? tr.lblParentPinSignIn : tr.lblWsPin;
+      document.getElementById('btnLandingEnterLabel').textContent = isParent ? tr.openParentDashBtn : tr.openTrackerBtn;
+      const submitBtn = document.getElementById('btnLandingEnterWorkspace');
+      submitBtn.className = isParent
+        ? 'w-full py-3.5 px-5 rounded-lg bg-amber-500 hover:bg-amber-400 active:translate-y-0.5 text-brand-950 font-extrabold text-sm uppercase tracking-wider shadow-[0_3px_0_#b45309] transition flex items-center justify-center gap-2'
+        : 'w-full py-3.5 px-5 rounded-lg bg-brand-800 hover:bg-brand-900 active:translate-y-0.5 text-white font-extrabold text-sm uppercase tracking-wider shadow-[0_3px_0_#022c22] transition flex items-center justify-center gap-2';
+    }
+
+    function applyReadOnlyModeUI() {
+      const readOnly = Boolean(isParentReadOnly);
+      document.getElementById('parentReadOnlyBanner')?.classList.toggle('hidden', !readOnly);
+
+      document.querySelectorAll('.student-only-el').forEach(el => {
+        el.classList.toggle('hidden', readOnly);
+      });
+
+      const qaGrid = document.getElementById('homeQuickActionsGrid');
+      if (qaGrid) {
+        qaGrid.className = readOnly ? 'grid grid-cols-2 gap-3.5' : 'grid grid-cols-2 sm:grid-cols-4 gap-3.5';
+      }
+
+      const mobGrid = document.getElementById('mobileBottomNavGrid');
+      if (mobGrid) {
+        mobGrid.className = readOnly ? 'max-w-lg mx-auto grid grid-cols-4 gap-1' : 'max-w-lg mx-auto grid grid-cols-5 gap-1';
+      }
+
+      const roleBadge = document.getElementById('modalAccountRoleBadge');
+      const modalHead = document.getElementById('sessionAccountModalHeading');
+      if (roleBadge && modalHead) {
+        modalHead.textContent = readOnly
+          ? (currentLang === 'MY' ? 'Paparan Ibu Bapa' : 'Parent View Session')
+          : (currentLang === 'MY' ? 'Ruang Kerja Pelajar' : 'Student Workspace');
+        roleBadge.textContent = readOnly ? '👁️ READ-ONLY PARENT VIEW' : 'ACTIVE CODE';
+      }
+    }
+
     function setLanguage(lang) {
       currentLang = lang === 'MY' ? 'MY' : 'EN';
       localStorage.setItem(LANG_STORAGE_KEY, currentLang);
@@ -2757,6 +2970,8 @@
         if (t()[k] && typeof t()[k] === 'string') el.placeholder = t()[k];
       });
       document.getElementById('landingInputCode').placeholder = t().phWsCode;
+      setLandingSignInRole(landingSignInRole);
+      applyReadOnlyModeUI();
       syncMurojaahDoneUI();
       renderStatusPills();
       if (currentDayStatus !== 'Active') {
@@ -2859,6 +3074,62 @@
       if (!dot || !lbl) return;
       dot.className = 'w-2 h-2 ' + (state === 'connected' ? 'bg-emerald-600' : state === 'error' ? 'bg-rose-600' : 'bg-amber-500 animate-pulse');
       lbl.textContent = text;
+    }
+
+    // =======================================================================
+    // OPTION 2 & OPTION 3: PARENT ACCESS SHARE HUB & URL LINK HANDLER
+    // =======================================================================
+    function buildDirectParentShareUrl(codeStr) {
+      const baseUrl = window.location.origin + window.location.pathname;
+      const params = new URLSearchParams();
+      params.set('parent', codeStr || activeWorkspaceDisplayCode);
+      return `${baseUrl}?${params.toString()}`;
+    }
+
+    function openParentAccessModal() {
+      const shareUrl = buildDirectParentShareUrl(activeWorkspaceDisplayCode);
+      document.getElementById('parentDirectShareUrlInput').value = shareUrl;
+      document.getElementById('parentShareCodeReadonly').value = activeWorkspaceDisplayCode;
+      document.getElementById('parentSharePinInput').value = activeWorkspaceParentPin || '';
+      const tag = document.getElementById('parentPinStatusTag');
+      if (tag) {
+        tag.textContent = activeWorkspaceParentPin ? 'Active' : 'Not Set';
+        tag.className = activeWorkspaceParentPin
+          ? 'px-2 py-0.5 rounded bg-emerald-700 text-white text-[10px] font-extrabold uppercase'
+          : 'px-2 py-0.5 rounded bg-amber-200 text-amber-950 text-[10px] font-extrabold uppercase';
+      }
+      document.getElementById('parentAccessShareModal').classList.remove('hidden');
+    }
+
+    async function openParentDirectLinkWorkspace(rawCode) {
+      const codeKey = normalizeCodeKey(rawCode);
+      const displayCode = formatDisplayCode(rawCode, codeKey);
+      try {
+        await migrateLegacyLuqmanIfNeeded(codeKey);
+        const [authSnap, profSnap, rowsSnap] = await Promise.all([
+          get(getWorkspaceAuthRef(codeKey)),
+          get(getWorkspaceProfileRef(codeKey)),
+          get(getWorkspaceRowsRef(codeKey))
+        ]);
+        const existingAuth = authSnap.val();
+        const isRegistered = authSnap.exists() || profSnap.exists() || rowsSnap.exists() || codeKey === 'luqmanaf';
+        if (!isRegistered) {
+          showToast(currentLang === 'MY' ? 'Kod pelajar tidak ditemui.' : 'Student workspace not found.');
+          return false;
+        }
+        activeWorkspaceKey = codeKey;
+        activeWorkspaceDisplayCode = existingAuth?.displayCode ? formatDisplayCode(existingAuth.displayCode, codeKey) : displayCode;
+        activeWorkspacePin = '';
+        activeWorkspaceParentPin = '';
+        isViewingAsAdmin = false;
+        isParentReadOnly = true;
+
+        enterLoggedInShell();
+        bindWorkspaceListeners(codeKey);
+        return true;
+      } catch (err) {
+        return false;
+      }
     }
 
     // =======================================================================
@@ -2967,7 +3238,10 @@
         const auth = snap.val();
         if (auth) {
           activeWorkspaceDisplayCode = formatDisplayCode(auth.displayCode, codeKey);
-          activeWorkspacePin = String(auth.pin || '');
+          if (!isParentReadOnly) {
+            activeWorkspacePin = String(auth.pin || '');
+            activeWorkspaceParentPin = String(auth.parentPin || '');
+          }
         }
         updateHeaderIdentity();
       });
@@ -3003,21 +3277,51 @@
           return;
         }
 
-        if (existingAuth && existingAuth.pin && enteredPin !== String(existingAuth.pin)) {
-          errEl.textContent = 'Incorrect PIN for this Student Code.';
-          errEl.classList.remove('hidden');
-          btn.disabled = false;
-          return;
+        const storedStudentPin = String(existingAuth?.pin || '');
+        const storedParentPin = String(existingAuth?.parentPin || '');
+
+        if (landingSignInRole === 'PARENT') {
+          // Option 3: Parent Read-Only Login
+          if (!storedParentPin) {
+            errEl.textContent = currentLang === 'MY'
+              ? 'PIN Ibu Bapa belum ditetapkan untuk pelajar ini. Gunakan pautan kongsi terus daripada pelajar/Ustaz.'
+              : 'Parent PIN is not set for this student yet. Ask the student or Ustaz for the 1-click Parent Share Link.';
+            errEl.classList.remove('hidden');
+            btn.disabled = false;
+            return;
+          }
+          if (enteredPin !== storedParentPin) {
+            errEl.textContent = currentLang === 'MY' ? 'PIN Ibu Bapa tidak tepat.' : 'Incorrect Parent PIN for this Student Code.';
+            errEl.classList.remove('hidden');
+            btn.disabled = false;
+            return;
+          }
+          isParentReadOnly = true;
+        } else {
+          // Student Login (or auto-detect if user typed Parent PIN while on Student tab)
+          if (storedParentPin && enteredPin && enteredPin === storedParentPin && enteredPin !== storedStudentPin) {
+            isParentReadOnly = true;
+          } else {
+            if (storedStudentPin && enteredPin !== storedStudentPin) {
+              errEl.textContent = 'Incorrect PIN for this Student Code.';
+              errEl.classList.remove('hidden');
+              btn.disabled = false;
+              return;
+            }
+            isParentReadOnly = false;
+          }
         }
 
         activeWorkspaceKey = codeKey;
         activeWorkspaceDisplayCode = existingAuth?.displayCode ? formatDisplayCode(existingAuth.displayCode, codeKey) : displayCode;
-        activeWorkspacePin = String(existingAuth?.pin || '');
+        activeWorkspacePin = isParentReadOnly ? '' : storedStudentPin;
+        activeWorkspaceParentPin = isParentReadOnly ? '' : storedParentPin;
         isViewingAsAdmin = false;
 
         localStorage.setItem(ACTIVE_WORKSPACE_STORAGE_KEY, JSON.stringify({
           key: activeWorkspaceKey,
-          displayCode: activeWorkspaceDisplayCode
+          displayCode: activeWorkspaceDisplayCode,
+          readOnly: isParentReadOnly
         }));
         saveRecentCode(activeWorkspaceDisplayCode);
 
@@ -3037,6 +3341,7 @@
       document.getElementById('adminPortalView').classList.add('hidden');
       document.getElementById('appShell').classList.remove('hidden');
       document.getElementById('btnBackToAdminGlobal').classList.toggle('hidden', !isViewingAsAdmin);
+      applyReadOnlyModeUI();
       updateHeaderIdentity();
       switchNav('home');
     }
@@ -3048,9 +3353,13 @@
       if (unsubAuth) unsubAuth();
       isLoggedIn = false;
       isViewingAsAdmin = false;
+      isParentReadOnly = false;
       hafazanRows = [];
       examReports = [];
       localStorage.setItem(ACTIVE_WORKSPACE_STORAGE_KEY, JSON.stringify({ loggedOut: true }));
+      if (window.location.search.includes('parent=')) {
+        window.history.replaceState({}, '', window.location.pathname);
+      }
       document.getElementById('sessionAccountModal').classList.add('hidden');
       document.getElementById('appShell').classList.add('hidden');
       document.getElementById('adminPortalView').classList.add('hidden');
@@ -3062,6 +3371,7 @@
     // NAVIGATION ROUTER (HOME · QUICK LOG · EXAMS · PROGRESS · RECORDS)
     // =======================================================================
     function switchNav(tab) {
+      if (isParentReadOnly && tab === 'log') tab = 'home';
       currentNavTab = tab;
       ['home', 'log', 'exams', 'progress', 'history'].forEach(id => {
         const el = document.getElementById(`view-${id}`);
@@ -3071,17 +3381,21 @@
       // Desktop nav pills
       document.querySelectorAll('.nav-pill').forEach(btn => {
         const active = btn.getAttribute('data-nav') === tab;
-        btn.className = active
+        const hiddenCls = (isParentReadOnly && btn.classList.contains('student-only-el')) ? ' hidden' : '';
+        btn.className = (active
           ? 'nav-pill px-3.5 py-1.5 rounded-md text-xs font-extrabold transition flex items-center gap-1.5 bg-amber-400 text-brand-950 shadow-xs'
-          : 'nav-pill px-3.5 py-1.5 rounded-md text-xs font-bold transition flex items-center gap-1.5 text-emerald-100 hover:text-white';
+          : 'nav-pill px-3.5 py-1.5 rounded-md text-xs font-bold transition flex items-center gap-1.5 text-emerald-100 hover:text-white')
+          + (btn.classList.contains('student-only-el') ? ' student-only-el' + hiddenCls : '');
       });
 
       // Mobile nav pills
       document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
         const active = btn.getAttribute('data-nav') === tab;
-        btn.className = active
+        const hiddenCls = (isParentReadOnly && btn.classList.contains('student-only-el')) ? ' hidden' : '';
+        btn.className = (active
           ? 'mobile-nav-btn py-2 rounded-lg flex flex-col items-center justify-center gap-0.5 bg-brand-900 text-white font-extrabold text-[10px]'
-          : 'mobile-nav-btn py-2 rounded-lg flex flex-col items-center justify-center gap-0.5 text-slate-600 font-bold text-[10px]';
+          : 'mobile-nav-btn py-2 rounded-lg flex flex-col items-center justify-center gap-0.5 text-slate-600 font-bold text-[10px]')
+          + (btn.classList.contains('student-only-el') ? ' student-only-el' + hiddenCls : '');
       });
 
       if (tab === 'log') renderDailyQuestBanner();
@@ -3121,7 +3435,7 @@
 
       // Profile Info
       document.getElementById('homeStudentName').textContent = studentProfile.name || activeWorkspaceDisplayCode;
-      document.getElementById('homeStudentSchool').textContent = studentProfile.school || tr.tapEditSchoolHint;
+      document.getElementById('homeStudentSchool').textContent = studentProfile.school || (isParentReadOnly ? activeWorkspaceDisplayCode : tr.tapEditSchoolHint);
       document.getElementById('homeIslamicTag').textContent = studentProfile.gender === 'Male' ? 'Hafiz' : studentProfile.gender === 'Female' ? 'Hafizah' : 'Hafiz / Hafizah';
 
       const avatarBox = document.getElementById('homeAvatarBox');
@@ -3369,6 +3683,7 @@
     }
 
     function openExamForm(examObj = null) {
+      if (isParentReadOnly) return;
       const tr = t();
       editingExamId = examObj ? examObj.id : null;
       document.getElementById('examFormHeading').textContent = examObj ? tr.examFormEditTitle : tr.examFormTitle;
@@ -3389,6 +3704,7 @@
     }
 
     async function saveExamReportRecord() {
+      if (isParentReadOnly) return;
       const dateVal = document.getElementById('examInputDate').value;
       const titleVal = document.getElementById('examInputTitle').value.trim();
       const scopeVal = document.getElementById('examInputScope').value.trim();
@@ -3419,7 +3735,6 @@
       try {
         await set(ref(db, `hafazan_tracker/workspaces/${activeWorkspaceKey}/exams/${examId}`), record);
 
-        // Optionally sync an "Exam" attendance row into the main daily table if none exists on that date
         if (document.getElementById('chkAlsoLogExamDayRow').checked) {
           const alreadyHasExamRow = hafazanRows.some(r => r.Date === dateVal && r.Day_Status === 'Exam');
           if (!alreadyHasExamRow) {
@@ -3545,22 +3860,57 @@
                 <span>📄</span>
                 <span>${escapeHTML(tr.examShareSlipBtn)}</span>
               </button>
-              <div class="flex items-center gap-1.5">
-                <button type="button" data-edit-exam-id="${ex.id}" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 text-xs font-extrabold">✎ Edit</button>
-                <button type="button" data-del-exam-id="${ex.id}" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-300 text-rose-700 text-xs font-extrabold">✕</button>
-              </div>
+              ${!isParentReadOnly ? `
+                <div class="flex items-center gap-1.5">
+                  <button type="button" data-edit-exam-id="${ex.id}" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 text-xs font-extrabold">✎ Edit</button>
+                  <button type="button" data-del-exam-id="${ex.id}" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-300 text-rose-700 text-xs font-extrabold">✕</button>
+                </div>
+              ` : ''}
             </div>
           </div>
         `;
       }).join('');
     }
 
-    function openParentReportSlip(focusExamId = null) {
+    function populateParentSlipExamSelector(sortedExams, targetValue) {
       const tr = t();
+      const sel = document.getElementById('slipExamSelector');
+      if (!sel) return;
+
+      if (sortedExams.length === 0) {
+        sel.innerHTML = `<option value="NONE">${escapeHTML(tr.slipNoExamOption)}</option>`;
+        sel.value = 'NONE';
+        return;
+      }
+
+      const singleOptions = sortedExams.map((ex, idx) => {
+        const latestSuffix = idx === 0 ? (currentLang === 'MY' ? ' ★ Terkini' : ' ★ Latest') : '';
+        return `<option value="${ex.id}">${escapeHTML(ex.title)} (${escapeHTML(ex.date)} · ${ex.score}%)${latestSuffix}</option>`;
+      }).join('');
+
+      const allOption = sortedExams.length > 1
+        ? `<option value="ALL_RECENT">${escapeHTML(tr.slipAllRecentOption)}</option>`
+        : '';
+
+      sel.innerHTML = singleOptions + allOption;
+      if (targetValue && Array.from(sel.options).some(o => o.value === String(targetValue))) {
+        sel.value = String(targetValue);
+      } else {
+        sel.value = String(sortedExams[0].id);
+      }
+    }
+
+    function renderParentReportSlipContent() {
       const sortedExams = [...examReports].sort((a, b) => (b.date || '').localeCompare(a.date || '') || b.id - a.id);
-      const selectedExams = focusExamId != null
-        ? sortedExams.filter(x => x.id === focusExamId)
-        : sortedExams.slice(0, 3);
+      const selVal = document.getElementById('slipExamSelector')?.value || 'NONE';
+      const showOverall = document.getElementById('chkSlipShowOverallProgress')?.checked ?? true;
+
+      let selectedExams = [];
+      if (selVal === 'ALL_RECENT') {
+        selectedExams = sortedExams.slice(0, 5);
+      } else if (selVal !== 'NONE') {
+        selectedExams = sortedExams.filter(x => String(x.id) === String(selVal));
+      }
 
       const studentName = studentProfile.name || activeWorkspaceDisplayCode;
       const schoolName = studentProfile.school || 'Maahad Tahfiz / Akademi Al-Quran';
@@ -3576,6 +3926,17 @@
       document.getElementById('slipAttendanceSummary').textContent = currentLang === 'MY'
         ? `Hari Belajar Aktif: ${st.activeDaysCount} hari · Jumlah Saba: ${st.totalSaba}`
         : `Active Study Days: ${st.activeDaysCount}d · Total Saba: ${st.totalSaba}`;
+
+      const bioGrid = document.getElementById('slipBioGrid');
+      const mileCol = document.getElementById('slipMilestoneCol');
+      const mastCol = document.getElementById('slipMasteryCol');
+      if (mileCol && mastCol && bioGrid) {
+        mileCol.classList.toggle('hidden', !showOverall);
+        mastCol.classList.toggle('hidden', !showOverall);
+        bioGrid.className = showOverall
+          ? 'p-4 rounded-lg bg-slate-50 border border-slate-300 grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs'
+          : 'p-4 rounded-lg bg-slate-50 border border-slate-300 grid grid-cols-1 text-xs';
+      }
 
       const bodyEl = document.getElementById('slipExamContentBody');
       if (selectedExams.length === 0) {
@@ -3621,16 +3982,16 @@
         }).join('');
       }
 
-      // Build clean formatted WhatsApp / Telegram message for Parents
+      const directLink = buildDirectParentShareUrl(activeWorkspaceDisplayCode);
       const lines = [
         `Assalamu'alaikum Warahmatullahi Wabarakatuh.`,
         `*LAPORAN PRESTASI & PEPERIKSAAN HAFAZAN*`,
         `------------------------------------`,
         `👤 *Pelajar:* ${studentName}`,
         studentProfile.school ? `🏫 *Institusi:* ${studentProfile.school}` : '',
-        `📖 *Pencapaian Semasa:* ${curMilestoneText}`,
-        `🏆 *Penguasaan Al-Quran:* ${st.quranPct}% (${st.completedJuzCount}/30 Juzuk)`,
-        `📅 *Kehadiran Aktif:* ${st.activeDaysCount} hari`
+        showOverall ? `📖 *Pencapaian Semasa:* ${curMilestoneText}` : '',
+        showOverall ? `🏆 *Penguasaan Al-Quran:* ${st.quranPct}% (${st.completedJuzCount}/30 Juzuk)` : '',
+        showOverall ? `📅 *Kehadiran Aktif:* ${st.activeDaysCount} hari` : ''
       ].filter(Boolean);
 
       if (selectedExams.length > 0) {
@@ -3649,9 +4010,18 @@
       }
 
       lines.push(`------------------------------------`);
+      lines.push(`🔗 *Pautan Papan Pemuka Langsung:* ${directLink}`);
       lines.push(`Terima kasih atas sokongan & doa ibu bapa. _Barakallahu fiikum._`);
       currentSlipWhatsAppText = lines.join('\n');
+    }
 
+    function openParentReportSlip(focusExamId = null) {
+      const sortedExams = [...examReports].sort((a, b) => (b.date || '').localeCompare(a.date || '') || b.id - a.id);
+      const initialTarget = focusExamId != null
+        ? String(focusExamId)
+        : (sortedExams.length > 0 ? String(sortedExams[0].id) : 'NONE');
+      populateParentSlipExamSelector(sortedExams, initialTarget);
+      renderParentReportSlipContent();
       document.getElementById('parentReportSlipModal').classList.remove('hidden');
     }
 
@@ -4098,6 +4468,7 @@
     // SAVE DAILY SESSION (WITH DUPLICATE WARNING & CONFIRMATION MODAL)
     // =======================================================================
     function prepareSaveDailySession() {
+      if (isParentReadOnly) return;
       const tr = t();
       const dateVal = document.getElementById('entryDate').value;
       if (!dateVal) { showToast('Please choose a date'); return; }
@@ -4195,7 +4566,6 @@
         if (newRows.length === 0) { showToast('Enable at least 1 category or tick Murojaah'); return; }
       }
 
-      // Duplicate / Same-Day Entry Check
       const existingOnDate = hafazanRows.filter(r => r.Date === dateVal);
       const warnBox = document.getElementById('duplicateEntryWarningBox');
       if (existingOnDate.length > 0) {
@@ -4235,7 +4605,7 @@
     }
 
     async function executeConfirmedSessionSave() {
-      if (!pendingSessionRowsToSave) return;
+      if (!pendingSessionRowsToSave || isParentReadOnly) return;
       const rowsToSave = pendingSessionRowsToSave;
       pendingSessionRowsToSave = null;
       document.getElementById('confirmSaveModal').classList.add('hidden');
@@ -4270,6 +4640,7 @@
     // QUICK LOG EDIT / INLINE CORRECTION (RECORDS TABLE)
     // =======================================================================
     function openQuickEditRowModal(rowId) {
+      if (isParentReadOnly) return;
       const row = hafazanRows.find(r => r.id === rowId);
       if (!row) return;
       pendingQuickEditRowId = rowId;
@@ -4308,7 +4679,7 @@
     }
 
     async function saveQuickEditedRow() {
-      if (pendingQuickEditRowId == null) return;
+      if (pendingQuickEditRowId == null || isParentReadOnly) return;
       const idx = hafazanRows.findIndex(r => r.id === pendingQuickEditRowId);
       if (idx < 0) return;
 
@@ -4588,7 +4959,7 @@
       const currentUnlockedSet = new Set(
         allBadgesCombined.filter(b => b.unlocked).map(b => `${b.id}_${b.id.startsWith('w_') ? weekStartIso : b.id.startsWith('m_') ? currentYm : 'life'}`)
       );
-      if (knownUnlockedBadgeKeys !== null && sorted.length > 0) {
+      if (knownUnlockedBadgeKeys !== null && sorted.length > 0 && !isParentReadOnly) {
         const newlyEarned = allBadgesCombined.find(b => {
           const key = `${b.id}_${b.id.startsWith('w_') ? weekStartIso : b.id.startsWith('m_') ? currentYm : 'life'}`;
           return b.unlocked && !knownUnlockedBadgeKeys.has(key);
@@ -4886,17 +5257,23 @@
         const surahDisplay = isOff ? '—' : isGeneralMur ? tr.murojaahGeneralLabel : (r.Surah_or_Juz || '—');
         const range = isOff ? '—' : isGeneralMur ? tr.murojaahSessionUnit : r.Tracking_Unit === 'Full Surah' ? tr.modeFullSurahs : `${r.Start_Unit}–${r.End_Unit}`;
         const totalDisplay = isOff ? '0' : isGeneralMur ? `${Math.max(1, Number(r.Total_Amount) || 1)}×` : r.Total_Amount;
-        return `<tr data-edit-row-id="${r.id}" class="hover:bg-slate-50/80 cursor-pointer">
+        const rowAttrs = isParentReadOnly
+          ? `class="hover:bg-slate-50/80"`
+          : `data-edit-row-id="${r.id}" class="hover:bg-slate-50/80 cursor-pointer"`;
+        const actionCell = isParentReadOnly
+          ? ''
+          : `<td class="py-3 px-4 text-right whitespace-nowrap space-x-1">
+              <button type="button" data-edit-id="${r.id}" class="px-2 py-1 rounded-lg text-brand-800 hover:bg-emerald-50 font-extrabold" title="Quick Edit">✎</button>
+              <button type="button" data-del-id="${r.id}" class="px-2 py-1 rounded-lg text-rose-600 hover:bg-rose-50 font-extrabold" title="Delete">✕</button>
+            </td>`;
+        return `<tr ${rowAttrs}>
           <td class="py-3 px-4 font-bold text-slate-900 whitespace-nowrap">${escapeHTML(r.Date)}</td>
           <td class="py-3 px-3"><span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold ${pill}">${escapeHTML(isOff ? statusLabel : r.Category)}</span></td>
           <td class="py-3 px-3 font-bold text-slate-800 max-w-[150px] truncate">${escapeHTML(surahDisplay)}</td>
           <td class="py-3 px-3 text-center font-semibold text-slate-600 whitespace-nowrap">${escapeHTML(range)}</td>
           <td class="py-3 px-3 text-center font-extrabold text-slate-900">${escapeHTML(totalDisplay)}</td>
           <td class="py-3 px-3 text-slate-500 max-w-[140px] truncate">${escapeHTML(r.Notes || '')}</td>
-          <td class="py-3 px-4 text-right whitespace-nowrap space-x-1">
-            <button type="button" data-edit-id="${r.id}" class="px-2 py-1 rounded-lg text-brand-800 hover:bg-emerald-50 font-extrabold" title="Quick Edit">✎</button>
-            <button type="button" data-del-id="${r.id}" class="px-2 py-1 rounded-lg text-rose-600 hover:bg-rose-50 font-extrabold" title="Delete">✕</button>
-          </td>
+          ${actionCell}
         </tr>`;
       }).join('');
     }
@@ -4904,7 +5281,7 @@
     // =======================================================================
     // INITIALIZATION & EVENT WIRING
     // =======================================================================
-    document.addEventListener('DOMContentLoaded', () => {
+    document.addEventListener('DOMContentLoaded', async () => {
       const savedLang = localStorage.getItem(LANG_STORAGE_KEY);
       if (savedLang === 'MY' || savedLang === 'EN') currentLang = savedLang;
 
@@ -4942,9 +5319,50 @@
         syncExamHybridUI();
       });
 
+      // Option 2 & Option 3: Parent Access Share Hub Listeners
+      document.getElementById('btnHomeShareParentAccess').addEventListener('click', openParentAccessModal);
+      document.getElementById('btnCloseParentAccessModal').addEventListener('click', () => document.getElementById('parentAccessShareModal').classList.add('hidden'));
+      document.getElementById('btnParentExitToLogin').addEventListener('click', logoutToLanding);
+
+      document.getElementById('btnCopyParentDirectUrl').addEventListener('click', async () => {
+        const url = document.getElementById('parentDirectShareUrlInput').value;
+        try { await navigator.clipboard.writeText(url); } catch (e) {}
+        showToast(t().parentLinkCopiedToast);
+      });
+
+      document.getElementById('btnShareParentLinkWhatsApp').addEventListener('click', async () => {
+        const url = document.getElementById('parentDirectShareUrlInput').value;
+        const studentName = studentProfile.name || activeWorkspaceDisplayCode;
+        const pinLine = activeWorkspaceParentPin
+          ? `\n🔑 *Kod Pelajar:* ${activeWorkspaceDisplayCode} | *PIN Ibu Bapa:* ${activeWorkspaceParentPin}`
+          : '';
+        const msg = `Assalamu'alaikum Warahmatullahi Wabarakatuh.\n\nBerikut adalah pautan langsung untuk memantau prestasi *Hafazan & Keputusan Peperiksaan* bagi *${studentName}*:\n🔗 ${url}${pinLine}\n\n_Barakallahu fiikum._`;
+        try { await navigator.clipboard.writeText(msg); } catch (e) {}
+        showToast(t().parentInviteCopiedToast);
+      });
+
+      document.getElementById('btnSaveParentPinQuick').addEventListener('click', async () => {
+        if (isParentReadOnly) return;
+        const newParentPin = document.getElementById('parentSharePinInput').value.trim();
+        await update(getWorkspaceAuthRef(activeWorkspaceKey), {
+          displayCode: activeWorkspaceDisplayCode,
+          pin: activeWorkspacePin || '',
+          parentPin: newParentPin
+        });
+        await update(ref(db, `hafazan_tracker/workspaces_index/${activeWorkspaceKey}`), {
+          hasParentPin: Boolean(newParentPin),
+          updatedAt: Date.now()
+        });
+        activeWorkspaceParentPin = newParentPin;
+        openParentAccessModal();
+        showToast(t().parentPinSavedToast);
+      });
+
       // Exam Reports & Parent Slip Listeners
       document.getElementById('btnHomeShareParentReport').addEventListener('click', () => openParentReportSlip(null));
       document.getElementById('btnOpenParentOverallSlip').addEventListener('click', () => openParentReportSlip(null));
+      document.getElementById('slipExamSelector').addEventListener('change', renderParentReportSlipContent);
+      document.getElementById('chkSlipShowOverallProgress').addEventListener('change', renderParentReportSlipContent);
       document.getElementById('btnToggleNewExamForm').addEventListener('click', () => openExamForm(null));
       document.getElementById('btnCloseExamForm').addEventListener('click', () => document.getElementById('examEditorFormCard').classList.add('hidden'));
       document.getElementById('btnCancelExamForm').addEventListener('click', () => document.getElementById('examEditorFormCard').classList.add('hidden'));
@@ -4957,6 +5375,7 @@
           openParentReportSlip(Number(shareBtn.getAttribute('data-share-exam-id')));
           return;
         }
+        if (isParentReadOnly) return;
         const editBtn = e.target.closest('[data-edit-exam-id]');
         if (editBtn) {
           const ex = examReports.find(x => x.id === Number(editBtn.getAttribute('data-edit-exam-id')));
@@ -4998,10 +5417,12 @@
         showToast(t().whatsappCopiedToast);
       });
 
-      // Language Switchers
+      // Language Switchers & Role Tabs
       document.querySelectorAll('.lang-btn').forEach(btn => {
         btn.addEventListener('click', () => setLanguage(btn.getAttribute('data-lang-btn')));
       });
+      document.getElementById('btnRoleStudent').addEventListener('click', () => setLandingSignInRole('STUDENT'));
+      document.getElementById('btnRoleParent').addEventListener('click', () => setLandingSignInRole('PARENT'));
 
       // Landing Sign In & Quick Resume Pills
       renderRecentLogins();
@@ -5090,20 +5511,31 @@
       document.getElementById('btnSubmitAdminCreate').addEventListener('click', async () => {
         const rawCode = document.getElementById('adminNewCodeInput').value.trim();
         const pin = document.getElementById('adminNewPinInput').value.trim();
+        const parentPin = document.getElementById('adminNewParentPinInput').value.trim();
         const name = document.getElementById('adminNewNameInput').value.trim();
         const school = document.getElementById('adminNewSchoolInput').value.trim();
         if (!rawCode) return;
         const key = normalizeCodeKey(rawCode);
         const code = formatDisplayCode(rawCode, key);
         const prof = { name, dob: '', gender: '', school, photoDataUrl: '' };
-        await set(getWorkspaceAuthRef(key), { displayCode: code, pin });
+        await set(getWorkspaceAuthRef(key), { displayCode: code, pin, parentPin });
         await set(getWorkspaceProfileRef(key), prof);
-        await update(fbWorkspacesIndexRef, { [key]: { key, code, hasPin: Boolean(pin), name, school, updatedAt: Date.now() } });
+        await update(fbWorkspacesIndexRef, {
+          [key]: { key, code, hasPin: Boolean(pin), hasParentPin: Boolean(parentPin), name, school, updatedAt: Date.now() }
+        });
         document.getElementById('wsAdminCreateForm').classList.add('hidden');
         showToast(`Created student: ${code}`);
       });
       document.getElementById('adminSearchStudentInput').addEventListener('input', renderAdminDirectory);
-      document.getElementById('wsAdminStudentList').addEventListener('click', e => {
+      document.getElementById('wsAdminStudentList').addEventListener('click', async e => {
+        const copyParLinkBtn = e.target.closest('[data-admin-copy-parent-link]');
+        if (copyParLinkBtn) {
+          const code = copyParLinkBtn.getAttribute('data-admin-copy-parent-link');
+          const url = buildDirectParentShareUrl(code);
+          try { await navigator.clipboard.writeText(url); } catch (err) {}
+          showToast(`Copied parent link for ${code}!`);
+          return;
+        }
         const openBtn = e.target.closest('[data-admin-open]');
         if (openBtn) {
           const key = openBtn.getAttribute('data-admin-open');
@@ -5111,6 +5543,7 @@
           activeWorkspaceKey = key;
           activeWorkspaceDisplayCode = formatDisplayCode(info.code, key);
           isViewingAsAdmin = true;
+          isParentReadOnly = false;
           enterLoggedInShell();
           bindWorkspaceListeners(key);
           return;
@@ -5142,10 +5575,10 @@
       document.getElementById('btnCancelResetPinModal').addEventListener('click', () => document.getElementById('adminResetPinModal').classList.add('hidden'));
       document.getElementById('btnConfirmExecuteResetPin').addEventListener('click', async () => {
         if (!pendingResetPinTarget) return;
-        await update(getWorkspaceAuthRef(pendingResetPinTarget), { pin: '' });
-        await update(ref(db, `hafazan_tracker/workspaces_index/${pendingResetPinTarget}`), { hasPin: false });
+        await update(getWorkspaceAuthRef(pendingResetPinTarget), { pin: '', parentPin: '' });
+        await update(ref(db, `hafazan_tracker/workspaces_index/${pendingResetPinTarget}`), { hasPin: false, hasParentPin: false });
         document.getElementById('adminResetPinModal').classList.add('hidden');
-        showToast('PIN reset!');
+        showToast('PINs reset!');
       });
 
       const closeRemoveStudentModal = () => {
@@ -5232,12 +5665,14 @@
 
       // Profile & Session Modals
       const openProfModal = () => {
+        if (isParentReadOnly) return;
         document.getElementById('profName').value = studentProfile.name || '';
         document.getElementById('profDob').value = studentProfile.dob || '';
         document.getElementById('profGender').value = studentProfile.gender || '';
         document.getElementById('profSchool').value = studentProfile.school || '';
         document.getElementById('profStudentCode').value = activeWorkspaceDisplayCode;
         document.getElementById('profStudentPin').value = activeWorkspacePin || '';
+        document.getElementById('profParentPin').value = activeWorkspaceParentPin || '';
         draftProfilePhotoUrl = studentProfile.photoDataUrl || '';
         const prev = document.getElementById('editPhotoPreviewSquare');
         prev.innerHTML = draftProfilePhotoUrl ? `<img src="${draftProfilePhotoUrl}" class="w-full h-full object-cover" />` : '👤';
@@ -5255,6 +5690,7 @@
         document.getElementById('btnRemoveProfilePhoto').classList.add('hidden');
       });
       document.getElementById('btnSaveProfile').addEventListener('click', async () => {
+        if (isParentReadOnly) return;
         const updated = {
           name: document.getElementById('profName').value.trim(),
           dob: document.getElementById('profDob').value.trim(),
@@ -5263,13 +5699,23 @@
           photoDataUrl: draftProfilePhotoUrl
         };
         const newPin = document.getElementById('profStudentPin').value.trim();
+        const newParentPin = document.getElementById('profParentPin').value.trim();
         await set(getWorkspaceProfileRef(activeWorkspaceKey), updated);
-        await set(getWorkspaceAuthRef(activeWorkspaceKey), { displayCode: activeWorkspaceDisplayCode, pin: newPin });
+        await set(getWorkspaceAuthRef(activeWorkspaceKey), { displayCode: activeWorkspaceDisplayCode, pin: newPin, parentPin: newParentPin });
         await update(fbWorkspacesIndexRef, {
-          [activeWorkspaceKey]: { key: activeWorkspaceKey, code: activeWorkspaceDisplayCode, hasPin: Boolean(newPin), name: updated.name, school: updated.school, updatedAt: Date.now() }
+          [activeWorkspaceKey]: {
+            key: activeWorkspaceKey,
+            code: activeWorkspaceDisplayCode,
+            hasPin: Boolean(newPin),
+            hasParentPin: Boolean(newParentPin),
+            name: updated.name,
+            school: updated.school,
+            updatedAt: Date.now()
+          }
         });
         studentProfile = updated;
         activeWorkspacePin = newPin;
+        activeWorkspaceParentPin = newParentPin;
         document.getElementById('profileEditorModal').classList.add('hidden');
         refreshAllViews();
         showToast('Profile saved!');
@@ -5486,6 +5932,7 @@
       document.getElementById('csvImportInput').addEventListener('change', handleCSVImport);
 
       document.getElementById('historyTableBody').addEventListener('click', async e => {
+        if (isParentReadOnly) return;
         const del = e.target.closest('[data-del-id]');
         if (del) {
           e.stopPropagation();
@@ -5533,6 +5980,7 @@
       document.getElementById('btnSaveQuickEdit').addEventListener('click', saveQuickEditedRow);
 
       document.getElementById('btnClearAllData').addEventListener('click', () => {
+        if (isParentReadOnly) return;
         document.getElementById('clearModalBadge').textContent = `${hafazanRows.length} records will be deleted`;
         document.getElementById('clearConfirmInput').value = '';
         document.getElementById('btnConfirmPermanentClear').disabled = true;
@@ -5545,6 +5993,7 @@
         document.getElementById('btnConfirmPermanentClear').disabled = e.target.value.trim().toUpperCase() !== 'DELETE';
       });
       document.getElementById('btnConfirmPermanentClear').addEventListener('click', async () => {
+        if (isParentReadOnly) return;
         await set(getWorkspaceRowsRef(activeWorkspaceKey), false);
         hafazanRows = [];
         document.getElementById('clearAllModal').classList.add('hidden');
@@ -5552,13 +6001,22 @@
         showToast('All records deleted');
       });
 
-      // Restore Saved Session if Active
+      // Set Language & Check Direct ?parent=StudentCode URL Parameter First (Option 2)
       setLanguage(currentLang);
+      const urlParams = new URLSearchParams(window.location.search);
+      const parentParamCode = urlParams.get('parent');
+      if (parentParamCode) {
+        const opened = await openParentDirectLinkWorkspace(parentParamCode);
+        if (opened) return;
+      }
+
+      // Restore Saved Session if Active
       try {
         const saved = JSON.parse(localStorage.getItem(ACTIVE_WORKSPACE_STORAGE_KEY) || 'null');
         if (saved && !saved.loggedOut && saved.key) {
           activeWorkspaceKey = normalizeCodeKey(saved.key);
           activeWorkspaceDisplayCode = formatDisplayCode(saved.displayCode, activeWorkspaceKey);
+          isParentReadOnly = Boolean(saved.readOnly);
           enterLoggedInShell();
           bindWorkspaceListeners(activeWorkspaceKey);
         }
@@ -5722,13 +6180,18 @@
       document.getElementById('wsAdminStudentList').innerHTML = list.map(i => `
         <div class="arch-card p-4 flex items-center justify-between gap-3">
           <div class="min-w-0">
-            <div class="font-extrabold text-sm text-slate-900">${escapeHTML(i.code)} <span class="text-[11px] font-extrabold text-indigo-700 ml-1">${i.hasPin ? '🔒 PIN' : '🔓 Open'}</span></div>
+            <div class="font-extrabold text-sm text-slate-900">
+              ${escapeHTML(i.code)}
+              <span class="text-[11px] font-extrabold text-indigo-700 ml-1">${i.hasPin ? '🔒 Student PIN' : '🔓 Open'}</span>
+              ${i.hasParentPin ? `<span class="text-[11px] font-extrabold text-amber-800 ml-1">· 👨‍👩‍👦 Parent PIN</span>` : ''}
+            </div>
             <div class="text-xs font-medium text-slate-500 truncate">${escapeHTML(i.name || '—')}${i.school ? ' · ' + escapeHTML(i.school) : ''}</div>
             <div class="text-[11px] font-bold text-emerald-800 mt-1">${i.stats.quranPct}% Al-Quran · ${i.stats.activeDays} active days</div>
           </div>
           <div class="flex flex-wrap justify-end gap-1.5 shrink-0">
+            <button type="button" data-admin-copy-parent-link="${escapeHTML(i.code)}" class="px-2.5 py-1.5 rounded bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-300 text-xs font-extrabold" title="Copy 1-Click Parent Link">🔗 Parent Link</button>
             <button type="button" data-admin-open="${escapeHTML(i.key)}" class="px-3 py-1.5 rounded bg-brand-800 hover:bg-brand-900 text-white text-xs font-extrabold">Open</button>
-            ${i.hasPin ? `<button type="button" data-admin-reset-pin="${escapeHTML(i.key)}" class="px-2.5 py-1.5 rounded bg-amber-50 text-amber-900 border border-amber-300 text-xs font-extrabold">Reset PIN</button>` : ''}
+            ${(i.hasPin || i.hasParentPin) ? `<button type="button" data-admin-reset-pin="${escapeHTML(i.key)}" class="px-2.5 py-1.5 rounded bg-amber-50 text-amber-900 border border-amber-300 text-xs font-extrabold">Reset PINs</button>` : ''}
             <button type="button" data-admin-remove-student="${escapeHTML(i.key)}" class="px-2.5 py-1.5 rounded bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-300 text-xs font-extrabold">${escapeHTML(tr.removeStudentBtn)}</button>
           </div>
         </div>
@@ -5823,6 +6286,7 @@
     }
 
     function handleCSVImport(e) {
+      if (isParentReadOnly) return;
       const f = e.target.files?.[0];
       if (!f) return;
       const r = new FileReader();
