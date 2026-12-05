@@ -131,6 +131,14 @@
       box-shadow: 0 3px 0 #c7d2fe;
     }
 
+    .arch-card-rose {
+      background: #ffffff;
+      border: 1.5px solid #e11d48;
+      border-top-width: 5px;
+      border-radius: 10px;
+      box-shadow: 0 3px 0 #fecdd3;
+    }
+
     /* Smooth transitions */
     .panel-enter {
       animation: fadeSlideUp 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
@@ -147,6 +155,21 @@
       margin: 0;
     }
     input[type="number"] { -moz-appearance: textfield; }
+
+    /* Print Styling for Official Parent Report Slip */
+    @media print {
+      body * { visibility: hidden; }
+      #parentReportSlipModal, #parentReportSlipModal * { visibility: visible; }
+      #parentReportSlipModal {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        background: #ffffff !important;
+        padding: 0 !important;
+      }
+      .no-print { display: none !important; }
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col selection:bg-brand-800 selection:text-white">
@@ -248,7 +271,7 @@
 
     <!-- Footer Credit -->
     <div class="relative z-10 w-full max-w-2xl mx-auto flex items-center justify-between text-xs text-emerald-200/80 pt-4 border-t border-white/15">
-      <span class="font-semibold">© 2026 AnnuarFaiz · v0.73</span>
+      <span class="font-semibold">© 2026 AnnuarFaiz · v0.74</span>
       <span class="font-arabic italic text-sm text-amber-300" data-i18n="landingBlessing">Barakallahu fiikum</span>
     </div>
   </div>
@@ -393,14 +416,14 @@
   </div>
 
   <!-- =======================================================================
-       3. LOGGED-IN APP SHELL (HOME · QUICK LOG · PROGRESS · SHEET)
+       3. LOGGED-IN APP SHELL (HOME · QUICK LOG · EXAMS · PROGRESS · RECORDS)
        ======================================================================= -->
   <div id="appShell" class="hidden flex-1 flex flex-col pb-24 lg:pb-10">
 
-    <!-- Top Application Bar (Standardized to Match Login Page Header Design) -->
+    <!-- Top Application Bar -->
     <header class="islamic-pattern text-white border-b-4 border-amber-400 sticky top-0 z-30 shadow-md">
       <div class="max-w-6xl mx-auto px-3.5 sm:px-6 py-2.5 sm:py-3 flex items-center justify-between gap-2 sm:gap-3">
-        <!-- Brand Standardized with Login Header (Never truncates title) -->
+        <!-- Brand -->
         <div class="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
           <button type="button" data-nav="home" class="flex items-center gap-2.5 sm:gap-3 text-left group min-w-0">
             <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-lg bg-amber-400 text-brand-950 flex items-center justify-center shadow-[0_3px_0_#b45309] shrink-0">
@@ -416,18 +439,21 @@
           </button>
         </div>
 
-        <!-- Desktop Architectural Tab Bar -->
+        <!-- Desktop Architectural Tab Bar (5 Tabs Including Exams) -->
         <nav class="hidden lg:flex items-center gap-1 bg-black/35 p-1 rounded-lg border border-white/20" aria-label="Main Navigation">
-          <button type="button" data-nav="home" class="nav-pill px-4 py-1.5 rounded-md text-xs font-extrabold transition flex items-center gap-2 bg-amber-400 text-brand-950 shadow-xs">
+          <button type="button" data-nav="home" class="nav-pill px-3.5 py-1.5 rounded-md text-xs font-extrabold transition flex items-center gap-1.5 bg-amber-400 text-brand-950 shadow-xs">
             <span>🏠</span> <span data-i18n="navHome">Home</span>
           </button>
-          <button type="button" data-nav="log" class="nav-pill px-4 py-1.5 rounded-md text-xs font-bold transition flex items-center gap-2 text-emerald-100 hover:text-white">
+          <button type="button" data-nav="log" class="nav-pill px-3.5 py-1.5 rounded-md text-xs font-bold transition flex items-center gap-1.5 text-emerald-100 hover:text-white">
             <span>✍️</span> <span data-i18n="navQuickLog">Quick Log</span>
           </button>
-          <button type="button" data-nav="progress" class="nav-pill px-4 py-1.5 rounded-md text-xs font-bold transition flex items-center gap-2 text-emerald-100 hover:text-white">
+          <button type="button" data-nav="exams" class="nav-pill px-3.5 py-1.5 rounded-md text-xs font-bold transition flex items-center gap-1.5 text-emerald-100 hover:text-white">
+            <span>🎓</span> <span data-i18n="navExams">Exams</span>
+          </button>
+          <button type="button" data-nav="progress" class="nav-pill px-3.5 py-1.5 rounded-md text-xs font-bold transition flex items-center gap-1.5 text-emerald-100 hover:text-white">
             <span>📊</span> <span data-i18n="navStats">Progress</span>
           </button>
-          <button type="button" data-nav="history" class="nav-pill px-4 py-1.5 rounded-md text-xs font-bold transition flex items-center gap-2 text-emerald-100 hover:text-white">
+          <button type="button" data-nav="history" class="nav-pill px-3.5 py-1.5 rounded-md text-xs font-bold transition flex items-center gap-1.5 text-emerald-100 hover:text-white">
             <span>📑</span> <span data-i18n="navHistory">Records</span>
           </button>
         </nav>
@@ -475,16 +501,19 @@
               </div>
               <h1 id="homeStudentName" class="text-xl sm:text-2xl font-extrabold tracking-tight truncate">Set Student Profile</h1>
               <p id="homeStudentSchool" class="text-xs sm:text-sm text-emerald-100/85 truncate mt-0.5">Tap Edit Profile to personalize</p>
-              <div class="mt-3 flex items-center gap-3">
+              <div class="mt-3 flex flex-wrap items-center gap-2.5">
                 <button type="button" id="btnHomeEditProfile" class="px-3 py-1 rounded bg-brand-950 hover:bg-black border border-white/25 text-xs font-bold transition">
                   ✏️ <span data-i18n="editProfileBtn">Edit Profile</span>
+                </button>
+                <button type="button" id="btnHomeShareParentReport" class="px-3 py-1 rounded bg-amber-400/20 hover:bg-amber-400/30 border border-amber-400/60 text-amber-200 text-xs font-extrabold transition">
+                  📄 <span data-i18n="parentReportQuickBtn">Parent Report</span>
                 </button>
                 <span id="homeXpLabel" class="text-xs font-extrabold text-amber-300 tracking-wide">0 XP</span>
               </div>
             </div>
           </div>
 
-          <!-- Primary Fast-Log Call to Action Box (Solid Architectural Card, No Blur) -->
+          <!-- Primary Fast-Log Call to Action Box -->
           <div class="bg-brand-950 border-2 border-amber-500/60 rounded-lg p-4 sm:p-5 flex flex-col sm:flex-row lg:flex-col xl:flex-row items-stretch sm:items-center gap-4 shrink-0">
             <div class="pr-2">
               <span class="text-[10px] font-extrabold uppercase tracking-widest text-amber-400 block" id="homeTodayDateLabel">Today</span>
@@ -499,7 +528,7 @@
         </div>
       </div>
 
-      <!-- Quick Action Strip (Distinct Color-Coded Top-Border Tiles) -->
+      <!-- Quick Action Strip -->
       <div class="space-y-2.5">
         <div class="flex items-center justify-between px-0.5">
           <div class="flex items-center gap-1.5">
@@ -530,14 +559,14 @@
             <span class="text-[11px] text-slate-500 font-medium block mt-0.5" data-i18n="qaMurojaahSub">Revision-only session</span>
           </button>
 
-          <button type="button" id="btnQuickActionOffDay"
-            class="arch-card-amber p-4 text-left hover:-translate-y-0.5 active:translate-y-0 transition group cursor-pointer">
+          <button type="button" data-nav="exams"
+            class="arch-card-rose p-4 text-left hover:-translate-y-0.5 active:translate-y-0 transition group cursor-pointer">
             <div class="flex items-center justify-between mb-2.5">
-              <div class="w-8 h-8 rounded bg-amber-100 text-amber-900 border border-amber-300 flex items-center justify-center text-sm font-bold">🌙</div>
-              <span class="text-xs font-extrabold text-amber-700 group-hover:translate-x-0.5 transition-transform">→</span>
+              <div class="w-8 h-8 rounded bg-rose-100 text-rose-900 border border-rose-300 flex items-center justify-center text-sm font-bold">🎓</div>
+              <span class="text-xs font-extrabold text-rose-700 group-hover:translate-x-0.5 transition-transform">→</span>
             </div>
-            <span class="font-extrabold text-sm text-slate-900 block" data-i18n="qaOffTitle">Cuti / Off / Exam</span>
-            <span class="text-[11px] text-slate-500 font-medium block mt-0.5" data-i18n="qaOffSub">Weekend, Cuti, Riadah, or Exam</span>
+            <span class="font-extrabold text-sm text-slate-900 block" data-i18n="qaExamsTitle">Exam &amp; Parent Slip</span>
+            <span id="homeExamQuickSub" class="text-[11px] text-rose-800 font-bold block mt-0.5" data-i18n="qaExamsSub">Results &amp; WhatsApp slip</span>
           </button>
 
           <button type="button" data-nav="progress"
@@ -1071,7 +1100,7 @@
         </div>
       </div>
 
-      <!-- Sticky Floating Submit Bar (Solid High-Contrast Action Dock) -->
+      <!-- Sticky Floating Submit Bar -->
       <div id="stickySaveBar" class="sticky bottom-20 lg:bottom-4 z-20 pt-2">
         <div class="bg-brand-950 text-white p-3.5 sm:px-6 rounded-xl shadow-xl border-2 border-brand-800 border-t-amber-400 flex items-center justify-between gap-4">
           <div class="min-w-0">
@@ -1087,7 +1116,156 @@
     </section>
 
     <!-- ===================================================================
-         SCREEN C: PROGRESS & INSIGHTS (114 SURAHS · 30 JUZ · BADGES · MONTHLY)
+         SCREEN C: EXAM REPORTS & PARENT SHARE SLIP (NEW SECTION)
+         =================================================================== -->
+    <section id="view-exams" class="hidden max-w-6xl w-full mx-auto px-4 sm:px-6 pt-5 sm:pt-7 space-y-6 panel-enter">
+
+      <!-- Top Banner & Quick Parent Share Actions -->
+      <div class="arch-card border-t-4 border-t-rose-600 p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded bg-rose-100 border border-rose-300 text-rose-900 text-[10px] font-extrabold uppercase tracking-wider" data-i18n="examTagOfficial">Official Evaluation</span>
+            <span id="examRecordCountPill" class="px-2.5 py-0.5 rounded bg-slate-100 border border-slate-300 text-slate-700 text-[10px] font-extrabold">0 Exams</span>
+          </div>
+          <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 mt-1" data-i18n="examSectionTitle">Exam Reports &amp; Parent Result Slip</h2>
+          <p class="text-xs text-slate-500 font-medium mt-0.5" data-i18n="examSectionSub">Record Syafawi / Tahriri Hafazan exams and generate an instant report slip to share with parents.</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <button type="button" id="btnOpenParentOverallSlip"
+            class="px-4 py-2.5 rounded-lg bg-brand-800 hover:bg-brand-900 text-white text-xs font-extrabold uppercase tracking-wider shadow-[0_2px_0_#022c22] transition flex items-center gap-1.5">
+            <span>📄</span>
+            <span data-i18n="btnViewFullParentSlip">Generate Parent Slip</span>
+          </button>
+          <button type="button" id="btnToggleNewExamForm"
+            class="px-4 py-2.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold uppercase tracking-wider shadow-[0_2px_0_#9f1239] transition flex items-center gap-1.5">
+            <span>+</span>
+            <span data-i18n="btnAddExamResult">Record Exam Result</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 4 Exam Summary KPIs -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="bg-white border border-slate-300 border-l-4 border-l-rose-600 rounded-lg p-3.5 shadow-[0_2px_0_#cbd5e1]">
+          <span class="text-[10px] font-extrabold uppercase tracking-wider text-rose-800" data-i18n="examKpiTotal">Total Exams</span>
+          <p id="examKpiTotal" class="text-2xl font-extrabold text-slate-900 mt-1">0</p>
+          <span class="text-[11px] text-rose-700 font-bold" data-i18n="examKpiTotalSub">Evaluated sessions</span>
+        </div>
+        <div class="bg-white border border-slate-300 border-l-4 border-l-emerald-600 rounded-lg p-3.5 shadow-[0_2px_0_#cbd5e1]">
+          <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-800" data-i18n="examKpiAvgScore">Average Score</span>
+          <p id="examKpiAvgScore" class="text-2xl font-extrabold text-slate-900 mt-1">—</p>
+          <span id="examKpiAvgGrade" class="text-[11px] text-emerald-700 font-bold">Grade —</span>
+        </div>
+        <div class="bg-white border border-slate-300 border-l-4 border-l-amber-500 rounded-lg p-3.5 shadow-[0_2px_0_#cbd5e1]">
+          <span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-800" data-i18n="examKpiLatest">Latest Result</span>
+          <p id="examKpiLatest" class="text-xl font-extrabold text-slate-900 mt-1 truncate">—</p>
+          <span id="examKpiLatestSub" class="text-[11px] text-amber-700 font-bold truncate">No exam yet</span>
+        </div>
+        <div class="bg-white border border-slate-300 border-l-4 border-l-indigo-600 rounded-lg p-3.5 shadow-[0_2px_0_#cbd5e1]">
+          <span class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-800" data-i18n="examKpiPassRate">Mumtaz / Pass</span>
+          <p id="examKpiPassRate" class="text-2xl font-extrabold text-slate-900 mt-1">0%</p>
+          <span id="examKpiPassSub" class="text-[11px] text-indigo-700 font-bold">0 passed</span>
+        </div>
+      </div>
+
+      <!-- Collapsible Record / Edit Exam Form -->
+      <div id="examEditorFormCard" class="hidden arch-card-rose p-5 sm:p-6 space-y-4 panel-enter">
+        <div class="flex items-center justify-between border-b border-rose-100 pb-3">
+          <h3 id="examFormHeading" class="text-sm font-extrabold uppercase tracking-wider text-rose-900" data-i18n="examFormTitle">Record New Exam Assessment</h3>
+          <button type="button" id="btnCloseExamForm" class="w-7 h-7 rounded bg-slate-100 border border-slate-300 text-slate-700 font-extrabold text-xs">✕</button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+          <div>
+            <label class="block text-xs font-extrabold uppercase text-slate-700 mb-1" data-i18n="lblExamDate">Exam Date *</label>
+            <input type="date" id="examInputDate" class="w-full px-3.5 py-2.5 rounded-lg border-2 border-slate-300 text-sm font-bold bg-slate-50 focus:bg-white focus:border-rose-600 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-extrabold uppercase text-slate-700 mb-1" data-i18n="lblExamTitle">Exam / Assessment Name *</label>
+            <input type="text" id="examInputTitle" data-i18n-ph="phExamTitle" placeholder="e.g., Ujian Syafawi Bulanan / Peperiksaan Akhir"
+              class="w-full px-3.5 py-2.5 rounded-lg border-2 border-slate-300 text-sm font-bold bg-slate-50 focus:bg-white focus:border-rose-600 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-extrabold uppercase text-slate-700 mb-1" data-i18n="lblExamType">Exam Format</label>
+            <select id="examInputType" class="w-full px-3.5 py-2.5 rounded-lg border-2 border-slate-300 text-sm font-bold bg-white focus:border-rose-600 focus:outline-none">
+              <option value="Syafawi (Oral)">Syafawi (Oral Tasmi')</option>
+              <option value="Tahriri (Written)">Tahriri (Written)</option>
+              <option value="Syafawi & Tahriri">Syafawi &amp; Tahriri</option>
+              <option value="Syahadah / Juz Test">Syahadah / Juz Test</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-3.5">
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-extrabold uppercase text-slate-700 mb-1" data-i18n="lblExamScope">Tested Juz / Surah Scope *</label>
+            <input type="text" id="examInputScope" data-i18n-ph="phExamScope" placeholder="e.g., Juz 1–3 (Al-Baqarah & Ali 'Imran) + Juz 30"
+              class="w-full px-3.5 py-2.5 rounded-lg border-2 border-slate-300 text-sm font-bold bg-slate-50 focus:bg-white focus:border-rose-600 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-extrabold uppercase text-slate-700 mb-1" data-i18n="lblExamScore">Total Score (%) *</label>
+            <input type="number" id="examInputScore" min="0" max="100" step="0.5" placeholder="e.g., 92"
+              class="w-full px-3.5 py-2.5 rounded-lg border-2 border-rose-500 bg-rose-50/40 text-sm font-extrabold text-slate-900 focus:bg-white focus:border-rose-700 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-extrabold uppercase text-slate-700 mb-1" data-i18n="lblExamGradePreview">Auto Grade &amp; Status</label>
+            <div id="examGradePreviewBadge" class="w-full px-3.5 py-2.5 rounded-lg bg-slate-900 text-amber-300 text-xs font-extrabold text-center border-2 border-slate-950">
+              Enter Score (0–100)
+            </div>
+          </div>
+        </div>
+
+        <!-- Optional Breakdown Sub-scores (Hafazan Fluency, Tajwid, Fasohah) -->
+        <div class="p-3.5 rounded-lg bg-slate-50 border border-slate-200 space-y-2.5">
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-600 block" data-i18n="lblExamSubScores">Optional Component Marks (For Detailed Parent Report)</span>
+          <div class="grid grid-cols-3 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1" data-i18n="lblSubHafazan">Kelancaran Hafazan</label>
+              <input type="text" id="examSubHafazan" placeholder="e.g., 47 / 50" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs font-bold" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1" data-i18n="lblSubTajwid">Tajwid &amp; Makhraj</label>
+              <input type="text" id="examSubTajwid" placeholder="e.g., 28 / 30" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs font-bold" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1" data-i18n="lblSubFasohah">Fasohah &amp; Adab</label>
+              <input type="text" id="examSubFasohah" placeholder="e.g., 18 / 20" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs font-bold" />
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+          <div>
+            <label class="block text-xs font-extrabold uppercase text-slate-700 mb-1" data-i18n="lblExamExaminer">Examiner / Ustaz Name</label>
+            <input type="text" id="examInputExaminer" data-i18n-ph="phExamExaminer" placeholder="e.g., Ustaz Ahmad / Muallimah"
+              class="w-full px-3.5 py-2.5 rounded-lg border-2 border-slate-300 text-sm font-bold" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-extrabold uppercase text-slate-700 mb-1" data-i18n="lblExamRemarks">Teacher / Ustaz Remarks for Parents</label>
+            <input type="text" id="examInputRemarks" data-i18n-ph="phExamRemarks" placeholder="e.g., Alhamdulillah bacaan sangat lancar, teruskan istiqamah murojaah di rumah."
+              class="w-full px-3.5 py-2.5 rounded-lg border-2 border-slate-300 text-sm font-semibold" />
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-200">
+          <label class="inline-flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer select-none">
+            <input type="checkbox" id="chkAlsoLogExamDayRow" checked class="w-4 h-4 accent-rose-600" />
+            <span data-i18n="chkSyncExamToDailyLog">Also mark this date as "Exam" in Daily Attendance Log</span>
+          </label>
+          <div class="flex gap-2">
+            <button type="button" id="btnCancelExamForm" class="px-4 py-2.5 rounded-lg bg-slate-100 border border-slate-300 text-slate-800 text-xs font-extrabold" data-i18n="cancel">Cancel</button>
+            <button type="button" id="btnSaveExamRecord" class="px-6 py-2.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold uppercase tracking-wider shadow-[0_2px_0_#9f1239]" data-i18n="btnSaveExam">Save Exam Report</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Exam Reports List -->
+      <div id="examReportsList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- ===================================================================
+         SCREEN D: PROGRESS & INSIGHTS (114 SURAHS · 30 JUZ · BADGES · MONTHLY)
          =================================================================== -->
     <section id="view-progress" class="hidden max-w-6xl w-full mx-auto px-4 sm:px-6 pt-5 sm:pt-7 space-y-6 panel-enter">
 
@@ -1211,7 +1389,7 @@
     </section>
 
     <!-- ===================================================================
-         SCREEN D: SHEET & EXPORT (RECORDS TABLE)
+         SCREEN E: SHEET & EXPORT (RECORDS TABLE)
          =================================================================== -->
     <section id="view-history" class="hidden max-w-6xl w-full mx-auto px-4 sm:px-6 pt-5 sm:pt-7 space-y-4 panel-enter">
 
@@ -1284,23 +1462,27 @@
       </div>
     </section>
 
-    <!-- Mobile Sticky Bottom Navigation (Crisp Solid Tab Dock) -->
-    <nav class="lg:hidden fixed bottom-0 inset-x-0 bg-white border-t-2 border-slate-300 z-30 px-2 py-1.5">
-      <div class="max-w-md mx-auto grid grid-cols-4 gap-1">
-        <button type="button" data-nav="home" class="mobile-nav-btn py-2 rounded-lg flex flex-col items-center justify-center gap-1 bg-brand-900 text-white font-extrabold text-[11px]">
-          <span class="text-base leading-none">🏠</span>
+    <!-- Mobile Sticky Bottom Navigation (5 Tabs Including Exams) -->
+    <nav class="lg:hidden fixed bottom-0 inset-x-0 bg-white border-t-2 border-slate-300 z-30 px-1.5 py-1.5">
+      <div class="max-w-lg mx-auto grid grid-cols-5 gap-1">
+        <button type="button" data-nav="home" class="mobile-nav-btn py-2 rounded-lg flex flex-col items-center justify-center gap-0.5 bg-brand-900 text-white font-extrabold text-[10px]">
+          <span class="text-sm leading-none">🏠</span>
           <span data-i18n="navHome">Home</span>
         </button>
-        <button type="button" data-nav="log" class="mobile-nav-btn py-2 rounded-lg flex flex-col items-center justify-center gap-1 text-slate-600 font-bold text-[11px]">
-          <span class="text-base leading-none">✍️</span>
+        <button type="button" data-nav="log" class="mobile-nav-btn py-2 rounded-lg flex flex-col items-center justify-center gap-0.5 text-slate-600 font-bold text-[10px]">
+          <span class="text-sm leading-none">✍️</span>
           <span data-i18n="navQuickLog">Quick Log</span>
         </button>
-        <button type="button" data-nav="progress" class="mobile-nav-btn py-2 rounded-lg flex flex-col items-center justify-center gap-1 text-slate-600 font-bold text-[11px]">
-          <span class="text-base leading-none">📊</span>
+        <button type="button" data-nav="exams" class="mobile-nav-btn py-2 rounded-lg flex flex-col items-center justify-center gap-0.5 text-slate-600 font-bold text-[10px]">
+          <span class="text-sm leading-none">🎓</span>
+          <span data-i18n="navExams">Exams</span>
+        </button>
+        <button type="button" data-nav="progress" class="mobile-nav-btn py-2 rounded-lg flex flex-col items-center justify-center gap-0.5 text-slate-600 font-bold text-[10px]">
+          <span class="text-sm leading-none">📊</span>
           <span data-i18n="navStats">Progress</span>
         </button>
-        <button type="button" data-nav="history" class="mobile-nav-btn py-2 rounded-lg flex flex-col items-center justify-center gap-1 text-slate-600 font-bold text-[11px]">
-          <span class="text-base leading-none">📑</span>
+        <button type="button" data-nav="history" class="mobile-nav-btn py-2 rounded-lg flex flex-col items-center justify-center gap-0.5 text-slate-600 font-bold text-[10px]">
+          <span class="text-sm leading-none">📑</span>
           <span data-i18n="navHistory">Records</span>
         </button>
       </div>
@@ -1310,6 +1492,71 @@
   <!-- =======================================================================
        4. MODALS (SOLID ARCHITECTURAL DIALOGS)
        ======================================================================= -->
+
+  <!-- Official Parent Report Slip & WhatsApp Share Modal -->
+  <div id="parentReportSlipModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-xl rounded-t-xl sm:rounded-xl border-2 border-slate-300 border-t-4 border-t-brand-800 shadow-2xl max-h-[92vh] overflow-y-auto panel-enter">
+      <!-- Top Action Bar (Hidden when printing) -->
+      <div class="no-print px-5 py-3.5 bg-slate-100 border-b border-slate-300 flex items-center justify-between gap-2 sticky top-0 z-10">
+        <span class="text-xs font-extrabold uppercase tracking-wider text-slate-700" data-i18n="parentSlipPreviewLbl">Parent Report Slip Preview</span>
+        <div class="flex items-center gap-1.5">
+          <button type="button" id="btnCopyParentWhatsApp"
+            class="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold flex items-center gap-1.5 transition">
+            <span>💬</span>
+            <span data-i18n="btnCopyWhatsAppMsg">Copy WhatsApp</span>
+          </button>
+          <button type="button" id="btnPrintParentSlip"
+            class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-extrabold flex items-center gap-1 transition">
+            <span>🖨️</span>
+            <span data-i18n="btnPrintSlip">Print / PDF</span>
+          </button>
+          <button type="button" id="btnCloseParentSlipModal" class="w-8 h-8 rounded bg-white border border-slate-300 text-slate-700 font-extrabold">✕</button>
+        </div>
+      </div>
+
+      <!-- Printable / Screenshot-Ready Official Slip Body -->
+      <div id="parentSlipPrintableArea" class="p-6 sm:p-7 space-y-5 bg-white text-slate-900">
+        <!-- Slip Header -->
+        <div class="islamic-pattern rounded-xl p-5 text-white border-2 border-brand-950 border-b-4 border-b-amber-400">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <p class="font-arabic text-lg text-amber-300 leading-none mb-1" lang="ar" dir="rtl">بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيم</p>
+              <h3 class="text-lg sm:text-xl font-extrabold tracking-tight" data-i18n="slipHeaderTitle">Laporan Prestasi &amp; Peperiksaan Hafazan</h3>
+              <p id="slipSchoolSubtitle" class="text-xs text-emerald-100/90 font-semibold mt-0.5">Hafazan Tracker Official Report</p>
+            </div>
+            <div class="px-2.5 py-1 rounded bg-amber-400 text-brand-950 text-[10px] font-extrabold uppercase shrink-0" id="slipGeneratedDate">
+              2026-12-05
+            </div>
+          </div>
+        </div>
+
+        <!-- Student Bio Strip -->
+        <div class="p-4 rounded-lg bg-slate-50 border border-slate-300 grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
+          <div>
+            <span class="text-[10px] font-extrabold uppercase text-slate-500 block" data-i18n="slipStudentNameLbl">Student Name</span>
+            <strong id="slipStudentName" class="text-sm font-extrabold text-slate-900">—</strong>
+          </div>
+          <div>
+            <span class="text-[10px] font-extrabold uppercase text-slate-500 block" data-i18n="slipCurrentSurahLbl">Current Saba Milestone</span>
+            <strong id="slipCurrentMilestone" class="text-sm font-extrabold text-brand-900">—</strong>
+          </div>
+          <div>
+            <span class="text-[10px] font-extrabold uppercase text-slate-500 block" data-i18n="slipQuranMasteryLbl">Al-Quran Mastery</span>
+            <strong id="slipQuranMastery" class="text-sm font-extrabold text-emerald-800">0% (0 / 30 Juz)</strong>
+          </div>
+        </div>
+
+        <!-- Dynamic Exam Details Body -->
+        <div id="slipExamContentBody" class="space-y-4"></div>
+
+        <!-- Overall Hafazan Consistency Footer -->
+        <div class="pt-3 border-t-2 border-dashed border-slate-300 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600 font-semibold">
+          <span id="slipAttendanceSummary">Active Study Days: 0d · Total Saba: 0</span>
+          <span class="font-arabic italic text-brand-900 font-bold">Barakallahu fiikum</span>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- Student Profile & Credentials Drawer Modal -->
   <div id="profileEditorModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 flex items-end sm:items-center justify-center p-0 sm:p-4">
@@ -1425,7 +1672,7 @@
     </div>
   </div>
 
-  <!-- Save Session Confirmation Modal (Includes Duplicate / Same-Day Entry Warning) -->
+  <!-- Save Session Confirmation Modal -->
   <div id="confirmSaveModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white w-full max-w-md rounded-t-xl sm:rounded-xl border-2 border-slate-300 border-t-4 border-t-brand-800 p-6 shadow-2xl space-y-4 panel-enter">
       <div class="flex items-center justify-between">
@@ -1653,7 +1900,6 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js";
     import { getDatabase, ref, set, get, update, remove, onValue } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-database.js";
 
-    // Identical Firebase Realtime Database configuration & paths
     const firebaseConfig = {
       apiKey: "AIzaSyDDtIIY9tnCwUHtzL8xjq0ZeIVKBeK9XDU",
       authDomain: "hafazan-tracker-e31c7.firebaseapp.com",
@@ -1677,6 +1923,7 @@
     const ACTIVE_WORKSPACE_STORAGE_KEY = 'hafazan_active_workspace_v1';
     const RECENT_CODES_KEY = 'hafazan_recent_codes_v2';
     const STORAGE_KEY = 'hafazan_tracker_rows_v4_murojaah';
+    const EXAMS_STORAGE_KEY = 'hafazan_tracker_exams_v1';
     const PROFILE_STORAGE_KEY = 'hafazan_tracker_profile_v4';
     const LANG_STORAGE_KEY = 'hafazan_lang';
 
@@ -1685,6 +1932,7 @@
 
     // Core Data State
     let hafazanRows = [];
+    let examReports = [];
     let studentProfile = { name: '', dob: '', gender: '', school: '', photoDataUrl: '' };
     let draftProfilePhotoUrl = '';
     let currentDayStatus = 'Active';
@@ -1699,6 +1947,11 @@
     let isAdminUnlocked = false;
     let isViewingAsAdmin = false;
     let workspacesIndexCache = {};
+
+    // Exam Editor & Parent Slip State
+    let editingExamId = null;
+    let armedDeleteExamId = null;
+    let currentSlipWhatsAppText = '';
 
     // Category Modes & Selections
     let sabaMode = 'Ayat';
@@ -1860,8 +2113,8 @@
     let mukhtarSurahFilter = 'ALL';
     let selectedMukhtarSurahNums = [];
     let wholeQuranViewFilter = 'STARTED';
-    let homeKpiScope = 'LIFETIME'; // 'LIFETIME' | 'MONTH'
-    let badgeTierFilter = 'WEEKLY'; // 'WEEKLY' | 'MONTHLY' | 'LIFETIME'
+    let homeKpiScope = 'LIFETIME';
+    let badgeTierFilter = 'WEEKLY';
     let knownUnlockedBadgeKeys = null;
     let historyCurrentPage = 1;
     let historyPageSize = 20;
@@ -1922,10 +2175,12 @@
         cancel: 'Cancel',
         navHome: 'Home',
         navQuickLog: 'Quick Log',
+        navExams: 'Exams',
         navStats: 'Progress',
         navHistory: 'Records',
         logTodaySessionBtn: "Log Today's Session",
         editProfileBtn: 'Edit Profile',
+        parentReportQuickBtn: 'Parent Report',
         editProfileTitle: 'Student Profile & Security',
         lblUploadPhotoBtn: '📷 Upload & Crop',
         lblPhotoHint: 'Auto-crops to a square avatar',
@@ -1943,9 +2198,53 @@
         qaStandardSub: 'Saba + Pra Saba + Mukhtar',
         qaMurojaahTitle: 'Murojaah Day',
         qaMurojaahSub: 'Quick general revision tick',
-        qaOffTitle: 'Cuti / Off / Exam',
-        qaOffSub: 'Weekend, Cuti, Riadah, or Exam',
+        qaExamsTitle: 'Exam & Parent Slip',
+        qaExamsSub: 'Results & WhatsApp slip',
         qaQuranTitle: '114 Surahs',
+        // Exam Section Strings
+        examTagOfficial: 'Official Evaluation',
+        examSectionTitle: 'Exam Reports & Parent Result Slip',
+        examSectionSub: 'Record Syafawi / Tahriri Hafazan exams and generate an instant report slip to share with parents.',
+        btnViewFullParentSlip: 'Generate Parent Slip',
+        btnAddExamResult: 'Record Exam Result',
+        examKpiTotal: 'Total Exams',
+        examKpiTotalSub: 'Evaluated sessions',
+        examKpiAvgScore: 'Average Score',
+        examKpiLatest: 'Latest Result',
+        examKpiPassRate: 'Mumtaz / Pass',
+        examFormTitle: 'Record New Exam Assessment',
+        examFormEditTitle: 'Edit Exam Assessment',
+        lblExamDate: 'Exam Date *',
+        lblExamTitle: 'Exam / Assessment Name *',
+        phExamTitle: 'e.g., Ujian Syafawi Bulanan / Peperiksaan Akhir',
+        lblExamType: 'Exam Format',
+        lblExamScope: 'Tested Juz / Surah Scope *',
+        phExamScope: "e.g., Juz 1–3 (Al-Baqarah & Ali 'Imran) + Juz 30",
+        lblExamScore: 'Total Score (%) *',
+        lblExamGradePreview: 'Auto Grade & Status',
+        lblExamSubScores: 'Optional Component Marks (For Detailed Parent Report)',
+        lblSubHafazan: 'Kelancaran Hafazan',
+        lblSubTajwid: 'Tajwid & Makhraj',
+        lblSubFasohah: 'Fasohah & Adab',
+        lblExamExaminer: 'Examiner / Ustaz Name',
+        phExamExaminer: 'e.g., Ustaz Ahmad / Muallimah',
+        lblExamRemarks: 'Teacher / Ustaz Remarks for Parents',
+        phExamRemarks: 'e.g., Alhamdulillah bacaan sangat lancar, teruskan istiqamah murojaah di rumah.',
+        chkSyncExamToDailyLog: 'Also mark this date as "Exam" in Daily Attendance Log',
+        btnSaveExam: 'Save Exam Report',
+        parentSlipPreviewLbl: 'Parent Report Slip Preview',
+        btnCopyWhatsAppMsg: 'Copy WhatsApp',
+        btnPrintSlip: 'Print / PDF',
+        slipHeaderTitle: 'Hafazan Progress & Exam Result Slip',
+        slipStudentNameLbl: 'Student Name',
+        slipCurrentSurahLbl: 'Current Saba Milestone',
+        slipQuranMasteryLbl: 'Al-Quran Mastery',
+        examEmptyStateTitle: 'No Exam Results Recorded Yet',
+        examEmptyStateSub: 'Tap "+ Record Exam Result" above to log Syafawi or Tahriri exam marks and share an official report slip with parents.',
+        examShareSlipBtn: 'Share Parent Slip',
+        examSavedToast: 'Exam report saved & synced!',
+        examDeletedToast: 'Exam report deleted',
+        whatsappCopiedToast: 'Formatted parent report copied for WhatsApp!',
         lblHeroMilestone: 'Current Saba Milestone',
         kpiScopeLifetime: 'Lifetime Totals',
         kpiScopeThisMonth: (moLabel) => `This Month (${moLabel})`,
@@ -2180,10 +2479,12 @@
         cancel: 'Batal',
         navHome: 'Utama',
         navQuickLog: 'Rekod Pantas',
+        navExams: 'Peperiksaan',
         navStats: 'Prestasi',
         navHistory: 'Jadual',
         logTodaySessionBtn: 'Rekod Sesi Hari Ini',
         editProfileBtn: 'Edit Profil',
+        parentReportQuickBtn: 'Laporan Ibu Bapa',
         editProfileTitle: 'Profil & Keselamatan Pelajar',
         lblUploadPhotoBtn: '📷 Muat Naik & Potong',
         lblPhotoHint: 'Dipotong automatik menjadi gambar segi empat',
@@ -2201,9 +2502,53 @@
         qaStandardSub: 'Saba + Pra Saba + Mukhtar',
         qaMurojaahTitle: 'Hari Murojaah',
         qaMurojaahSub: 'Ulang kaji umum pantas',
-        qaOffTitle: 'Cuti / Rehat / Exam',
-        qaOffSub: 'Weekend, Cuti, Riadah, atau Exam',
+        qaExamsTitle: 'Slip Peperiksaan',
+        qaExamsSub: 'Markah & kongsi WhatsApp',
         qaQuranTitle: '114 Surah',
+        // Exam Section Strings (MY)
+        examTagOfficial: 'Penilaian Rasmi',
+        examSectionTitle: 'Laporan Peperiksaan & Slip Keputusan Ibu Bapa',
+        examSectionSub: 'Rekod markah ujian Syafawi / Tahriri dan jana slip rasmi untuk dikongsi terus bersama ibu bapa.',
+        btnViewFullParentSlip: 'Jana Slip Ibu Bapa',
+        btnAddExamResult: 'Rekod Keputusan Exam',
+        examKpiTotal: 'Jumlah Ujian',
+        examKpiTotalSub: 'Sesi dinilai',
+        examKpiAvgScore: 'Purata Markah',
+        examKpiLatest: 'Keputusan Terkini',
+        examKpiPassRate: 'Mumtaz / Lulus',
+        examFormTitle: 'Rekod Penilaian Peperiksaan Baharu',
+        examFormEditTitle: 'Sunting Penilaian Peperiksaan',
+        lblExamDate: 'Tarikh Ujian *',
+        lblExamTitle: 'Nama Peperiksaan / Ujian *',
+        phExamTitle: 'cth., Ujian Syafawi Bulanan / Peperiksaan Akhir Tahun',
+        lblExamType: 'Format Ujian',
+        lblExamScope: 'Sukatan Juzuk / Surah Diuji *',
+        phExamScope: "cth., Juzuk 1–3 (Al-Baqarah & Ali 'Imran) + Juzuk 30",
+        lblExamScore: 'Markah Penuh (%) *',
+        lblExamGradePreview: 'Gred & Status Automatik',
+        lblExamSubScores: 'Pecahan Markah Komponen (Pilihan untuk Slip Ibu Bapa)',
+        lblSubHafazan: 'Kelancaran Hafazan',
+        lblSubTajwid: 'Tajwid & Makhraj',
+        lblSubFasohah: 'Fasohah & Adab',
+        lblExamExaminer: 'Nama Pemeriksa / Ustaz',
+        phExamExaminer: 'cth., Ustaz Ahmad / Muallimah',
+        lblExamRemarks: 'Ulasan Guru / Ustaz kepada Ibu Bapa',
+        phExamRemarks: 'cth., Alhamdulillah bacaan sangat lancar, teruskan istiqamah murojaah di rumah.',
+        chkSyncExamToDailyLog: 'Tandakan tarikh ini sebagai "Exam" dalam Rekod Kehadiran Harian',
+        btnSaveExam: 'Simpan Laporan Ujian',
+        parentSlipPreviewLbl: 'Pratonton Slip Laporan Ibu Bapa',
+        btnCopyWhatsAppMsg: 'Salin WhatsApp',
+        btnPrintSlip: 'Cetak / PDF',
+        slipHeaderTitle: 'Slip Laporan Prestasi & Peperiksaan Hafazan',
+        slipStudentNameLbl: 'Nama Pelajar',
+        slipCurrentSurahLbl: 'Pencapaian Saba Semasa',
+        slipQuranMasteryLbl: 'Penguasaan Al-Quran',
+        examEmptyStateTitle: 'Belum Ada Keputusan Peperiksaan Direkodkan',
+        examEmptyStateSub: 'Tekan "+ Rekod Keputusan Exam" di atas untuk merekodkan markah Syafawi atau Tahriri dan berkongsi slip rasmi bersama ibu bapa.',
+        examShareSlipBtn: 'Kongsi Slip Ibu Bapa',
+        examSavedToast: 'Laporan peperiksaan berjaya disimpan!',
+        examDeletedToast: 'Laporan peperiksaan dipadam',
+        whatsappCopiedToast: 'Mesej laporan ibu bapa disalin untuk WhatsApp!',
         lblHeroMilestone: 'Pencapaian Saba Semasa',
         kpiScopeLifetime: 'Jumlah Keseluruhan',
         kpiScopeThisMonth: (moLabel) => `Bulan Ini (${moLabel})`,
@@ -2435,6 +2780,7 @@
       return fallbackKey === 'luqmanaf' ? DEFAULT_STUDENT_CODE : (fallbackKey || DEFAULT_STUDENT_CODE).toUpperCase();
     }
     function getWorkspaceRowsRef(k) { return ref(db, `hafazan_tracker/workspaces/${k}/rows`); }
+    function getWorkspaceExamsRef(k) { return ref(db, `hafazan_tracker/workspaces/${k}/exams`); }
     function getWorkspaceProfileRef(k) { return ref(db, `hafazan_tracker/workspaces/${k}/profile`); }
     function getWorkspaceAuthRef(k) { return ref(db, `hafazan_tracker/workspaces/${k}/auth`); }
     function rowsArrayToKeyedMap(list) {
@@ -2484,6 +2830,17 @@
       return row;
     }
 
+    function evaluateExamGrade(scoreNum) {
+      const s = Number(scoreNum);
+      if (isNaN(s)) return { grade: '—', predicate: '—', passed: false, badgeCls: 'bg-slate-200 text-slate-700' };
+      if (s >= 90) return { grade: 'A+', predicate: 'Mumtaz Sofi', passed: true, badgeCls: 'bg-emerald-700 text-white' };
+      if (s >= 80) return { grade: 'A', predicate: 'Mumtaz', passed: true, badgeCls: 'bg-emerald-100 text-emerald-950 border border-emerald-400' };
+      if (s >= 70) return { grade: 'B', predicate: 'Jayyid Jiddan', passed: true, badgeCls: 'bg-cyan-100 text-cyan-950 border border-cyan-400' };
+      if (s >= 60) return { grade: 'C', predicate: 'Jayyid', passed: true, badgeCls: 'bg-amber-100 text-amber-950 border border-amber-400' };
+      if (s >= 50) return { grade: 'D', predicate: 'Maqbul', passed: true, badgeCls: 'bg-orange-100 text-orange-950 border border-orange-400' };
+      return { grade: 'F', predicate: 'Rasib (Re-sit)', passed: false, badgeCls: 'bg-rose-100 text-rose-900 border border-rose-400' };
+    }
+
     function showToast(msg) {
       const el = document.getElementById('toastBanner');
       document.getElementById('toastMessage').textContent = msg;
@@ -2507,7 +2864,7 @@
     // =======================================================================
     // FIREBASE SYNC & WORKSPACE AUTHENTICATION
     // =======================================================================
-    let unsubRows = null, unsubProf = null, unsubAuth = null;
+    let unsubRows = null, unsubExams = null, unsubProf = null, unsubAuth = null;
 
     function saveRecentCode(code) {
       try {
@@ -2552,15 +2909,18 @@
 
     function bindWorkspaceListeners(codeKey) {
       if (unsubRows) unsubRows();
+      if (unsubExams) unsubExams();
       if (unsubProf) unsubProf();
       if (unsubAuth) unsubAuth();
 
       const rowsKey = `${STORAGE_KEY}_${codeKey}`;
+      const examsKey = `${EXAMS_STORAGE_KEY}_${codeKey}`;
       const profKey = `${PROFILE_STORAGE_KEY}_${codeKey}`;
       knownUnlockedBadgeKeys = null;
 
       try {
         hafazanRows = JSON.parse(localStorage.getItem(rowsKey) || '[]').map(normalizeRowCuti);
+        examReports = JSON.parse(localStorage.getItem(examsKey) || '[]');
         studentProfile = { name: '', dob: '', gender: '', school: '', photoDataUrl: '', ...JSON.parse(localStorage.getItem(profKey) || '{}') };
       } catch (e) {}
 
@@ -2580,6 +2940,18 @@
         setSyncStatus('connected', 'Cloud Synced');
         refreshAllViews();
       }, () => setSyncStatus('error', 'Sync Error'));
+
+      unsubExams = onValue(getWorkspaceExamsRef(codeKey), (snap) => {
+        if (activeWorkspaceKey !== codeKey) return;
+        const val = snap.val();
+        if (val) {
+          examReports = Array.isArray(val) ? val.filter(Boolean) : Object.values(val).filter(Boolean);
+        } else {
+          examReports = [];
+        }
+        localStorage.setItem(examsKey, JSON.stringify(examReports));
+        refreshAllViews();
+      });
 
       unsubProf = onValue(getWorkspaceProfileRef(codeKey), (snap) => {
         if (activeWorkspaceKey !== codeKey) return;
@@ -2671,11 +3043,13 @@
 
     function logoutToLanding() {
       if (unsubRows) unsubRows();
+      if (unsubExams) unsubExams();
       if (unsubProf) unsubProf();
       if (unsubAuth) unsubAuth();
       isLoggedIn = false;
       isViewingAsAdmin = false;
       hafazanRows = [];
+      examReports = [];
       localStorage.setItem(ACTIVE_WORKSPACE_STORAGE_KEY, JSON.stringify({ loggedOut: true }));
       document.getElementById('sessionAccountModal').classList.add('hidden');
       document.getElementById('appShell').classList.add('hidden');
@@ -2685,31 +3059,33 @@
     }
 
     // =======================================================================
-    // NAVIGATION ROUTER (HOME · QUICK LOG · PROGRESS · RECORDS)
+    // NAVIGATION ROUTER (HOME · QUICK LOG · EXAMS · PROGRESS · RECORDS)
     // =======================================================================
     function switchNav(tab) {
       currentNavTab = tab;
-      ['home', 'log', 'progress', 'history'].forEach(id => {
-        document.getElementById(`view-${id}`).classList.toggle('hidden', id !== tab);
+      ['home', 'log', 'exams', 'progress', 'history'].forEach(id => {
+        const el = document.getElementById(`view-${id}`);
+        if (el) el.classList.toggle('hidden', id !== tab);
       });
 
       // Desktop nav pills
       document.querySelectorAll('.nav-pill').forEach(btn => {
         const active = btn.getAttribute('data-nav') === tab;
         btn.className = active
-          ? 'nav-pill px-4 py-1.5 rounded-md text-xs font-extrabold transition flex items-center gap-2 bg-amber-400 text-brand-950 shadow-xs'
-          : 'nav-pill px-4 py-1.5 rounded-md text-xs font-bold transition flex items-center gap-2 text-emerald-100 hover:text-white';
+          ? 'nav-pill px-3.5 py-1.5 rounded-md text-xs font-extrabold transition flex items-center gap-1.5 bg-amber-400 text-brand-950 shadow-xs'
+          : 'nav-pill px-3.5 py-1.5 rounded-md text-xs font-bold transition flex items-center gap-1.5 text-emerald-100 hover:text-white';
       });
 
       // Mobile nav pills
       document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
         const active = btn.getAttribute('data-nav') === tab;
         btn.className = active
-          ? 'mobile-nav-btn py-2 rounded-lg flex flex-col items-center justify-center gap-1 bg-brand-900 text-white font-extrabold text-[11px]'
-          : 'mobile-nav-btn py-2 rounded-lg flex flex-col items-center justify-center gap-1 text-slate-600 font-bold text-[11px]';
+          ? 'mobile-nav-btn py-2 rounded-lg flex flex-col items-center justify-center gap-0.5 bg-brand-900 text-white font-extrabold text-[10px]'
+          : 'mobile-nav-btn py-2 rounded-lg flex flex-col items-center justify-center gap-0.5 text-slate-600 font-bold text-[10px]';
       });
 
       if (tab === 'log') renderDailyQuestBanner();
+      if (tab === 'exams') renderExamReportsView();
       if (tab === 'progress') renderProgressAnalytics();
       if (tab === 'history') renderHistoryTable();
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -2734,6 +3110,7 @@
       applySmartAutoFill();
       renderHomeDashboard();
       renderDailyQuestBanner();
+      renderExamReportsView();
       renderProgressAnalytics();
       renderHistoryTable();
     }
@@ -2764,7 +3141,20 @@
         weekday: 'short', day: 'numeric', month: 'short'
       });
 
-      // Totals & Memorized Map (Tracks both Lifetime and Current Month accurately)
+      // Quick Exam Sub-label on Home
+      const sortedExams = [...examReports].sort((a, b) => (b.date || '').localeCompare(a.date || '') || b.id - a.id);
+      const homeExamSub = document.getElementById('homeExamQuickSub');
+      if (homeExamSub) {
+        if (sortedExams.length > 0) {
+          const latest = sortedExams[0];
+          const ev = evaluateExamGrade(latest.score);
+          homeExamSub.textContent = `${latest.score}% (${ev.grade}) · ${sortedExams.length} exam${sortedExams.length > 1 ? 's' : ''}`;
+        } else {
+          homeExamSub.textContent = tr.qaExamsSub;
+        }
+      }
+
+      // Totals & Memorized Map
       let totalSaba = 0, totalPra = 0, totalMukhtar = 0, totalMurSessions = 0;
       let monthSaba = 0, monthPra = 0, monthMukhtar = 0, monthMurSessions = 0;
       const activeDates = new Set();
@@ -2789,7 +3179,6 @@
           totalMukhtar += amt;
           if (isCurrentMonth) monthMukhtar += amt;
         } else if (r.Category === 'Murojaah') {
-          // Each Murojaah row = 1 session (or Total_Amount if > 1 via 2x/3x/4x counter)
           const murCnt = Math.max(1, amt);
           totalMurSessions += murCnt;
           if (isCurrentMonth) monthMurSessions += murCnt;
@@ -2820,7 +3209,6 @@
       const quranPct = ((memAyat / 6236) * 100).toFixed(1);
       document.getElementById('homeQuranQuickPct').textContent = `${quranPct}% Al-Quran`;
 
-      // Completed Juz count across all memorized Surahs & Juz (matching Whole Al-Quran & By Juz 30)
       let completedJuzCount = 0;
       for (let j = 1; j <= 30; j++) {
         const [sS, sA, eS, eA] = MUSHAF_JUZ_SURAH_BOUNDS[j];
@@ -2834,7 +3222,7 @@
         if (tot > 0 && mem >= tot) completedJuzCount++;
       }
 
-      // Hasanah XP & Rank (Counts memorized Ayat + Saba units, excluding Murojaah sessions)
+      // Hasanah XP & Rank
       const xp = (memAyat * 10) + (totalSaba * 5);
       let tierIdx = 0;
       HAFAZAN_RANK_TIERS.forEach((tier, i) => {
@@ -2847,7 +3235,6 @@
       document.getElementById('homeRankPillText').textContent = `Lv. ${curTier.level} · ${curTitle}`;
       document.getElementById('homeXpLabel').textContent = `${xp.toLocaleString()} XP`;
 
-      // Update Rank Roadmap Modal state
       window._latestRankState = {
         tierIdx,
         curTier,
@@ -2855,13 +3242,16 @@
         curTitle,
         xp,
         memAyat,
-        completedJuzCount
+        completedJuzCount,
+        quranPct,
+        activeDaysCount: activeDates.size,
+        totalSaba
       };
       if (!document.getElementById('rankRoadmapModal').classList.contains('hidden')) {
         renderRankRoadmapModal();
       }
 
-      // KPIs (Switches cleanly between Lifetime and This Month)
+      // KPIs
       const isMonthScope = homeKpiScope === 'MONTH';
       const dispSaba = isMonthScope ? monthSaba : totalSaba;
       const dispPra = isMonthScope ? monthPra : totalPra;
@@ -2913,7 +3303,7 @@
         document.getElementById('homeNextUpSummary').textContent = currentLang === 'MY' ? 'Mula: Al-Baqarah Ayat 1' : 'Start: Al-Baqarah Ayat 1';
       }
 
-      // Streak calculation (Preserves streak across Weekend, Cuti, Riadah, and Exam)
+      // Streak calculation
       const dateStatusMap = {};
       sorted.forEach(r => { dateStatusMap[r.Date] = r.Day_Status; });
       let streak = 0;
@@ -2960,6 +3350,309 @@
           `;
         }).join('');
       }
+    }
+
+    // =======================================================================
+    // EXAM REPORTS & PARENT RESULT SLIP ENGINE
+    // =======================================================================
+    function updateExamFormGradePreview() {
+      const rawVal = document.getElementById('examInputScore').value;
+      const badge = document.getElementById('examGradePreviewBadge');
+      if (rawVal === '' || isNaN(Number(rawVal))) {
+        badge.className = 'w-full px-3.5 py-2.5 rounded-lg bg-slate-900 text-amber-300 text-xs font-extrabold text-center border-2 border-slate-950';
+        badge.textContent = currentLang === 'MY' ? 'Masukkan Markah (0–100)' : 'Enter Score (0–100)';
+        return;
+      }
+      const ev = evaluateExamGrade(Number(rawVal));
+      badge.className = `w-full px-3.5 py-2.5 rounded-lg text-xs font-extrabold text-center ${ev.badgeCls}`;
+      badge.textContent = `${ev.grade} · ${ev.predicate}`;
+    }
+
+    function openExamForm(examObj = null) {
+      const tr = t();
+      editingExamId = examObj ? examObj.id : null;
+      document.getElementById('examFormHeading').textContent = examObj ? tr.examFormEditTitle : tr.examFormTitle;
+      document.getElementById('examInputDate').value = examObj ? examObj.date : getLocalISO(new Date());
+      document.getElementById('examInputTitle').value = examObj ? (examObj.title || '') : '';
+      document.getElementById('examInputType').value = examObj ? (examObj.examType || 'Syafawi (Oral)') : 'Syafawi (Oral)';
+      document.getElementById('examInputScope').value = examObj ? (examObj.scope || '') : '';
+      document.getElementById('examInputScore').value = examObj && examObj.score != null ? examObj.score : '';
+      document.getElementById('examSubHafazan').value = examObj ? (examObj.subHafazan || '') : '';
+      document.getElementById('examSubTajwid').value = examObj ? (examObj.subTajwid || '') : '';
+      document.getElementById('examSubFasohah').value = examObj ? (examObj.subFasohah || '') : '';
+      document.getElementById('examInputExaminer').value = examObj ? (examObj.examiner || '') : '';
+      document.getElementById('examInputRemarks').value = examObj ? (examObj.remarks || '') : '';
+      document.getElementById('chkAlsoLogExamDayRow').checked = !examObj;
+      updateExamFormGradePreview();
+      document.getElementById('examEditorFormCard').classList.remove('hidden');
+      document.getElementById('examEditorFormCard').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    async function saveExamReportRecord() {
+      const dateVal = document.getElementById('examInputDate').value;
+      const titleVal = document.getElementById('examInputTitle').value.trim();
+      const scopeVal = document.getElementById('examInputScope').value.trim();
+      const rawScore = document.getElementById('examInputScore').value;
+
+      if (!dateVal || !titleVal || !scopeVal || rawScore === '') {
+        showToast(currentLang === 'MY' ? 'Sila isi tarikh, tajuk, sukatan & markah!' : 'Please fill in date, exam name, scope & score!');
+        return;
+      }
+
+      const scoreNum = Math.max(0, Math.min(100, Number(rawScore)));
+      const examId = editingExamId || (Date.now() * 10 + Math.floor(Math.random() * 10));
+      const record = {
+        id: examId,
+        date: dateVal,
+        title: titleVal,
+        examType: document.getElementById('examInputType').value,
+        scope: scopeVal,
+        score: scoreNum,
+        subHafazan: document.getElementById('examSubHafazan').value.trim(),
+        subTajwid: document.getElementById('examSubTajwid').value.trim(),
+        subFasohah: document.getElementById('examSubFasohah').value.trim(),
+        examiner: document.getElementById('examInputExaminer').value.trim(),
+        remarks: document.getElementById('examInputRemarks').value.trim(),
+        updatedAt: Date.now()
+      };
+
+      try {
+        await set(ref(db, `hafazan_tracker/workspaces/${activeWorkspaceKey}/exams/${examId}`), record);
+
+        // Optionally sync an "Exam" attendance row into the main daily table if none exists on that date
+        if (document.getElementById('chkAlsoLogExamDayRow').checked) {
+          const alreadyHasExamRow = hafazanRows.some(r => r.Date === dateVal && r.Day_Status === 'Exam');
+          if (!alreadyHasExamRow) {
+            const ev = evaluateExamGrade(scoreNum);
+            const rowId = Date.now() * 10 + Math.floor(Math.random() * 10);
+            const examRow = {
+              id: rowId,
+              Date: dateVal,
+              Day_Status: 'Exam',
+              Category: '',
+              Surah_or_Juz: '',
+              Tracking_Unit: '',
+              Start_Unit: '',
+              End_Unit: '',
+              Total_Amount: 0,
+              Notes: `${titleVal} (${scoreNum}% · ${ev.grade})`
+            };
+            await set(ref(db, `hafazan_tracker/workspaces/${activeWorkspaceKey}/rows/${rowId}`), examRow);
+          }
+        }
+
+        const idx = examReports.findIndex(x => x.id === examId);
+        if (idx >= 0) examReports[idx] = record; else examReports.push(record);
+        localStorage.setItem(`${EXAMS_STORAGE_KEY}_${activeWorkspaceKey}`, JSON.stringify(examReports));
+
+        document.getElementById('examEditorFormCard').classList.add('hidden');
+        editingExamId = null;
+        refreshAllViews();
+        showToast(t().examSavedToast);
+      } catch (err) {
+        showToast('Error saving exam: ' + (err?.message || ''));
+      }
+    }
+
+    function renderExamReportsView() {
+      const tr = t();
+      const sorted = [...examReports].sort((a, b) => (b.date || '').localeCompare(a.date || '') || b.id - a.id);
+
+      document.getElementById('examRecordCountPill').textContent = `${sorted.length} Exam${sorted.length === 1 ? '' : 's'}`;
+      document.getElementById('examKpiTotal').textContent = sorted.length;
+
+      if (sorted.length > 0) {
+        const avg = sorted.reduce((acc, x) => acc + (Number(x.score) || 0), 0) / sorted.length;
+        const avgEv = evaluateExamGrade(avg);
+        const latest = sorted[0];
+        const latestEv = evaluateExamGrade(latest.score);
+        const passedCount = sorted.filter(x => (Number(x.score) || 0) >= 50).length;
+        const passPct = Math.round((passedCount / sorted.length) * 100);
+
+        document.getElementById('examKpiAvgScore').textContent = `${avg.toFixed(1)}%`;
+        document.getElementById('examKpiAvgGrade').textContent = `${avgEv.grade} · ${avgEv.predicate}`;
+        document.getElementById('examKpiLatest').textContent = `${latest.score}% (${latestEv.grade})`;
+        document.getElementById('examKpiLatestSub').textContent = latest.title;
+        document.getElementById('examKpiPassRate').textContent = `${passPct}%`;
+        document.getElementById('examKpiPassSub').textContent = `${passedCount} / ${sorted.length} passed`;
+      } else {
+        document.getElementById('examKpiAvgScore').textContent = '—';
+        document.getElementById('examKpiAvgGrade').textContent = 'Grade —';
+        document.getElementById('examKpiLatest').textContent = '—';
+        document.getElementById('examKpiLatestSub').textContent = currentLang === 'MY' ? 'Tiada rekod lagi' : 'No exam yet';
+        document.getElementById('examKpiPassRate').textContent = '0%';
+        document.getElementById('examKpiPassSub').textContent = '0 passed';
+      }
+
+      const listEl = document.getElementById('examReportsList');
+      if (!listEl) return;
+
+      if (sorted.length === 0) {
+        listEl.innerHTML = `
+          <div class="col-span-full arch-card p-10 text-center space-y-2">
+            <div class="w-12 h-12 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 flex items-center justify-center text-2xl mx-auto">🎓</div>
+            <h3 class="font-extrabold text-base text-slate-900">${escapeHTML(tr.examEmptyStateTitle)}</h3>
+            <p class="text-xs text-slate-500 max-w-md mx-auto">${escapeHTML(tr.examEmptyStateSub)}</p>
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = sorted.map(ex => {
+        const ev = evaluateExamGrade(ex.score);
+        const subChips = [
+          ex.subHafazan ? `Hafazan: ${ex.subHafazan}` : '',
+          ex.subTajwid ? `Tajwid: ${ex.subTajwid}` : '',
+          ex.subFasohah ? `Fasohah: ${ex.subFasohah}` : ''
+        ].filter(Boolean);
+
+        return `
+          <div class="arch-card border-t-4 border-t-rose-600 p-5 flex flex-col justify-between gap-4">
+            <div class="space-y-3">
+              <div class="flex items-start justify-between gap-3">
+                <div class="min-w-0">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="px-2 py-0.5 rounded bg-slate-100 border border-slate-300 text-slate-700 text-[10px] font-extrabold">${escapeHTML(ex.date)}</span>
+                    <span class="px-2 py-0.5 rounded bg-rose-50 border border-rose-200 text-rose-800 text-[10px] font-extrabold">${escapeHTML(ex.examType || 'Syafawi')}</span>
+                  </div>
+                  <h4 class="font-extrabold text-base text-slate-900 mt-1.5">${escapeHTML(ex.title)}</h4>
+                  <p class="text-xs font-bold text-brand-800 mt-0.5">📖 ${escapeHTML(ex.scope)}</p>
+                </div>
+
+                <div class="text-right shrink-0">
+                  <div class="text-2xl font-extrabold text-slate-900 leading-none">${ex.score}%</div>
+                  <span class="inline-block mt-1 px-2.5 py-0.5 rounded text-[11px] font-extrabold ${ev.badgeCls}">${ev.grade} · ${ev.predicate}</span>
+                </div>
+              </div>
+
+              ${subChips.length > 0 ? `
+                <div class="flex flex-wrap gap-1.5">
+                  ${subChips.map(c => `<span class="px-2.5 py-1 rounded bg-slate-50 border border-slate-200 text-[11px] font-bold text-slate-700">${escapeHTML(c)}</span>`).join('')}
+                </div>
+              ` : ''}
+
+              ${ex.remarks ? `
+                <div class="p-3 rounded-lg bg-amber-50/80 border-l-4 border-amber-400 text-xs text-slate-800 font-medium">
+                  “${escapeHTML(ex.remarks)}”
+                  ${ex.examiner ? `<span class="block text-[10px] font-extrabold text-amber-900 mt-1">— ${escapeHTML(ex.examiner)}</span>` : ''}
+                </div>
+              ` : ex.examiner ? `<p class="text-[11px] font-bold text-slate-500">Examiner: ${escapeHTML(ex.examiner)}</p>` : ''}
+            </div>
+
+            <div class="pt-3 border-t border-slate-200 flex items-center justify-between gap-2">
+              <button type="button" data-share-exam-id="${ex.id}"
+                class="px-3.5 py-1.5 rounded-lg bg-brand-800 hover:bg-brand-900 text-white text-xs font-extrabold flex items-center gap-1.5 transition">
+                <span>📄</span>
+                <span>${escapeHTML(tr.examShareSlipBtn)}</span>
+              </button>
+              <div class="flex items-center gap-1.5">
+                <button type="button" data-edit-exam-id="${ex.id}" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 text-xs font-extrabold">✎ Edit</button>
+                <button type="button" data-del-exam-id="${ex.id}" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-300 text-rose-700 text-xs font-extrabold">✕</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openParentReportSlip(focusExamId = null) {
+      const tr = t();
+      const sortedExams = [...examReports].sort((a, b) => (b.date || '').localeCompare(a.date || '') || b.id - a.id);
+      const selectedExams = focusExamId != null
+        ? sortedExams.filter(x => x.id === focusExamId)
+        : sortedExams.slice(0, 3);
+
+      const studentName = studentProfile.name || activeWorkspaceDisplayCode;
+      const schoolName = studentProfile.school || 'Maahad Tahfiz / Akademi Al-Quran';
+      const todayIso = getLocalISO(new Date());
+      const st = window._latestRankState || { quranPct: '0.0', completedJuzCount: 0, activeDaysCount: 0, totalSaba: 0 };
+      const curMilestoneText = document.getElementById('homeCurrentSurahTitle')?.textContent || '2. Al-Baqarah';
+
+      document.getElementById('slipSchoolSubtitle').textContent = schoolName;
+      document.getElementById('slipGeneratedDate').textContent = todayIso;
+      document.getElementById('slipStudentName').textContent = studentName;
+      document.getElementById('slipCurrentMilestone').textContent = curMilestoneText;
+      document.getElementById('slipQuranMastery').textContent = `${st.quranPct}% (${st.completedJuzCount} / 30 Juz)`;
+      document.getElementById('slipAttendanceSummary').textContent = currentLang === 'MY'
+        ? `Hari Belajar Aktif: ${st.activeDaysCount} hari · Jumlah Saba: ${st.totalSaba}`
+        : `Active Study Days: ${st.activeDaysCount}d · Total Saba: ${st.totalSaba}`;
+
+      const bodyEl = document.getElementById('slipExamContentBody');
+      if (selectedExams.length === 0) {
+        bodyEl.innerHTML = `
+          <div class="p-4 rounded-lg bg-emerald-50 border border-emerald-300 text-xs text-emerald-950 font-semibold leading-relaxed">
+            ${currentLang === 'MY'
+              ? 'Tiada rekod peperiksaan khusus dipilih. Slip ini memaparkan ringkasan kemajuan hafazan semasa pelajar.'
+              : 'No specific exam evaluation recorded yet. This slip summarizes the student’s current Hafazan progress milestone.'}
+          </div>
+        `;
+      } else {
+        bodyEl.innerHTML = selectedExams.map(ex => {
+          const ev = evaluateExamGrade(ex.score);
+          const subRows = [
+            ex.subHafazan ? `<div class="flex justify-between py-1 border-b border-slate-200"><span>Kelancaran Hafazan</span><strong>${escapeHTML(ex.subHafazan)}</strong></div>` : '',
+            ex.subTajwid ? `<div class="flex justify-between py-1 border-b border-slate-200"><span>Tajwid &amp; Makhraj</span><strong>${escapeHTML(ex.subTajwid)}</strong></div>` : '',
+            ex.subFasohah ? `<div class="flex justify-between py-1 border-b border-slate-200"><span>Fasohah &amp; Adab</span><strong>${escapeHTML(ex.subFasohah)}</strong></div>` : ''
+          ].filter(Boolean).join('');
+
+          return `
+            <div class="p-4 rounded-lg border-2 border-slate-300 bg-white space-y-3">
+              <div class="flex items-start justify-between gap-2 border-b border-slate-200 pb-2.5">
+                <div>
+                  <span class="text-[10px] font-extrabold uppercase tracking-wider text-rose-700">${escapeHTML(ex.date)} · ${escapeHTML(ex.examType || 'Syafawi')}</span>
+                  <h4 class="font-extrabold text-base text-slate-900">${escapeHTML(ex.title)}</h4>
+                  <p class="text-xs font-bold text-slate-600">Sukatan: ${escapeHTML(ex.scope)}</p>
+                </div>
+                <div class="text-right">
+                  <span class="text-2xl font-extrabold text-slate-900 block leading-none">${ex.score}%</span>
+                  <span class="inline-block mt-1 px-2 py-0.5 rounded text-[10px] font-extrabold ${ev.badgeCls}">${ev.grade} · ${ev.predicate}</span>
+                </div>
+              </div>
+              ${subRows ? `<div class="text-xs text-slate-700 space-y-0.5">${subRows}</div>` : ''}
+              ${ex.remarks ? `
+                <div class="p-3 rounded bg-amber-50 border-l-4 border-amber-500 text-xs text-slate-800">
+                  <strong class="block text-[10px] uppercase text-amber-900 mb-0.5">${currentLang === 'MY' ? 'Ulasan Ustaz / Pemeriksa:' : 'Examiner Remarks:'}</strong>
+                  ${escapeHTML(ex.remarks)}
+                  ${ex.examiner ? `<span class="block text-[11px] font-bold text-slate-600 mt-1">— ${escapeHTML(ex.examiner)}</span>` : ''}
+                </div>
+              ` : ''}
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Build clean formatted WhatsApp / Telegram message for Parents
+      const lines = [
+        `Assalamu'alaikum Warahmatullahi Wabarakatuh.`,
+        `*LAPORAN PRESTASI & PEPERIKSAAN HAFAZAN*`,
+        `------------------------------------`,
+        `👤 *Pelajar:* ${studentName}`,
+        studentProfile.school ? `🏫 *Institusi:* ${studentProfile.school}` : '',
+        `📖 *Pencapaian Semasa:* ${curMilestoneText}`,
+        `🏆 *Penguasaan Al-Quran:* ${st.quranPct}% (${st.completedJuzCount}/30 Juzuk)`,
+        `📅 *Kehadiran Aktif:* ${st.activeDaysCount} hari`
+      ].filter(Boolean);
+
+      if (selectedExams.length > 0) {
+        lines.push(`------------------------------------`);
+        selectedExams.forEach(ex => {
+          const ev = evaluateExamGrade(ex.score);
+          lines.push(`🎓 *${ex.title}* (${ex.date})`);
+          lines.push(`• Sukatan: ${ex.scope}`);
+          lines.push(`• Markah: *${ex.score}%* — Gred *${ev.grade}* (${ev.predicate})`);
+          if (ex.subHafazan) lines.push(`  - Kelancaran: ${ex.subHafazan}`);
+          if (ex.subTajwid) lines.push(`  - Tajwid: ${ex.subTajwid}`);
+          if (ex.subFasohah) lines.push(`  - Fasohah: ${ex.subFasohah}`);
+          if (ex.remarks) lines.push(`• Ulasan: _"${ex.remarks}"_`);
+          if (ex.examiner) lines.push(`• Pemeriksa: ${ex.examiner}`);
+        });
+      }
+
+      lines.push(`------------------------------------`);
+      lines.push(`Terima kasih atas sokongan & doa ibu bapa. _Barakallahu fiikum._`);
+      currentSlipWhatsAppText = lines.join('\n');
+
+      document.getElementById('parentReportSlipModal').classList.remove('hidden');
     }
 
     function renderRankRoadmapModal() {
@@ -3292,22 +3985,18 @@
     }
 
     function recalculateTotals() {
-      // Saba
       const sS = parseInt(document.getElementById('sabaStart').value, 10) || 0;
       const sE = parseInt(document.getElementById('sabaEnd').value, 10) || 0;
       document.getElementById('sabaTotalBadge').textContent = sE >= sS && sS > 0 ? (sE - sS + 1) : 0;
 
-      // Pra Saba
       const pS = parseInt(document.getElementById('praSabaStart').value, 10) || 0;
       const pE = parseInt(document.getElementById('praSabaEnd').value, 10) || 0;
       document.getElementById('praSabaTotalBadge').textContent = pE >= pS && pS > 0 ? (pE - pS + 1) : 0;
 
-      // Mukhtar Ayat
       const mukAS = parseInt(document.getElementById('mukhtarAyatStart').value, 10) || 0;
       const mukAE = parseInt(document.getElementById('mukhtarAyatEnd').value, 10) || 0;
       document.getElementById('mukhtarAyatTotalBadge').textContent = mukAE >= mukAS && mukAS > 0 ? (mukAE - mukAS + 1) : 0;
 
-      // Page totals
       const syncPg = (jId, sId, eId, bId, hId, tId) => {
         const b = getJuzPageBounds(document.getElementById(jId).value);
         document.getElementById(bId).textContent = `Pages ${b.start}–${b.end}`;
@@ -3421,7 +4110,6 @@
           id: baseId++, Date: dateVal, Day_Status: currentDayStatus, Category: '', Surah_or_Juz: '',
           Tracking_Unit: '', Start_Unit: '', End_Unit: '', Total_Amount: 0, Notes: notes
         });
-        // Option B Hybrid Exam: Also log general Murojaah session if ticked
         if (currentDayStatus === 'Exam' && document.getElementById('chkExamAlsoMurojaah').checked) {
           newRows.push({
             id: baseId++,
@@ -3674,7 +4362,7 @@
 
     function getMondayOfWeekISO(baseDate) {
       const d = new Date(baseDate);
-      const day = d.getDay(); // 0=Sun .. 6=Sat
+      const day = d.getDay();
       const diff = day === 0 ? -6 : 1 - day;
       d.setDate(d.getDate() + diff);
       return getLocalISO(d);
@@ -3692,7 +4380,6 @@
       const weekEndIso = getLocalISO(sunDate);
       const currentYm = todayIso.slice(0, 7);
 
-      // --- 1. WEEKLY METRICS (Resets every Monday) ---
       const weekRows = sorted.filter(r => r.Date >= weekStartIso && r.Date <= weekEndIso);
       const weekActiveDates = new Set(weekRows.filter(r => r.Day_Status === 'Active').map(r => r.Date));
       let weekSabaUnits = 0, weekRevLogs = 0, hasWeekendRev = false;
@@ -3737,7 +4424,6 @@
         }
       ];
 
-      // --- 2. MONTHLY METRICS (Resets on the 1st of every month + historical Earned Nx counter) ---
       const monthStatsMap = {};
       sorted.forEach(r => {
         if (!r.Date || r.Date.length < 7) return;
@@ -3798,7 +4484,6 @@
         }
       ];
 
-      // --- 3. LIFETIME MILESTONES (10 Permanent Trophies) ---
       let completedJuzCount = 0;
       for (let j = 1; j <= 30; j++) {
         const [sS, sA, eS, eA] = MUSHAF_JUZ_SURAH_BOUNDS[j];
@@ -3820,7 +4505,7 @@
       const aliImranMem = surahMemMap[3] || 0;
       const zahrawaynAyat = baqarahMem + aliImranMem;
 
-      const sunnahSurahNums = [18, 36, 55, 56, 67]; // Al-Kahf, Ya-Sin, Ar-Rahman, Al-Waqi'ah, Al-Mulk
+      const sunnahSurahNums = [18, 36, 55, 56, 67];
       const sunnahDoneCount = sunnahSurahNums.filter(n => (surahMemMap[n] || 0) >= ALL_114_SURAHS[n - 1].ayat).length;
 
       let totalMemorizedAyat = 0;
@@ -3899,7 +4584,6 @@
         }
       ];
 
-      // Toast notification if a new badge across any tier just unlocked
       const allBadgesCombined = [...weeklyBadges, ...monthlyBadges, ...lifetimeBadges];
       const currentUnlockedSet = new Set(
         allBadgesCombined.filter(b => b.unlocked).map(b => `${b.id}_${b.id.startsWith('w_') ? weekStartIso : b.id.startsWith('m_') ? currentYm : 'life'}`)
@@ -3915,7 +4599,6 @@
       }
       knownUnlockedBadgeKeys = currentUnlockedSet;
 
-      // Select active tier to render
       const activeList = badgeTierFilter === 'MONTHLY' ? monthlyBadges
         : badgeTierFilter === 'LIFETIME' ? lifetimeBadges
         : weeklyBadges;
@@ -4044,7 +4727,6 @@
             }).join('');
       }
 
-      // 30-day heatmap & best streak calculation (Preserves streak across Weekend, Cuti, Riadah, and Exam)
       const dateStatusMap = {};
       const sabaDates = new Set();
       const murOnlyDates = new Set();
@@ -4070,7 +4752,6 @@
       });
       document.getElementById('insightBestStreakBadge').textContent = `Best: ${bestStreak}d`;
 
-      // Render 3-Tier Achievement Badges (Weekly · Monthly · Lifetime)
       const totalSabaAllTime = sorted
         .filter(r => r.Day_Status === 'Active' && r.Category === 'Saba')
         .reduce((acc, r) => acc + (Number(r.Total_Amount) || 0), 0);
@@ -4093,7 +4774,6 @@
       }
       document.getElementById('heatmapGrid').innerHTML = heatHtml;
 
-      // Monthly Insights
       renderMonthlyStats(sorted);
     }
 
@@ -4150,7 +4830,6 @@
       const q = document.getElementById('historySearch').value.toLowerCase().trim();
       const cat = document.getElementById('historyCategoryFilter').value;
 
-      // Sync month filter options
       const monthSet = new Set(hafazanRows.map(r => r.Date?.slice(0, 7)).filter(Boolean));
       const moSel = document.getElementById('historyMonthFilter');
       const prevMo = moSel.value;
@@ -4261,6 +4940,62 @@
         if (!b) return;
         examHybridMurCount = parseInt(b.getAttribute('data-exam-mur-cnt'), 10) || 1;
         syncExamHybridUI();
+      });
+
+      // Exam Reports & Parent Slip Listeners
+      document.getElementById('btnHomeShareParentReport').addEventListener('click', () => openParentReportSlip(null));
+      document.getElementById('btnOpenParentOverallSlip').addEventListener('click', () => openParentReportSlip(null));
+      document.getElementById('btnToggleNewExamForm').addEventListener('click', () => openExamForm(null));
+      document.getElementById('btnCloseExamForm').addEventListener('click', () => document.getElementById('examEditorFormCard').classList.add('hidden'));
+      document.getElementById('btnCancelExamForm').addEventListener('click', () => document.getElementById('examEditorFormCard').classList.add('hidden'));
+      document.getElementById('examInputScore').addEventListener('input', updateExamFormGradePreview);
+      document.getElementById('btnSaveExamRecord').addEventListener('click', saveExamReportRecord);
+
+      document.getElementById('examReportsList').addEventListener('click', async e => {
+        const shareBtn = e.target.closest('[data-share-exam-id]');
+        if (shareBtn) {
+          openParentReportSlip(Number(shareBtn.getAttribute('data-share-exam-id')));
+          return;
+        }
+        const editBtn = e.target.closest('[data-edit-exam-id]');
+        if (editBtn) {
+          const ex = examReports.find(x => x.id === Number(editBtn.getAttribute('data-edit-exam-id')));
+          if (ex) openExamForm(ex);
+          return;
+        }
+        const delBtn = e.target.closest('[data-del-exam-id]');
+        if (delBtn) {
+          const id = Number(delBtn.getAttribute('data-del-exam-id'));
+          if (armedDeleteExamId !== id) {
+            armedDeleteExamId = id;
+            delBtn.textContent = 'Confirm?';
+            delBtn.className = 'px-2.5 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-extrabold';
+            setTimeout(() => { armedDeleteExamId = null; renderExamReportsView(); }, 3000);
+            return;
+          }
+          armedDeleteExamId = null;
+          await remove(ref(db, `hafazan_tracker/workspaces/${activeWorkspaceKey}/exams/${id}`));
+          examReports = examReports.filter(x => x.id !== id);
+          localStorage.setItem(`${EXAMS_STORAGE_KEY}_${activeWorkspaceKey}`, JSON.stringify(examReports));
+          refreshAllViews();
+          showToast(t().examDeletedToast);
+        }
+      });
+
+      document.getElementById('btnCloseParentSlipModal').addEventListener('click', () => document.getElementById('parentReportSlipModal').classList.add('hidden'));
+      document.getElementById('btnPrintParentSlip').addEventListener('click', () => window.print());
+      document.getElementById('btnCopyParentWhatsApp').addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(currentSlipWhatsAppText);
+        } catch (err) {
+          const ta = document.createElement('textarea');
+          ta.value = currentSlipWhatsAppText;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+        }
+        showToast(t().whatsappCopiedToast);
       });
 
       // Language Switchers
@@ -4413,7 +5148,6 @@
         showToast('PIN reset!');
       });
 
-      // Remove Student Confirmation Modal Listeners
       const closeRemoveStudentModal = () => {
         pendingRemoveStudentTarget = null;
         document.getElementById('removeStudentConfirmInput').value = '';
@@ -4441,6 +5175,7 @@
           delete adminWorkspacesFullCache[targetKey];
           try {
             localStorage.removeItem(`${STORAGE_KEY}_${targetKey}`);
+            localStorage.removeItem(`${EXAMS_STORAGE_KEY}_${targetKey}`);
             localStorage.removeItem(`${PROFILE_STORAGE_KEY}_${targetKey}`);
             let recent = JSON.parse(localStorage.getItem(RECENT_CODES_KEY) || '[]');
             recent = recent.filter(c => normalizeCodeKey(c) !== targetKey);
@@ -4481,12 +5216,8 @@
         setMurojaahDoneMode(true);
         switchNav('log');
       });
-      document.getElementById('btnQuickActionOffDay').addEventListener('click', () => {
-        setDayStatus('Cuti');
-        switchNav('log');
-      });
 
-      // Home KPI Scope Toggle (Lifetime | This Month)
+      // Home KPI Scope Toggle
       document.getElementById('homeKpiScopeToggle').addEventListener('click', e => {
         const b = e.target.closest('[data-kpiscope]');
         if (!b) return;
@@ -4544,10 +5275,8 @@
         showToast('Profile saved!');
       });
 
-      // Square Image Cropper
       initSquareCropper();
 
-      // Session Account Modal
       document.getElementById('btnHeaderSessionMenu').addEventListener('click', () => document.getElementById('sessionAccountModal').classList.remove('hidden'));
       document.getElementById('btnCloseSessionModal').addEventListener('click', () => document.getElementById('sessionAccountModal').classList.add('hidden'));
       document.getElementById('btnLogoutWorkspace').addEventListener('click', logoutToLanding);
@@ -4583,7 +5312,6 @@
       document.getElementById('btnMukhtarModePage').addEventListener('click', () => setMukhtarMode('Page'));
       document.getElementById('btnMukhtarModeSurah').addEventListener('click', () => setMukhtarMode('Full Surah'));
 
-      // Inputs & Steppers
       ['sabaStart', 'sabaEnd', 'praSabaStart', 'praSabaEnd', 'mukhtarAyatStart', 'mukhtarAyatEnd',
        'sabaPageStart', 'sabaPageEnd', 'praSabaPageStart', 'praSabaPageEnd', 'mukhtarPageStart', 'mukhtarPageEnd'].forEach(id => {
         document.getElementById(id).addEventListener('input', () => {
@@ -4656,7 +5384,6 @@
         recalculateTotals();
       });
 
-      // Full Surahs Selection Chips (Mukhtar)
       document.getElementById('mukhtarSurahSearch').addEventListener('input', renderMukhtarSurahChips);
       document.getElementById('btnClearMukhtarSurahs').addEventListener('click', () => { selectedMukhtarSurahNums = []; renderMukhtarSurahChips(); });
       document.querySelectorAll('[data-mfilter]').forEach(b => b.addEventListener('click', () => { mukhtarSurahFilter = b.getAttribute('data-mfilter'); renderMukhtarSurahChips(); }));
@@ -4677,7 +5404,6 @@
         renderMukhtarSurahChips();
       });
 
-      // Surah Picker Modal
       const openSurahModal = target => {
         activeSurahPickerTarget = target;
         surahModalJuzFilter = 'ALL';
@@ -4759,7 +5485,6 @@
       document.getElementById('btnDownloadCSV').addEventListener('click', downloadCSV);
       document.getElementById('csvImportInput').addEventListener('change', handleCSVImport);
 
-      // Quick Edit & Delete Single Row in Records Table
       document.getElementById('historyTableBody').addEventListener('click', async e => {
         const del = e.target.closest('[data-del-id]');
         if (del) {
@@ -4793,7 +5518,6 @@
         }
       });
 
-      // Quick Edit Modal Listeners
       document.getElementById('btnCloseQuickEditModal').addEventListener('click', () => document.getElementById('quickEditRowModal').classList.add('hidden'));
       document.getElementById('btnCancelQuickEdit').addEventListener('click', () => document.getElementById('quickEditRowModal').classList.add('hidden'));
       document.getElementById('quickEditStartUnit').addEventListener('input', updateQuickEditTotalPreview);
@@ -4808,7 +5532,6 @@
       });
       document.getElementById('btnSaveQuickEdit').addEventListener('click', saveQuickEditedRow);
 
-      // Clear All Modal
       document.getElementById('btnClearAllData').addEventListener('click', () => {
         document.getElementById('clearModalBadge').textContent = `${hafazanRows.length} records will be deleted`;
         document.getElementById('clearConfirmInput').value = '';
