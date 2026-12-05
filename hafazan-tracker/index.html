@@ -165,8 +165,20 @@
         left: 0;
         top: 0;
         width: 100%;
+        height: auto !important;
         background: #ffffff !important;
         padding: 0 !important;
+        overflow: visible !important;
+      }
+      #parentReportSlipDialog {
+        max-height: none !important;
+        height: auto !important;
+        overflow: visible !important;
+        border: none !important;
+        box-shadow: none !important;
+      }
+      #parentSlipScrollArea {
+        overflow: visible !important;
       }
       .no-print { display: none !important; }
     }
@@ -1576,24 +1588,25 @@
   </div>
 
   <!-- Official Parent Report Slip & WhatsApp Share Modal -->
-  <div id="parentReportSlipModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-white w-full max-w-xl rounded-t-xl sm:rounded-xl border-2 border-slate-300 border-t-4 border-t-brand-800 shadow-2xl max-h-[92vh] overflow-y-auto panel-enter">
-      <!-- Top Action Bar (Hidden when printing) -->
-      <div class="no-print px-5 py-3.5 bg-slate-100 border-b border-slate-300 space-y-2.5 sticky top-0 z-10">
+  <div id="parentReportSlipModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 flex items-center justify-center p-2.5 sm:p-4 overflow-y-auto">
+    <div id="parentReportSlipDialog" class="bg-white w-full max-w-xl rounded-xl border-2 border-slate-300 border-t-4 border-t-brand-800 shadow-2xl max-h-[88dvh] flex flex-col overflow-hidden my-auto panel-enter">
+      <!-- Top Action Bar (Fixed at top of dialog, never clipped on mobile) -->
+      <div class="no-print px-4 sm:px-5 py-3 bg-slate-100 border-b border-slate-300 space-y-2 shrink-0">
         <div class="flex items-center justify-between gap-2">
-          <span class="text-xs font-extrabold uppercase tracking-wider text-slate-700" data-i18n="parentSlipPreviewLbl">Parent Report Slip Preview</span>
-          <div class="flex items-center gap-1.5">
+          <span class="text-[11px] sm:text-xs font-extrabold uppercase tracking-wider text-slate-700 truncate" data-i18n="parentSlipPreviewLbl">Parent Report Slip Preview</span>
+          <div class="flex items-center gap-1.5 shrink-0">
             <button type="button" id="btnCopyParentWhatsApp"
-              class="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold flex items-center gap-1.5 transition">
+              class="px-2.5 sm:px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold flex items-center gap-1 transition">
               <span>💬</span>
               <span data-i18n="btnCopyWhatsAppMsg">Copy WhatsApp</span>
             </button>
             <button type="button" id="btnPrintParentSlip"
-              class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-extrabold flex items-center gap-1 transition">
+              class="px-2.5 sm:px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-extrabold flex items-center gap-1 transition">
               <span>🖨️</span>
-              <span data-i18n="btnPrintSlip">Print / PDF</span>
+              <span class="hidden sm:inline" data-i18n="btnPrintSlip">Print / PDF</span>
+              <span class="sm:hidden">PDF</span>
             </button>
-            <button type="button" id="btnCloseParentSlipModal" class="w-8 h-8 rounded bg-white border border-slate-300 text-slate-700 font-extrabold">✕</button>
+            <button type="button" id="btnCloseParentSlipModal" class="w-8 h-8 rounded bg-white border border-slate-300 text-slate-700 font-extrabold flex items-center justify-center">✕</button>
           </div>
         </div>
 
@@ -1612,45 +1625,47 @@
         </div>
       </div>
 
-      <!-- Printable / Screenshot-Ready Official Slip Body -->
-      <div id="parentSlipPrintableArea" class="p-6 sm:p-7 space-y-5 bg-white text-slate-900">
-        <!-- Slip Header -->
-        <div class="islamic-pattern rounded-xl p-5 text-white border-2 border-brand-950 border-b-4 border-b-amber-400">
-          <div class="flex items-start justify-between gap-3">
+      <!-- Scrollable Printable / Screenshot-Ready Official Slip Body -->
+      <div id="parentSlipScrollArea" class="flex-1 overflow-y-auto overscroll-contain">
+        <div id="parentSlipPrintableArea" class="p-4 sm:p-7 space-y-4 sm:space-y-5 bg-white text-slate-900">
+          <!-- Slip Header -->
+          <div class="islamic-pattern rounded-xl p-4 sm:p-5 text-white border-2 border-brand-950 border-b-4 border-b-amber-400">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <p class="font-arabic text-base sm:text-lg text-amber-300 leading-none mb-1" lang="ar" dir="rtl">بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيم</p>
+                <h3 class="text-base sm:text-xl font-extrabold tracking-tight" data-i18n="slipHeaderTitle">Laporan Prestasi &amp; Peperiksaan Hafazan</h3>
+                <p id="slipSchoolSubtitle" class="text-xs text-emerald-100/90 font-semibold mt-0.5">Hafazan Tracker Official Report</p>
+              </div>
+              <div class="px-2.5 py-1 rounded bg-amber-400 text-brand-950 text-[10px] font-extrabold uppercase shrink-0" id="slipGeneratedDate">
+                2026-12-05
+              </div>
+            </div>
+          </div>
+
+          <!-- Student Bio Strip (Always shows Student Name; Overall Progress columns toggleable) -->
+          <div id="slipBioGrid" class="p-3.5 sm:p-4 rounded-lg bg-slate-50 border border-slate-300 grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
             <div>
-              <p class="font-arabic text-lg text-amber-300 leading-none mb-1" lang="ar" dir="rtl">بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيم</p>
-              <h3 class="text-lg sm:text-xl font-extrabold tracking-tight" data-i18n="slipHeaderTitle">Laporan Prestasi &amp; Peperiksaan Hafazan</h3>
-              <p id="slipSchoolSubtitle" class="text-xs text-emerald-100/90 font-semibold mt-0.5">Hafazan Tracker Official Report</p>
+              <span class="text-[10px] font-extrabold uppercase text-slate-500 block" data-i18n="slipStudentNameLbl">Student Name</span>
+              <strong id="slipStudentName" class="text-sm font-extrabold text-slate-900">—</strong>
             </div>
-            <div class="px-2.5 py-1 rounded bg-amber-400 text-brand-950 text-[10px] font-extrabold uppercase shrink-0" id="slipGeneratedDate">
-              2026-12-05
+            <div id="slipMilestoneCol">
+              <span class="text-[10px] font-extrabold uppercase text-slate-500 block" data-i18n="slipCurrentSurahLbl">Current Saba Milestone</span>
+              <strong id="slipCurrentMilestone" class="text-sm font-extrabold text-brand-900">—</strong>
+            </div>
+            <div id="slipMasteryCol">
+              <span class="text-[10px] font-extrabold uppercase text-slate-500 block" data-i18n="slipQuranMasteryLbl">Al-Quran Mastery</span>
+              <strong id="slipQuranMastery" class="text-sm font-extrabold text-emerald-800">0% (0 / 30 Juz)</strong>
             </div>
           </div>
-        </div>
 
-        <!-- Student Bio Strip (Always shows Student Name; Overall Progress columns toggleable) -->
-        <div id="slipBioGrid" class="p-4 rounded-lg bg-slate-50 border border-slate-300 grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
-          <div>
-            <span class="text-[10px] font-extrabold uppercase text-slate-500 block" data-i18n="slipStudentNameLbl">Student Name</span>
-            <strong id="slipStudentName" class="text-sm font-extrabold text-slate-900">—</strong>
-          </div>
-          <div id="slipMilestoneCol">
-            <span class="text-[10px] font-extrabold uppercase text-slate-500 block" data-i18n="slipCurrentSurahLbl">Current Saba Milestone</span>
-            <strong id="slipCurrentMilestone" class="text-sm font-extrabold text-brand-900">—</strong>
-          </div>
-          <div id="slipMasteryCol">
-            <span class="text-[10px] font-extrabold uppercase text-slate-500 block" data-i18n="slipQuranMasteryLbl">Al-Quran Mastery</span>
-            <strong id="slipQuranMastery" class="text-sm font-extrabold text-emerald-800">0% (0 / 30 Juz)</strong>
-          </div>
-        </div>
+          <!-- Dynamic Exam Details Body -->
+          <div id="slipExamContentBody" class="space-y-4"></div>
 
-        <!-- Dynamic Exam Details Body -->
-        <div id="slipExamContentBody" class="space-y-4"></div>
-
-        <!-- Overall Hafazan Consistency Footer -->
-        <div class="pt-3 border-t-2 border-dashed border-slate-300 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600 font-semibold">
-          <span id="slipAttendanceSummary">Active Study Days: 0d · Total Saba: 0</span>
-          <span class="font-arabic italic text-brand-900 font-bold">Barakallahu fiikum</span>
+          <!-- Overall Hafazan Consistency Footer -->
+          <div class="pt-3 border-t-2 border-dashed border-slate-300 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600 font-semibold">
+            <span id="slipAttendanceSummary">Active Study Days: 0d · Total Saba: 0</span>
+            <span class="font-arabic italic text-brand-900 font-bold">Barakallahu fiikum</span>
+          </div>
         </div>
       </div>
     </div>
@@ -3934,8 +3949,8 @@
         mileCol.classList.toggle('hidden', !showOverall);
         mastCol.classList.toggle('hidden', !showOverall);
         bioGrid.className = showOverall
-          ? 'p-4 rounded-lg bg-slate-50 border border-slate-300 grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs'
-          : 'p-4 rounded-lg bg-slate-50 border border-slate-300 grid grid-cols-1 text-xs';
+          ? 'p-3.5 sm:p-4 rounded-lg bg-slate-50 border border-slate-300 grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs'
+          : 'p-3.5 sm:p-4 rounded-lg bg-slate-50 border border-slate-300 grid grid-cols-1 text-xs';
       }
 
       const bodyEl = document.getElementById('slipExamContentBody');
@@ -4022,7 +4037,11 @@
         : (sortedExams.length > 0 ? String(sortedExams[0].id) : 'NONE');
       populateParentSlipExamSelector(sortedExams, initialTarget);
       renderParentReportSlipContent();
-      document.getElementById('parentReportSlipModal').classList.remove('hidden');
+      const modalEl = document.getElementById('parentReportSlipModal');
+      modalEl.classList.remove('hidden');
+      modalEl.scrollTop = 0;
+      const scrollArea = document.getElementById('parentSlipScrollArea');
+      if (scrollArea) scrollArea.scrollTop = 0;
     }
 
     function renderRankRoadmapModal() {
@@ -5402,6 +5421,9 @@
       });
 
       document.getElementById('btnCloseParentSlipModal').addEventListener('click', () => document.getElementById('parentReportSlipModal').classList.add('hidden'));
+      document.getElementById('parentReportSlipModal').addEventListener('click', e => {
+        if (e.target.id === 'parentReportSlipModal') document.getElementById('parentReportSlipModal').classList.add('hidden');
+      });
       document.getElementById('btnPrintParentSlip').addEventListener('click', () => window.print());
       document.getElementById('btnCopyParentWhatsApp').addEventListener('click', async () => {
         try {
