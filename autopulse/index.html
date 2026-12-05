@@ -1,1 +1,3418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>AutoPulse MY — Smart Vehicle Cockpit</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230b1120'/%3E%3Cstop offset='100%25' stop-color='%231e293b'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M32 10 L51 18 L47 41 L32 54 L17 41 L13 18 Z' fill='none' stroke='%2310b981' stroke-width='3.5' stroke-linejoin='round'/%3E%3Cpath d='M21 34 H26 L29 25 L35 41 L38 34 H43' fill='none' stroke='%23ffffff' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b1120'/%3E%3Cpath d='M32 10 L51 18 L47 41 L32 54 L17 41 L13 18 Z' fill='none' stroke='%2310b981' stroke-width='3.5' stroke-linejoin='round'/%3E%3Cpath d='M21 34 H26 L29 25 L35 41 L38 34 H43' fill='none' stroke='%23ffffff' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <meta name="theme-color" content="#0b1120" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace']
+          },
+          colors: {
+            brand: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+              900: '#064e3b',
+            },
+            cockpit: {
+              900: '#0b1120',
+              800: '#111827',
+              700: '#1e293b',
+            },
+            fuel: {
+              50: '#fffbeb',
+              100: '#fef3c7',
+              500: '#f59e0b',
+              600: '#d97706',
+            },
+            service: {
+              50: '#f5f3ff',
+              100: '#ede9fe',
+              600: '#6366f1',
+              700: '#4f46e5',
+            },
+            expense: {
+              50: '#fff1f2',
+              100: '#ffe4e6',
+              600: '#e11d48',
+            },
+            reminder: {
+              50: '#f0f9ff',
+              100: '#e0f2fe',
+              600: '#0284c7',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+      background-color: #f4f6f9;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.94) translateY(8px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-pop {
+      animation: popIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes expandDown {
+      0% { opacity: 0; transform: translateY(-6px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    .animate-expand {
+      animation: expandDown 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+</head>
+<body class="text-slate-900 min-h-screen flex flex-col">
+
+  <!-- MODERN GLASS TOP BAR -->
+  <header class="sticky top-0 z-40 bg-white/85 backdrop-blur-xl border-b border-slate-200/70">
+    <div class="max-w-4xl mx-auto px-3.5 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <!-- Vehicle Switcher Pill -->
+      <div class="relative flex-1 max-w-xs sm:max-w-sm">
+        <button id="vehicleDropdownBtn" onclick="toggleVehicleDropdown()" class="w-full flex items-center gap-2.5 bg-slate-100/90 hover:bg-slate-200/70 active:scale-[0.99] transition rounded-2xl px-2.5 py-1.5 text-left border border-slate-200/80">
+          <div id="headerVehicleLogo" class="w-9 h-9 rounded-xl bg-cockpit-900 text-white flex items-center justify-center font-extrabold text-sm shrink-0 shadow-xs">
+          </div>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-1.5">
+              <span id="headerVehicleName" class="font-extrabold text-sm text-slate-900 truncate">Proton S70</span>
+              <span id="headerVehiclePlate" class="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-200/80 text-slate-700 hidden sm:inline">SJS7531</span>
+              <svg class="w-3.5 h-3.5 text-slate-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/></svg>
+            </div>
+            <p id="headerVehicleSub" class="text-[11px] text-slate-500 font-medium truncate">S70 Flagship X · 4,778 km</p>
+          </div>
+        </button>
+
+        <!-- Vehicle Dropdown Menu -->
+        <div id="vehicleDropdownMenu" class="hidden absolute left-0 mt-2 w-72 sm:w-80 bg-white text-slate-800 rounded-2xl shadow-2xl border border-slate-200 overflow-hidden z-50 animate-pop">
+          <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-100 flex items-center justify-between">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Your Garage</span>
+            <button onclick="switchTab('garage'); toggleVehicleDropdown();" class="text-xs font-bold text-brand-600 hover:underline">Manage All</button>
+          </div>
+          <div id="vehicleDropdownList" class="max-h-72 overflow-y-auto divide-y divide-slate-100">
+          </div>
+          <button onclick="openVehicleModal(); toggleVehicleDropdown();" class="w-full py-3 px-4 bg-brand-50 hover:bg-brand-100 text-brand-700 font-bold text-xs flex items-center justify-center gap-1.5 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 4v16m8-8H4"/></svg>
+            Add Vehicle to Garage
+          </button>
+        </div>
+      </div>
+
+      <!-- Right Status & Utilities -->
+      <div class="flex items-center gap-1.5">
+        <div id="cloudSyncPill" title="Cloud Sync Status" class="flex items-center gap-1.5 bg-slate-100 border border-slate-200/80 px-2.5 py-1.5 rounded-xl text-[11px] font-bold text-slate-600">
+          <span id="cloudSyncDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+          <span id="cloudSyncText" class="hidden sm:inline">Connecting</span>
+        </div>
+        <button onclick="toggleSearchBar()" title="Search records" class="p-2.5 rounded-xl bg-slate-100/80 hover:bg-slate-200/70 text-slate-700 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+        </button>
+        <button onclick="exportVehicleData()" title="Export CSV" class="p-2.5 rounded-xl bg-slate-100/80 hover:bg-slate-200/70 text-slate-700 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Collapsible Global Search Bar -->
+    <div id="searchBarContainer" class="hidden bg-white border-t border-slate-200/80 px-3.5 sm:px-6 py-2.5">
+      <div class="max-w-4xl mx-auto flex items-center gap-2">
+        <div class="relative flex-1">
+          <input id="globalSearchInput" type="text" oninput="handleSearch(this.value)" placeholder="Search stations, services, odometer, notes..." class="w-full bg-slate-100 text-slate-800 placeholder-slate-400 text-sm rounded-xl pl-9 pr-8 py-2 border border-slate-200 focus:outline-none focus:border-brand-600" />
+          <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+          <button onclick="clearSearch()" class="absolute right-2.5 top-2 text-slate-400 hover:text-slate-700 text-xs font-bold">✕</button>
+        </div>
+        <select id="categoryFilterSelect" onchange="handleCategoryFilter(this.value)" class="bg-slate-100 text-slate-700 text-xs sm:text-sm font-semibold rounded-xl px-3 py-2 border border-slate-200 focus:outline-none">
+          <option value="ALL">All Types</option>
+          <option value="refueling">Refueling</option>
+          <option value="service">Service</option>
+          <option value="expense">Expense</option>
+          <option value="route">Route</option>
+          <option value="reading">Reading</option>
+        </select>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT CONTAINER -->
+  <main class="flex-1 max-w-4xl w-full mx-auto pb-28">
+
+    <!-- ==================== VIEW 1: SMART COCKPIT (HOME) ==================== -->
+    <section id="view-cockpit" class="px-3.5 sm:px-6 pt-4 space-y-4">
+      <div id="cockpitContentArea" class="space-y-4">
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: LOGBOOK (ACTIVITY FEED) ==================== -->
+    <section id="view-history" class="hidden px-3.5 sm:px-6 pt-4 space-y-3">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-extrabold text-slate-900">Activity Logbook</h2>
+          <p class="text-xs text-slate-500">Tap <span class="font-bold text-fuel-600">👁️</span> on any refuel for trip telemetry</p>
+        </div>
+        <div class="flex gap-1.5 overflow-x-auto no-scrollbar">
+          <button onclick="setQuickCategory('ALL')" data-qcat="ALL" class="qcat-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-cockpit-900 text-white transition">All</button>
+          <button onclick="setQuickCategory('refueling')" data-qcat="refueling" class="qcat-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200 transition">Fuel</button>
+          <button onclick="setQuickCategory('service')" data-qcat="service" class="qcat-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200 transition">Service</button>
+          <button onclick="setQuickCategory('expense')" data-qcat="expense" class="qcat-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200 transition">Expense</button>
+        </div>
+      </div>
+
+      <div id="timelineContainer" class="space-y-2.5">
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: INSIGHTS & ANALYTICS ==================== -->
+    <section id="view-reports" class="hidden">
+      <!-- Modern Pill Sub-Tabs -->
+      <div class="sticky top-16 z-30 bg-[#f4f6f9]/95 backdrop-blur-md px-3.5 sm:px-6 pt-3 pb-2">
+        <div class="bg-slate-200/80 p-1 rounded-2xl flex items-center justify-between gap-1">
+          <button onclick="switchReportTab('general')" data-rtab="general" class="rtab-btn flex-1 py-2 rounded-xl text-xs font-extrabold bg-white text-slate-900 shadow-xs transition">Overview</button>
+          <button onclick="switchReportTab('refueling')" data-rtab="refueling" class="rtab-btn flex-1 py-2 rounded-xl text-xs font-bold text-slate-500 hover:text-slate-800 transition">Fuel</button>
+          <button onclick="switchReportTab('service')" data-rtab="service" class="rtab-btn flex-1 py-2 rounded-xl text-xs font-bold text-slate-500 hover:text-slate-800 transition">Service</button>
+          <button onclick="switchReportTab('expense')" data-rtab="expense" class="rtab-btn flex-1 py-2 rounded-xl text-xs font-bold text-slate-500 hover:text-slate-800 transition">Expenses</button>
+        </div>
+      </div>
+
+      <div class="px-3.5 sm:px-6 pt-2 space-y-4">
+        <!-- Period Selector Strip -->
+        <div class="bg-white rounded-2xl px-4 py-2.5 shadow-2xs border border-slate-200/70 flex items-center justify-between gap-2">
+          <span id="reportDateRangeLabel" class="text-xs font-bold text-slate-600">14 entries</span>
+          <select id="reportPeriodSelect" onchange="renderReports()" class="text-xs font-extrabold text-brand-700 bg-brand-50 px-3 py-1.5 rounded-xl border border-brand-200/70 focus:outline-none shrink-0">
+            <option value="ALL">All Time</option>
+            <option value="90D">Last 90 Days</option>
+            <option value="30D">Last 30 Days</option>
+          </select>
+        </div>
+
+        <div id="reportContentArea" class="space-y-4">
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: INTERACTIVE MAP (OSM) ==================== -->
+    <section id="view-map" class="hidden px-3.5 sm:px-6 pt-4 space-y-4">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <h2 class="text-lg font-extrabold text-slate-900">Pit Stops & Journey Map</h2>
+          <p class="text-xs text-slate-500">OpenStreetMap · Pinch or drag to explore</p>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button onclick="filterMapPins('ALL')" data-mfilter="ALL" class="map-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-cockpit-900 text-white transition">All</button>
+          <button onclick="filterMapPins('refueling')" data-mfilter="refueling" class="map-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200 transition">Fuel</button>
+          <button onclick="filterMapPins('service')" data-mfilter="service" class="map-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200 transition">Service</button>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-3xl p-2 shadow-sm border border-slate-200/80 overflow-hidden">
+        <div id="vehicleMapCanvas" class="w-full h-80 sm:h-96 rounded-2xl bg-slate-100"></div>
+      </div>
+
+      <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200/80">
+        <div class="flex items-center justify-between mb-2.5">
+          <h3 class="font-extrabold text-sm text-slate-800">Geocoded Locations</h3>
+          <span id="mapLocationCount" class="text-xs font-bold text-slate-400">0 pins</span>
+        </div>
+        <div id="mapLocationsList" class="divide-y divide-slate-100">
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 5: CARE, REMINDERS & GARAGE ==================== -->
+    <section id="view-garage" class="hidden px-3.5 sm:px-6 pt-4 space-y-5">
+      <!-- Reminders Section -->
+      <div class="space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-lg font-extrabold text-slate-900">Care & Reminders</h2>
+            <p class="text-xs text-slate-500">Tap any reminder to edit · Categorized alerts</p>
+          </div>
+          <button onclick="openEntryModal('reminder')" class="bg-reminder-600 hover:bg-sky-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-xs flex items-center gap-1.5 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 4v16m8-8H4"/></svg>
+            New Alert
+          </button>
+        </div>
+
+        <div id="remindersListContainer" class="space-y-4">
+        </div>
+      </div>
+
+      <!-- Editable Safety Checklist -->
+      <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200/80">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+            </div>
+            <div>
+              <h3 class="font-extrabold text-sm text-slate-800">Pre-Trip Safety Checklist</h3>
+              <p id="checklistProgressText" class="text-xs text-slate-500">0 of 5 items verified</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="openAddChecklistModal()" class="text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 px-2.5 py-1.5 rounded-xl transition">+ Item</button>
+            <button onclick="resetChecklist()" class="text-xs font-bold text-slate-500 hover:text-slate-800">Reset</button>
+          </div>
+        </div>
+        <div id="checklistItemsContainer" class="divide-y divide-slate-100">
+        </div>
+      </div>
+
+      <!-- Garage & Vehicle Specs -->
+      <div class="space-y-3 pt-2">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-lg font-extrabold text-slate-900">My Garage</h2>
+            <p class="text-xs text-slate-500">Switch active vehicle or edit vehicle details</p>
+          </div>
+          <button onclick="openVehicleModal()" class="bg-cockpit-900 hover:bg-slate-800 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-xs flex items-center gap-1.5 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 4v16m8-8H4"/></svg>
+            Add Vehicle
+          </button>
+        </div>
+
+        <div id="garageListContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        </div>
+
+        <div id="activeVehicleSpecCard" class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-slate-200/80">
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- SPEED DIAL BACKDROP & CENTERED QUICK-LOG SHEET -->
+  <div id="speedDialBackdrop" onclick="toggleSpeedDial(false)" class="hidden fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-40 transition-opacity"></div>
+
+  <div id="speedDialMenu" class="hidden fixed bottom-24 inset-x-0 mx-auto z-50 w-72 px-2">
+    <div class="relative bg-cockpit-900 text-white rounded-3xl shadow-2xl border border-slate-700/80 p-3 space-y-1.5 animate-pop">
+      <p class="text-[10px] font-extrabold uppercase tracking-widest text-slate-400 px-3 pt-1">Quick Log Action</p>
+      <div class="grid grid-cols-2 gap-1.5">
+        <button onclick="openEntryModal('refueling')" class="flex flex-col items-start gap-2 p-3 rounded-2xl bg-slate-800/90 hover:bg-slate-800 border border-slate-700/70 transition text-left">
+          <span class="w-8 h-8 rounded-xl bg-fuel-500 text-white flex items-center justify-center shadow-sm">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+          </span>
+          <span class="font-bold text-xs text-white">Refueling</span>
+        </button>
+        <button onclick="openEntryModal('service')" class="flex flex-col items-start gap-2 p-3 rounded-2xl bg-slate-800/90 hover:bg-slate-800 border border-slate-700/70 transition text-left">
+          <span class="w-8 h-8 rounded-xl bg-service-600 text-white flex items-center justify-center shadow-sm">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          </span>
+          <span class="font-bold text-xs text-white">Service</span>
+        </button>
+        <button onclick="openEntryModal('expense')" class="flex flex-col items-start gap-2 p-3 rounded-2xl bg-slate-800/90 hover:bg-slate-800 border border-slate-700/70 transition text-left">
+          <span class="w-8 h-8 rounded-xl bg-expense-600 text-white flex items-center justify-center shadow-sm">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
+          </span>
+          <span class="font-bold text-xs text-white">Expense</span>
+        </button>
+        <button onclick="openEntryModal('reminder')" class="flex flex-col items-start gap-2 p-3 rounded-2xl bg-slate-800/90 hover:bg-slate-800 border border-slate-700/70 transition text-left">
+          <span class="w-8 h-8 rounded-xl bg-reminder-600 text-white flex items-center justify-center shadow-sm">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          </span>
+          <span class="font-bold text-xs text-white">Reminder</span>
+        </button>
+      </div>
+      <div class="grid grid-cols-2 gap-1.5 pt-0.5">
+        <button onclick="openEntryModal('route')" class="flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-800/60 hover:bg-slate-800 text-xs font-semibold text-slate-200 transition">
+          <span class="w-2 h-2 rounded-full bg-teal-400"></span> Log Trip
+        </button>
+        <button onclick="openEntryModal('reading')" class="flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-800/60 hover:bg-slate-800 text-xs font-semibold text-slate-200 transition">
+          <span class="w-2 h-2 rounded-full bg-pink-400"></span> Odometer
+        </button>
+      </div>
+      <div class="w-3.5 h-3.5 bg-cockpit-900 rotate-45 absolute -bottom-1.5 left-1/2 -translate-x-1/2 border-r border-b border-slate-700/80"></div>
+    </div>
+  </div>
+
+  <!-- MODERN FLOATING DOCK NAVIGATION -->
+  <nav class="fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-xl border-t border-slate-200/80 shadow-[0_-6px_24px_rgba(15,23,42,0.06)]">
+    <div class="max-w-4xl mx-auto px-1 sm:px-3 h-16 flex items-center justify-around relative">
+      <button onclick="switchTab('cockpit')" data-nav="cockpit" class="nav-btn flex flex-col items-center justify-center w-14 sm:w-16 py-1 rounded-2xl text-brand-600 transition">
+        <div class="nav-pill px-2.5 sm:px-3.5 py-1 rounded-xl bg-brand-50 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+        </div>
+        <span class="text-[10px] sm:text-[11px] font-extrabold mt-0.5">Cockpit</span>
+      </button>
+
+      <button onclick="switchTab('history')" data-nav="history" class="nav-btn flex flex-col items-center justify-center w-14 sm:w-16 py-1 rounded-2xl text-slate-500 hover:text-slate-800 transition">
+        <div class="nav-pill px-2.5 sm:px-3.5 py-1 rounded-xl transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+        </div>
+        <span class="text-[10px] sm:text-[11px] font-semibold mt-0.5">Logbook</span>
+      </button>
+
+      <!-- Center Quick-Action Button -->
+      <div class="relative -top-3">
+        <button id="fabButton" onclick="toggleSpeedDial()" class="w-14 h-14 rounded-2xl bg-cockpit-900 hover:bg-slate-800 active:scale-95 text-white shadow-lg shadow-slate-900/30 flex items-center justify-center transition-transform duration-200 border border-slate-700">
+          <svg id="fabIcon" class="w-7 h-7 text-brand-400 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
+        </button>
+      </div>
+
+      <button onclick="switchTab('reports')" data-nav="reports" class="nav-btn flex flex-col items-center justify-center w-14 sm:w-16 py-1 rounded-2xl text-slate-500 hover:text-slate-800 transition">
+        <div class="nav-pill px-2.5 sm:px-3.5 py-1 rounded-xl transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z"/></svg>
+        </div>
+        <span class="text-[10px] sm:text-[11px] font-semibold mt-0.5">Insights</span>
+      </button>
+
+      <button onclick="switchTab('map')" data-nav="map" class="nav-btn flex flex-col items-center justify-center w-14 sm:w-16 py-1 rounded-2xl text-slate-500 hover:text-slate-800 transition">
+        <div class="nav-pill px-2.5 sm:px-3.5 py-1 rounded-xl transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/></svg>
+        </div>
+        <span class="text-[10px] sm:text-[11px] font-semibold mt-0.5">Map</span>
+      </button>
+
+      <button onclick="switchTab('garage')" data-nav="garage" class="nav-btn flex flex-col items-center justify-center w-14 sm:w-16 py-1 rounded-2xl text-slate-500 hover:text-slate-800 transition relative">
+        <div class="nav-pill px-2.5 sm:px-3.5 py-1 rounded-xl transition relative">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
+          <span id="reminderBadge" class="hidden absolute top-0.5 right-1.5 w-2 h-2 rounded-full bg-rose-500"></span>
+        </div>
+        <span class="text-[10px] sm:text-[11px] font-semibold mt-0.5">Care</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==================== ENTRY & REMINDER MODAL ==================== -->
+  <div id="entryModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-end sm:items-center justify-center">
+    <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden max-h-[92vh] flex flex-col animate-pop">
+      <div id="entryModalHeader" class="px-5 py-4 bg-cockpit-900 text-white flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-3">
+          <button onclick="closeEntryModal()" class="p-1.5 rounded-xl hover:bg-white/10 transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"/></svg>
+          </button>
+          <h3 id="entryModalTitle" class="font-extrabold text-base">Refueling</h3>
+        </div>
+        <button id="deleteEntryBtn" onclick="deleteCurrentEntry()" class="hidden p-2 rounded-xl hover:bg-white/10 text-rose-300 transition" title="Delete">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+        </button>
+      </div>
+
+      <form id="entryForm" onsubmit="saveEntryForm(event)" class="p-5 overflow-y-auto space-y-4 flex-1">
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== VEHICLE ADD / EDIT MODAL ==================== -->
+  <div id="vehicleModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-end sm:items-center justify-center">
+    <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden max-h-[92vh] flex flex-col animate-pop">
+      <div class="px-5 py-4 bg-cockpit-900 text-white flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-3">
+          <button onclick="closeVehicleModal()" class="p-1.5 rounded-xl hover:bg-white/10 transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"/></svg>
+          </button>
+          <h3 id="vehicleModalTitle" class="font-extrabold text-base">Vehicle Profile</h3>
+        </div>
+        <button id="deleteVehicleBtn" onclick="deleteCurrentVehicle()" class="hidden p-2 rounded-xl hover:bg-white/10 text-rose-300 transition" title="Delete Vehicle">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+        </button>
+      </div>
+
+      <form id="vehicleForm" onsubmit="saveVehicleForm(event)" class="p-5 overflow-y-auto space-y-4 flex-1">
+        <input type="hidden" id="vId" />
+        <div>
+          <label class="block text-xs font-bold text-slate-500 mb-1">Vehicle Name *</label>
+          <input type="text" id="vName" required placeholder="e.g. Proton S70" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-bold focus:outline-none focus:border-brand-600" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-500 mb-1">Manufacturer *</label>
+            <select id="vMake" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-bold focus:outline-none focus:border-brand-600">
+              <option value="Proton">Proton</option>
+              <option value="Perodua">Perodua</option>
+              <option value="Mitsubishi">Mitsubishi</option>
+              <option value="Modenas">Modenas</option>
+              <option value="Honda">Honda</option>
+              <option value="Toyota">Toyota</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-500 mb-1">Model / Trim *</label>
+            <input type="text" id="vModel" required placeholder="S70 Flagship X" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-bold focus:outline-none focus:border-brand-600" />
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-500 mb-1">Plate No.</label>
+            <input type="text" id="vPlate" placeholder="SJS7531" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm font-bold uppercase focus:outline-none focus:border-brand-600" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-500 mb-1">Tank (L)</label>
+            <input type="number" step="0.1" id="vCapacity" placeholder="50.0" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm font-bold focus:outline-none focus:border-brand-600" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-500 mb-1">Year</label>
+            <input type="number" id="vYear" placeholder="2026" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm font-bold focus:outline-none focus:border-brand-600" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-500 mb-1">VIN / Chassis No.</label>
+            <input type="text" id="vVin" placeholder="Optional" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-brand-600" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-500 mb-1">Registration ID</label>
+            <input type="text" id="vRegId" placeholder="Optional" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-brand-600" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-500 mb-1">Purchase Price (MYR)</label>
+            <input type="number" step="0.01" id="vPurchasePrice" placeholder="0.00" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-brand-600" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-500 mb-1">Sale Price (MYR)</label>
+            <input type="number" step="0.01" id="vSalePrice" placeholder="0.00" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-brand-600" />
+          </div>
+        </div>
+        <div class="pt-2">
+          <button type="submit" class="w-full py-3.5 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white font-extrabold text-sm tracking-wide shadow-md transition">
+            SAVE VEHICLE
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- CHECKLIST ITEM MODAL -->
+  <div id="checklistModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-end sm:items-center justify-center">
+    <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden animate-pop">
+      <div class="px-5 py-4 bg-blue-600 text-white flex items-center justify-between">
+        <h3 id="checklistModalTitle" class="font-extrabold text-base">Edit Checklist Item</h3>
+        <button onclick="closeChecklistModal()" class="p-1.5 rounded-xl hover:bg-white/15 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form onsubmit="saveChecklistItemForm(event)" class="p-5 space-y-4">
+        <input type="hidden" id="chkEditId" />
+        <div>
+          <label class="block text-xs font-bold text-slate-500 mb-1">Inspection Task / Item *</label>
+          <input type="text" id="chkEditLabel" required placeholder="e.g. Engine oil level & coolant check" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-bold focus:outline-none focus:border-blue-600" />
+        </div>
+        <button type="submit" class="w-full py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs tracking-wide shadow-md transition">SAVE ITEM</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toastNotification" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-cockpit-900 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-2xl shadow-xl border border-slate-700 flex items-center gap-2 animate-pop">
+    <span class="w-2 h-2 rounded-full bg-brand-400"></span>
+    <span id="toastMessage">Saved successfully</span>
+  </div>
+
+  <!-- FIREBASE REAL-TIME CLOUD SYNC -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'autopulse-my-default';
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let isSeedingCloud = false;
+
+    function updateCloudBadge(status, label) {
+      const dot = document.getElementById('cloudSyncDot');
+      const txt = document.getElementById('cloudSyncText');
+      if (!dot || !txt) return;
+      txt.textContent = label;
+      if (status === 'synced') {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+      } else if (status === 'syncing') {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-slate-400';
+      }
+    }
+
+    window.cloudSync = {
+      saveVehicle: async (vehicle) => {
+        if (!db || !currentUser) return;
+        updateCloudBadge('syncing', 'Syncing...');
+        try {
+          await setDoc(doc(db, 'artifacts', appId, 'users', currentUser.uid, 'vehicles', vehicle.id), vehicle);
+          updateCloudBadge('synced', 'Cloud Synced');
+        } catch (err) {
+          console.error('Cloud vehicle save error:', err);
+          updateCloudBadge('offline', 'Local Mode');
+        }
+      },
+      deleteVehicle: async (vehicleId) => {
+        if (!db || !currentUser) return;
+        try {
+          await deleteDoc(doc(db, 'artifacts', appId, 'users', currentUser.uid, 'vehicles', vehicleId));
+        } catch (err) { console.error(err); }
+      },
+      saveEntry: async (entry) => {
+        if (!db || !currentUser) return;
+        updateCloudBadge('syncing', 'Syncing...');
+        try {
+          const payload = { ...entry };
+          if (Array.isArray(payload.items)) {
+            payload.itemsJson = JSON.stringify(payload.items);
+            delete payload.items;
+          }
+          await setDoc(doc(db, 'artifacts', appId, 'users', currentUser.uid, 'entries', entry.id), payload);
+          updateCloudBadge('synced', 'Cloud Synced');
+        } catch (err) {
+          console.error('Cloud entry save error:', err);
+          updateCloudBadge('offline', 'Local Mode');
+        }
+      },
+      deleteEntry: async (entryId) => {
+        if (!db || !currentUser) return;
+        try {
+          await deleteDoc(doc(db, 'artifacts', appId, 'users', currentUser.uid, 'entries', entryId));
+        } catch (err) { console.error(err); }
+      },
+      saveReminder: async (reminder) => {
+        if (!db || !currentUser) return;
+        updateCloudBadge('syncing', 'Syncing...');
+        try {
+          await setDoc(doc(db, 'artifacts', appId, 'users', currentUser.uid, 'reminders', reminder.id), reminder);
+          updateCloudBadge('synced', 'Cloud Synced');
+        } catch (err) {
+          console.error('Cloud reminder save error:', err);
+          updateCloudBadge('offline', 'Local Mode');
+        }
+      },
+      deleteReminder: async (reminderId) => {
+        if (!db || !currentUser) return;
+        try {
+          await deleteDoc(doc(db, 'artifacts', appId, 'users', currentUser.uid, 'reminders', reminderId));
+        } catch (err) { console.error(err); }
+      },
+      saveChecklistItem: async (item) => {
+        if (!db || !currentUser) return;
+        updateCloudBadge('syncing', 'Syncing...');
+        try {
+          await setDoc(doc(db, 'artifacts', appId, 'users', currentUser.uid, 'checklist', item.id), item);
+          updateCloudBadge('synced', 'Cloud Synced');
+        } catch (err) { console.error(err); }
+      },
+      deleteChecklistItem: async (itemId) => {
+        if (!db || !currentUser) return;
+        try {
+          await deleteDoc(doc(db, 'artifacts', appId, 'users', currentUser.uid, 'checklist', itemId));
+        } catch (err) { console.error(err); }
+      }
+    };
+
+    async function initCloudStorage() {
+      try {
+        if (typeof __firebase_config === 'undefined' || !__firebase_config) {
+          updateCloudBadge('offline', 'In-Memory');
+          return;
+        }
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        db = getFirestore(app);
+        auth = getAuth(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          const cred = await signInWithCustomToken(auth, __initial_auth_token);
+          currentUser = cred.user;
+        } else {
+          const cred = await signInAnonymously(auth);
+          currentUser = cred.user;
+        }
+
+        if (!currentUser) return;
+        const uid = currentUser.uid;
+
+        const vehiclesCol = collection(db, 'artifacts', appId, 'users', uid, 'vehicles');
+        const entriesCol = collection(db, 'artifacts', appId, 'users', uid, 'entries');
+        const remindersCol = collection(db, 'artifacts', appId, 'users', uid, 'reminders');
+        const checklistCol = collection(db, 'artifacts', appId, 'users', uid, 'checklist');
+
+        let initialVehiclesLoaded = false;
+
+        onSnapshot(vehiclesCol, async (snap) => {
+          if (snap.empty && !initialVehiclesLoaded && !isSeedingCloud) {
+            initialVehiclesLoaded = true;
+            isSeedingCloud = true;
+            updateCloudBadge('syncing', 'Seeding Cloud...');
+            for (const v of window.state.vehicles) await window.cloudSync.saveVehicle(v);
+            for (const e of window.state.entries) await window.cloudSync.saveEntry(e);
+            for (const r of window.state.reminders) await window.cloudSync.saveReminder(r);
+            for (const c of window.state.checklist) await window.cloudSync.saveChecklistItem(c);
+            isSeedingCloud = false;
+            updateCloudBadge('synced', 'Cloud Synced');
+            return;
+          }
+          initialVehiclesLoaded = true;
+          if (!snap.empty) {
+            window.state.vehicles = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+            if (!window.state.vehicles.some(v => v.id === window.state.activeVehicleId)) {
+              window.state.activeVehicleId = window.state.vehicles[0].id;
+            }
+            if (typeof window.refreshAllViews === 'function') window.refreshAllViews();
+          }
+          updateCloudBadge('synced', 'Cloud Synced');
+        }, (err) => {
+          console.error('Vehicles snapshot error:', err);
+          updateCloudBadge('offline', 'Local Mode');
+        });
+
+        onSnapshot(entriesCol, (snap) => {
+          if (!snap.empty) {
+            window.state.entries = snap.docs.map(d => {
+              const data = d.data();
+              if (data.itemsJson) {
+                try { data.items = JSON.parse(data.itemsJson); } catch (_) {}
+                delete data.itemsJson;
+              }
+              return { id: d.id, ...data };
+            });
+            if (typeof window.refreshAllViews === 'function') window.refreshAllViews();
+          }
+        }, (err) => console.error('Entries snapshot error:', err));
+
+        onSnapshot(remindersCol, (snap) => {
+          if (!snap.empty || initialVehiclesLoaded) {
+            window.state.reminders = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+            if (typeof window.refreshAllViews === 'function') window.refreshAllViews();
+          }
+        }, (err) => console.error('Reminders snapshot error:', err));
+
+        onSnapshot(checklistCol, (snap) => {
+          if (!snap.empty || initialVehiclesLoaded) {
+            window.state.checklist = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+            if (typeof window.refreshAllViews === 'function') window.refreshAllViews();
+          }
+        }, (err) => console.error('Checklist snapshot error:', err));
+
+      } catch (err) {
+        console.error('Firebase init failed:', err);
+        updateCloudBadge('offline', 'Local Mode');
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initCloudStorage();
+    });
+  </script>
+
+  <script>
+    // =========================================================================
+    // 1. APPLICATION STATE & PRESETS
+    // =========================================================================
+    const REMINDER_PRESETS = {
+      service: [
+        '5,000 KM Service & Oil Change',
+        '10,000 KM Major Service',
+        'Engine Oil & Oil Filter Change',
+        'Brake Pads & Disc Inspection',
+        'Tire Rotation & Wheel Alignment',
+        'Battery & Coolant Check',
+        'Custom Service Reminder...'
+      ],
+      expense: [
+        'Road Tax & Comprehensive Insurance',
+        'Touch n Go eWallet Reload',
+        'Puspakom / Vehicle Inspection',
+        'Car Wash & Coating',
+        'Parking / Highway Pass',
+        'Custom Expense Reminder...'
+      ]
+    };
+
+    const state = {
+      activeTab: 'cockpit',
+      activeReportTab: 'general',
+      activeVehicleId: 'v_s70',
+      speedDialOpen: false,
+      searchQuery: '',
+      categoryFilter: 'ALL',
+      mapFilter: 'ALL',
+      expandedRefuelId: null,
+      editingEntryId: null,
+      editingReminderId: null,
+      vehicles: [
+        {
+          id: 'v_s70',
+          name: 'Proton S70',
+          make: 'Proton',
+          model: 'S70 Flagship X',
+          plate: 'SJS7531',
+          capacity: 50.0,
+          year: 2026,
+          initialOdometer: 33,
+          vin: 'PL1S70FX2026MY001',
+          regId: 'JPJ-SJS7531',
+          purchasePrice: 94800,
+          salePrice: null
+        },
+        {
+          id: 'v_myvi',
+          name: 'MyVi',
+          make: 'Perodua',
+          model: 'MyVi 1.5 AV',
+          plate: 'VDF4182',
+          capacity: 36.0,
+          year: 2022,
+          initialOdometer: 28100,
+          vin: '',
+          regId: '',
+          purchasePrice: 58800,
+          salePrice: null
+        },
+        {
+          id: 'v_xpander',
+          name: 'Xpander',
+          make: 'Mitsubishi',
+          model: 'Xpander 1.5 AT',
+          plate: 'VGH9021',
+          capacity: 45.0,
+          year: 2023,
+          initialOdometer: 19450,
+          vin: '',
+          regId: '',
+          purchasePrice: 99980,
+          salePrice: null
+        },
+        {
+          id: 'v_ertiga',
+          name: 'Ertiga',
+          make: 'Proton',
+          model: 'Ertiga 1.5 Xtra',
+          plate: 'VFB6310',
+          capacity: 45.0,
+          year: 2021,
+          initialOdometer: 41200,
+          vin: '',
+          regId: '',
+          purchasePrice: 58900,
+          salePrice: null
+        },
+        {
+          id: 'v_kriss',
+          name: 'Kriss',
+          make: 'Modenas',
+          model: 'Kriss 100 MR1',
+          plate: 'WYX8842',
+          capacity: 4.2,
+          year: 2020,
+          initialOdometer: 14820,
+          vin: '',
+          regId: '',
+          purchasePrice: 3650,
+          salePrice: null
+        }
+      ],
+      entries: [
+        { id: 's70_1', vehicleId: 'v_s70', type: 'refueling', date: '2026-08-25', time: '16:48', odometer: 33, fuelType: 'Petrol', pricePerLiter: 1.99, liters: 50.3216080402, totalCost: 100.14, fullTank: true, station: 'Shell', driver: 'Gs. Annuar Faiz', notes: 'First tank out from showroom' },
+        { id: 's70_2', vehicleId: 'v_s70', type: 'refueling', date: '2026-08-28', time: '12:38', odometer: 338, fuelType: 'Petrol', pricePerLiter: 1.99, liters: 12.9195979899, totalCost: 25.71, fullTank: true, station: 'PETRONAS PUTRA BISTARI', driver: 'Gs. Annuar Faiz', notes: '' },
+        { id: 's70_3', vehicleId: 'v_s70', type: 'refueling', date: '2026-08-29', time: '18:37', odometer: 664, fuelType: 'Petrol', pricePerLiter: 1.99, liters: 35.175879397, totalCost: 70.00, fullTank: true, station: 'PETRONAS - Jalan Kuantan - Sungai Lembing, Kuantan - New', driver: 'Gs. Annuar Faiz', notes: 'East Coast highway trip' },
+        { id: 's70_4', vehicleId: 'v_s70', type: 'refueling', date: '2026-09-03', time: '17:47', odometer: 1065, fuelType: 'Petrol', pricePerLiter: 1.99, liters: 47.9899497487, totalCost: 95.50, fullTank: true, station: 'PETRONAS - Taman Alam Megah', driver: 'Gs. Annuar Faiz', notes: '' },
+        {
+          id: 's70_srv_1k',
+          vehicleId: 'v_s70',
+          type: 'service',
+          date: '2026-09-04',
+          time: '09:00',
+          odometer: 1096,
+          title: 'Service 1000KM',
+          totalCost: 228.01,
+          discount: 32.40,
+          paymentMethod: 'Credit card',
+          place: 'Proton Kota Kemuning (Bintang Premium 3S)',
+          driver: 'Gs. Annuar Faiz',
+          items: [
+            { name: 'Oil Change', cost: 172.00 },
+            { name: 'Oil Filter', cost: 50.25 },
+            { name: 'Labor Cost', cost: 32.40 },
+            { name: 'Drain Plug Gasket', cost: 5.76 }
+          ],
+          notes: '1K..BATTERY 12.60V..FRT B.PAD 10MM..RR B.PAD 9MM..ALL TYRE 6MM..TECH - FARISH'
+        },
+        { id: 's70_5', vehicleId: 'v_s70', type: 'refueling', date: '2026-09-11', time: '08:40', odometer: 1431, fuelType: 'Petrol', pricePerLiter: 1.99, liters: 40.472361809, totalCost: 80.54, fullTank: true, station: 'NGV Petronas Putra Heights', driver: 'Gs. Annuar Faiz', notes: '' },
+        { id: 's70_6', vehicleId: 'v_s70', type: 'refueling', date: '2026-09-21', time: '09:31', odometer: 1841, fuelType: 'Petrol', pricePerLiter: 1.99, liters: 45.5477386935, totalCost: 90.64, fullTank: true, station: 'NGV Petronas Putra Heights', driver: 'Gs. Annuar Faiz', notes: '' },
+        { id: 's70_7', vehicleId: 'v_s70', type: 'refueling', date: '2026-09-29', time: '13:59', odometer: 2276, fuelType: 'Petrol', pricePerLiter: 1.99, liters: 41.9145728643, totalCost: 83.41, fullTank: true, station: 'NGV Petronas Putra Heights', driver: 'Gs. Annuar Faiz', notes: '' },
+        { id: 's70_8', vehicleId: 'v_s70', type: 'refueling', date: '2026-10-07', time: '08:43', odometer: 2696, fuelType: 'Petrol', pricePerLiter: 1.99, liters: 40.8994974874, totalCost: 81.39, fullTank: true, station: 'NGV Petronas Putra Heights', driver: 'Gs. Annuar Faiz', notes: '' },
+        { id: 's70_9', vehicleId: 'v_s70', type: 'refueling', date: '2026-10-19', time: '09:28', odometer: 3105, fuelType: 'Petrol', pricePerLiter: 1.99, liters: 39.9648241206, totalCost: 79.53, fullTank: true, station: 'NGV Petronas Putra Heights', driver: 'Gs. Annuar Faiz', notes: '' },
+        { id: 's70_10', vehicleId: 'v_s70', type: 'refueling', date: '2026-11-05', time: '08:30', odometer: 3486, fuelType: 'Petrol', pricePerLiter: 1.99, liters: 41.6582914573, totalCost: 82.90, fullTank: true, station: 'NGV Petronas Putra Heights', driver: 'Gs. Annuar Faiz', notes: '' },
+        { id: 's70_11', vehicleId: 'v_s70', type: 'refueling', date: '2026-11-09', time: '14:16', odometer: 3872, fuelType: 'Petrol', pricePerLiter: 1.99, liters: 31.1206030151, totalCost: 61.93, fullTank: true, station: 'Petronas Jalan Kuantan-sg Lembing', driver: 'Gs. Annuar Faiz', notes: '' },
+        { id: 's70_12', vehicleId: 'v_s70', type: 'refueling', date: '2026-11-13', time: '16:17', odometer: 4391, fuelType: 'Petrol', pricePerLiter: 1.99, liters: 43.4924623116, totalCost: 86.55, fullTank: true, station: 'NGV Petronas Putra Heights', driver: 'Gs. Annuar Faiz', notes: '' },
+        { id: 's70_13', vehicleId: 'v_s70', type: 'refueling', date: '2026-11-24', time: '14:47', odometer: 4778, fuelType: 'Petrol', pricePerLiter: 1.99, liters: 40.9195979899, totalCost: 81.43, fullTank: true, station: 'NGV Petronas Putra Heights', driver: 'Gs. Annuar Faiz', notes: '' },
+
+        { id: 'myvi_1', vehicleId: 'v_myvi', type: 'refueling', date: '2026-10-12', time: '08:30', odometer: 28400, fuelType: 'Petrol', pricePerLiter: 1.99, liters: 28.00, totalCost: 55.72, fullTank: true, station: 'Petronas USJ 9', driver: 'Gs. Annuar Faiz', notes: '' },
+        { id: 'myvi_2', vehicleId: 'v_myvi', type: 'refueling', date: '2026-11-02', time: '18:10', odometer: 28860, fuelType: 'Petrol', pricePerLiter: 1.99, liters: 29.50, totalCost: 58.71, fullTank: true, station: 'Shell', driver: 'Gs. Annuar Faiz', notes: '' },
+        { id: 'myvi_3', vehicleId: 'v_myvi', type: 'expense', date: '2026-11-15', time: '11:00', odometer: 29020, expenseType: 'Toll / Touch n Go', totalCost: 45.00, place: 'TnG eWallet Reload', driver: 'Gs. Annuar Faiz', notes: 'LDP & KESAS commute' }
+      ],
+      reminders: [
+        {
+          id: 'rem_1',
+          vehicleId: 'v_s70',
+          category: 'service',
+          title: '5,000 KM Service & Oil Change',
+          repeatType: 'REPEAT',
+          byKm: true,
+          targetOdometer: 5000,
+          byDate: true,
+          targetDate: '2026-12-20',
+          notes: 'Book appointment at Proton Kota Kemuning (Bintang Premium 3S)'
+        },
+        {
+          id: 'rem_2',
+          vehicleId: 'v_s70',
+          category: 'service',
+          title: '10,000 KM Major Service',
+          repeatType: 'REPEAT',
+          byKm: true,
+          targetOdometer: 10000,
+          byDate: true,
+          targetDate: '2027-03-05',
+          notes: 'Full synthetic engine oil, oil filter & 20-point inspection'
+        },
+        {
+          id: 'rem_3',
+          vehicleId: 'v_s70',
+          category: 'expense',
+          title: 'Road Tax & Comprehensive Insurance',
+          repeatType: 'ONE_TIME',
+          byKm: false,
+          targetOdometer: null,
+          byDate: true,
+          targetDate: '2027-08-24',
+          notes: 'Check NCD 55% transfer & windscreen coverage'
+        }
+      ],
+      checklist: [
+        { id: 'chk_1', label: 'Tire pressure (Front 230 kPa / Rear 230 kPa) & tread depth (Last: 6mm)', checked: true },
+        { id: 'chk_2', label: 'Battery health (Last check: 12.60V) & radiator coolant levels', checked: true },
+        { id: 'chk_3', label: 'Brake pads thickness (Last check: Frt 10mm / Rr 9mm)', checked: true },
+        { id: 'chk_4', label: 'Windshield wiper blades & washer fluid', checked: false },
+        { id: 'chk_5', label: 'Touch n Go card balance & dashcam SD card', checked: false }
+      ]
+    };
+    window.state = state;
+
+    // =========================================================================
+    // 2. CORE HELPERS & TELEMETRY CALCULATIONS
+    // =========================================================================
+    function getActiveVehicle() {
+      return state.vehicles.find(v => v.id === state.activeVehicleId) || state.vehicles[0];
+    }
+
+    function getVehicleEntries(vehicleId = state.activeVehicleId) {
+      return state.entries
+        .filter(e => e.vehicleId === vehicleId)
+        .sort((a, b) => {
+          if (a.odometer !== b.odometer) return a.odometer - b.odometer;
+          return new Date(`${a.date}T${a.time || '00:00'}`) - new Date(`${b.date}T${b.time || '00:00'}`);
+        });
+    }
+
+    function getLatestOdometer(vehicleId = state.activeVehicleId) {
+      const entries = getVehicleEntries(vehicleId);
+      const v = state.vehicles.find(x => x.id === vehicleId);
+      if (!entries.length) return v?.initialOdometer || 0;
+      return Math.max(...entries.map(e => Number(e.odometer) || 0), v?.initialOdometer || 0);
+    }
+
+    function formatMoney(val) {
+      return 'MYR ' + Number(val || 0).toLocaleString('en-MY', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function formatDateShort(dateStr) {
+      if (!dateStr) return '';
+      const d = new Date(dateStr + 'T00:00:00');
+      return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' });
+    }
+
+    function formatDateFull(dateStr) {
+      if (!dateStr) return '';
+      const d = new Date(dateStr + 'T00:00:00');
+      return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+    }
+
+    function getMonthYearLabel(dateStr) {
+      const d = new Date(dateStr + 'T00:00:00');
+      return d.toLocaleDateString('en-US', { month: 'long', year: 'numeric' }).toUpperCase();
+    }
+
+    function getShortMonthYear(dateStr) {
+      const d = new Date(dateStr + 'T00:00:00');
+      return d.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+    }
+
+    function escapeAttr(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toastNotification');
+      document.getElementById('toastMessage').textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => toast.classList.add('hidden'), 2500);
+    }
+
+    function getBrandBadgeSVG(make) {
+      const m = (make || '').toLowerCase();
+      if (m === 'proton') {
+        return `<svg viewBox="0 0 36 36" class="w-5 h-5"><path d="M18 3 L31 9 L28 24 L18 33 L8 24 L5 9 Z" fill="#1e293b" stroke="#94a3b8" stroke-width="1.5"/><circle cx="18" cy="17" r="6" fill="none" stroke="#10b981" stroke-width="2"/><path d="M15 15 L21 15 L18 21 Z" fill="#f8fafc"/></svg>`;
+      }
+      if (m === 'perodua') {
+        return `<svg viewBox="0 0 36 36" class="w-5 h-5"><ellipse cx="18" cy="18" rx="14" ry="10" fill="#dc2626"/><path d="M7 18 C11 11, 25 11, 29 18 C24 23, 12 23, 7 18 Z" fill="#16a34a"/><circle cx="18" cy="18" r="4" fill="#ffffff"/></svg>`;
+      }
+      if (m === 'mitsubishi') {
+        return `<svg viewBox="0 0 36 36" class="w-5 h-5"><polygon points="18,4 22,12 18,20 14,12" fill="#ef4444"/><polygon points="18,20 26,20 30,28 22,28" fill="#ef4444"/><polygon points="18,20 10,20 6,28 14,28" fill="#ef4444"/></svg>`;
+      }
+      if (m === 'modenas') {
+        return `<svg viewBox="0 0 36 36" class="w-5 h-5"><circle cx="18" cy="18" r="13" fill="none" stroke="#60a5fa" stroke-width="2.5"/><path d="M10 23 L14 12 L18 19 L22 12 L26 23" fill="none" stroke="#60a5fa" stroke-width="2.5" stroke-linejoin="round"/></svg>`;
+      }
+      return `<svg viewBox="0 0 36 36" class="w-5 h-5"><circle cx="18" cy="18" r="13" fill="#059669"/><text x="18" y="23" text-anchor="middle" fill="white" font-size="14" font-weight="bold">${(make || 'V')[0]}</text></svg>`;
+    }
+
+    function computeFuelAnalytics(entries) {
+      const refuels = entries.filter(e => e.type === 'refueling').sort((a, b) => a.odometer - b.odometer);
+      const enriched = [];
+      let totalFuelCost = 0;
+      let totalLiters = 0;
+      let validEffs = [];
+      let validCostPerKm = [];
+      let distancesBetweenFills = [];
+
+      for (let i = 0; i < refuels.length; i++) {
+        const curr = refuels[i];
+        totalFuelCost += Number(curr.totalCost) || 0;
+        totalLiters += Number(curr.liters) || 0;
+
+        let efficiency = null;
+        let costPerKm = null;
+        let tripDist = null;
+        let daysBetween = null;
+
+        if (i > 0) {
+          const prev = refuels[i - 1];
+          tripDist = curr.odometer - prev.odometer;
+          const d1 = new Date(prev.date + 'T00:00:00');
+          const d2 = new Date(curr.date + 'T00:00:00');
+          daysBetween = Math.max(1, Math.round((d2 - d1) / (1000 * 60 * 60 * 24)));
+
+          if (tripDist > 0 && curr.liters > 0 && curr.fullTank && prev.fullTank) {
+            efficiency = tripDist / curr.liters;
+            costPerKm = curr.totalCost / tripDist;
+            validEffs.push(efficiency);
+            validCostPerKm.push(costPerKm);
+            distancesBetweenFills.push(tripDist);
+          }
+        }
+        enriched.push({ ...curr, efficiency, costPerKm, tripDist, daysBetween });
+      }
+
+      const avgEfficiency = validEffs.length ? validEffs.reduce((a, b) => a + b, 0) / validEffs.length : 0;
+      const bestEfficiency = validEffs.length ? Math.max(...validEffs) : 0;
+      const worstEfficiency = validEffs.length ? Math.min(...validEffs) : 0;
+      const avgCostPerKm = validCostPerKm.length ? validCostPerKm.reduce((a, b) => a + b, 0) / validCostPerKm.length : 0;
+      const avgPrice = totalLiters > 0 ? totalFuelCost / totalLiters : 0;
+      const prices = refuels.map(r => Number(r.pricePerLiter) || 0).filter(p => p > 0);
+      const minPrice = prices.length ? Math.min(...prices) : 0;
+      const maxPrice = prices.length ? Math.max(...prices) : 0;
+      const avgDistFill = distancesBetweenFills.length ? Math.round(distancesBetweenFills.reduce((a, b) => a + b, 0) / distancesBetweenFills.length) : 0;
+
+      return {
+        enriched,
+        totalFuelCost,
+        totalLiters,
+        avgEfficiency,
+        bestEfficiency,
+        worstEfficiency,
+        avgCostPerKm,
+        avgPrice,
+        minPrice,
+        maxPrice,
+        avgDistFill,
+        latestRefuel: enriched[enriched.length - 1] || null
+      };
+    }
+
+    // =========================================================================
+    // 3. HEADER, NAVIGATION & QUICK FILTERS
+    // =========================================================================
+    function updateHeader() {
+      const v = getActiveVehicle();
+      const odo = getLatestOdometer(v.id);
+      document.getElementById('headerVehicleLogo').innerHTML = getBrandBadgeSVG(v.make);
+      document.getElementById('headerVehicleName').textContent = v.name;
+      document.getElementById('headerVehiclePlate').textContent = v.plate || 'MY';
+      document.getElementById('headerVehicleSub').textContent = `${v.model} · ${odo.toLocaleString()} km`;
+
+      const listEl = document.getElementById('vehicleDropdownList');
+      listEl.innerHTML = state.vehicles.map(veh => {
+        const isCurrent = veh.id === v.id;
+        const vOdo = getLatestOdometer(veh.id);
+        return `
+          <button onclick="selectVehicle('${veh.id}'); toggleVehicleDropdown();" class="w-full px-4 py-3 flex items-center justify-between hover:bg-slate-50 transition text-left ${isCurrent ? 'bg-brand-50/70' : ''}">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-9 h-9 rounded-xl bg-cockpit-900 flex items-center justify-center shrink-0">
+                ${getBrandBadgeSVG(veh.make)}
+              </div>
+              <div class="min-w-0">
+                <p class="font-extrabold text-sm text-slate-800 truncate">${escapeAttr(veh.name)}</p>
+                <p class="text-xs text-slate-500 truncate">${escapeAttr(veh.model)} · ${vOdo.toLocaleString()} km</p>
+              </div>
+            </div>
+            ${isCurrent ? '<span class="w-2.5 h-2.5 rounded-full bg-brand-500 shrink-0"></span>' : ''}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function toggleVehicleDropdown() {
+      document.getElementById('vehicleDropdownMenu').classList.toggle('hidden');
+    }
+
+    function selectVehicle(id) {
+      state.activeVehicleId = id;
+      state.expandedRefuelId = null;
+      refreshAllViews();
+      showToast(`Active: ${getActiveVehicle().name}`);
+    }
+
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      ['cockpit', 'history', 'reports', 'map', 'garage'].forEach(t => {
+        const el = document.getElementById(`view-${t}`);
+        if (el) el.classList.toggle('hidden', t !== tabName);
+      });
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const isTarget = btn.dataset.nav === tabName;
+        btn.classList.toggle('text-brand-600', isTarget);
+        btn.classList.toggle('text-slate-500', !isTarget);
+        const pill = btn.querySelector('.nav-pill');
+        if (pill) pill.classList.toggle('bg-brand-50', isTarget);
+      });
+
+      if (tabName === 'cockpit') renderCockpit();
+      if (tabName === 'history') renderHistory();
+      if (tabName === 'reports') renderReports();
+      if (tabName === 'map') requestAnimationFrame(() => renderMapView());
+      if (tabName === 'garage') {
+        renderReminders();
+        renderVehicles();
+      }
+    }
+
+    function toggleSpeedDial(forceState) {
+      state.speedDialOpen = typeof forceState === 'boolean' ? forceState : !state.speedDialOpen;
+      document.getElementById('speedDialBackdrop').classList.toggle('hidden', !state.speedDialOpen);
+      document.getElementById('speedDialMenu').classList.toggle('hidden', !state.speedDialOpen);
+      const icon = document.getElementById('fabIcon');
+      icon.style.transform = state.speedDialOpen ? 'rotate(45deg)' : 'rotate(0deg)';
+    }
+
+    function toggleSearchBar() {
+      const bar = document.getElementById('searchBarContainer');
+      bar.classList.toggle('hidden');
+      if (!bar.classList.contains('hidden')) {
+        switchTab('history');
+        document.getElementById('globalSearchInput').focus();
+      }
+    }
+
+    function handleSearch(val) {
+      state.searchQuery = val.trim().toLowerCase();
+      renderHistory();
+    }
+
+    function handleCategoryFilter(val) {
+      state.categoryFilter = val;
+      syncQuickCategoryPills();
+      renderHistory();
+    }
+
+    function setQuickCategory(val) {
+      state.categoryFilter = val;
+      const sel = document.getElementById('categoryFilterSelect');
+      if (sel) sel.value = val;
+      syncQuickCategoryPills();
+      renderHistory();
+    }
+
+    function syncQuickCategoryPills() {
+      document.querySelectorAll('.qcat-pill').forEach(btn => {
+        const active = btn.dataset.qcat === state.categoryFilter;
+        btn.className = `qcat-pill px-3 py-1.5 rounded-xl text-xs font-bold transition ${active ? 'bg-cockpit-900 text-white' : 'bg-white text-slate-600 border border-slate-200'}`;
+      });
+    }
+
+    function clearSearch() {
+      state.searchQuery = '';
+      state.categoryFilter = 'ALL';
+      document.getElementById('globalSearchInput').value = '';
+      document.getElementById('categoryFilterSelect').value = 'ALL';
+      syncQuickCategoryPills();
+      renderHistory();
+    }
+
+    // =========================================================================
+    // 4. MODERN SMART COCKPIT (HOME DASHBOARD)
+    // =========================================================================
+    function renderCockpit() {
+      const v = getActiveVehicle();
+      const entries = getVehicleEntries(v.id);
+      const fuelData = computeFuelAnalytics(entries);
+      const odo = getLatestOdometer(v.id);
+      const totalSpent = entries.reduce((s, e) => s + (Number(e.totalCost) || 0), 0);
+      const tankCap = Number(v.capacity) || 50;
+      const estRange = fuelData.avgEfficiency ? Math.round(fuelData.avgEfficiency * tankCap) : 500;
+
+      // Next upcoming service/expense reminder
+      const vReminders = state.reminders.filter(r => r.vehicleId === v.id);
+      const nextKmRem = vReminders.find(r => r.byKm && r.targetOdometer);
+      const kmLeft = nextKmRem ? nextKmRem.targetOdometer - odo : null;
+      const remPct = nextKmRem ? Math.min(100, Math.max(8, Math.round((odo / nextKmRem.targetOdometer) * 100))) : 0;
+
+      // Recent 3 entries
+      const recentThree = [...entries].reverse().slice(0, 3);
+      const effLookup = {};
+      fuelData.enriched.forEach(item => { effLookup[item.id] = item; });
+
+      // Checklist progress
+      const chkDone = state.checklist.filter(c => c.checked).length;
+
+      document.getElementById('cockpitContentArea').innerHTML = `
+        <!-- HERO CONNECTED VEHICLE CARD -->
+        <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-cockpit-900 via-slate-900 to-slate-800 text-white p-5 sm:p-6 shadow-xl border border-slate-700/70">
+          <div class="absolute -right-12 -top-12 w-48 h-48 rounded-full bg-brand-500/15 blur-2xl pointer-events-none"></div>
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-brand-500/20 text-brand-400 border border-brand-500/30">Active Telemetry</span>
+                <span class="font-mono text-xs text-slate-400">${escapeAttr(v.plate || 'MY')}</span>
+              </div>
+              <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight mt-2">${escapeAttr(v.name)}</h1>
+              <p class="text-xs sm:text-sm text-slate-400 font-medium">${escapeAttr(v.model)} · ${v.year || 2026}</p>
+            </div>
+            <div class="text-right">
+              <p class="text-[11px] uppercase tracking-wider text-slate-400 font-bold">Odometer</p>
+              <p class="font-mono text-2xl sm:text-3xl font-extrabold text-white mt-0.5">${odo.toLocaleString()} <span class="text-xs font-sans text-slate-400">km</span></p>
+            </div>
+          </div>
+
+          <!-- Range & Efficiency Telemetry Bar -->
+          <div class="mt-5 pt-4 border-t border-slate-800 grid grid-cols-3 gap-3">
+            <div>
+              <p class="text-[11px] text-slate-400">Est. Full Range</p>
+              <p class="font-mono text-base sm:text-lg font-extrabold text-brand-400 mt-0.5">~${estRange} km</p>
+            </div>
+            <div>
+              <p class="text-[11px] text-slate-400">Avg Efficiency</p>
+              <p class="font-mono text-base sm:text-lg font-extrabold text-amber-400 mt-0.5">${fuelData.avgEfficiency ? fuelData.avgEfficiency.toFixed(2) : '—'} <span class="text-[10px] font-sans">km/L</span></p>
+            </div>
+            <div class="text-right">
+              <p class="text-[11px] text-slate-400">Running Cost</p>
+              <p class="font-mono text-base sm:text-lg font-extrabold text-white mt-0.5">${fuelData.avgCostPerKm ? 'MYR ' + fuelData.avgCostPerKm.toFixed(2) : '—'}<span class="text-[10px] font-sans text-slate-400">/km</span></p>
+            </div>
+          </div>
+
+          <!-- One-Tap Cockpit Quick Actions -->
+          <div class="mt-5 grid grid-cols-3 gap-2">
+            <button onclick="openEntryModal('refueling')" class="py-2.5 px-3 rounded-2xl bg-fuel-500 hover:bg-amber-500 active:scale-95 text-slate-950 font-extrabold text-xs flex items-center justify-center gap-1.5 shadow-sm transition">
+              <span>⚡</span> + Refuel
+            </button>
+            <button onclick="openEntryModal('service')" class="py-2.5 px-3 rounded-2xl bg-white/10 hover:bg-white/15 active:scale-95 text-white font-bold text-xs flex items-center justify-center gap-1.5 border border-white/10 transition">
+              <span>🔧</span> + Service
+            </button>
+            <button onclick="openEntryModal('expense')" class="py-2.5 px-3 rounded-2xl bg-white/10 hover:bg-white/15 active:scale-95 text-white font-bold text-xs flex items-center justify-center gap-1.5 border border-white/10 transition">
+              <span>💳</span> + Expense
+            </button>
+          </div>
+        </div>
+
+        <!-- BENTO ROW: NEXT SERVICE & TOTAL SPEND -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <!-- Next Maintenance Card -->
+          <div onclick="switchTab('garage')" class="bg-white rounded-3xl p-4 shadow-2xs border border-slate-200/80 hover:border-brand-500 transition cursor-pointer flex flex-col justify-between">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-reminder-600 bg-reminder-50 px-2 py-0.5 rounded-lg">Next Maintenance</span>
+                <h3 class="font-extrabold text-sm text-slate-800 mt-1.5">${nextKmRem ? escapeAttr(nextKmRem.title) : 'All Maintenance Up to Date'}</h3>
+              </div>
+              <span class="text-xs font-extrabold ${kmLeft !== null && kmLeft <= 500 ? 'text-rose-600' : 'text-slate-700'}">
+                ${kmLeft !== null ? (kmLeft > 0 ? kmLeft.toLocaleString() + ' km left' : 'Due Now') : '—'}
+              </span>
+            </div>
+            ${nextKmRem ? `
+              <div class="mt-3">
+                <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
+                  <div class="h-full rounded-full ${kmLeft <= 500 ? 'bg-rose-500' : 'bg-reminder-600'}" style="width:${remPct}%"></div>
+                </div>
+                <div class="flex justify-between text-[11px] text-slate-400 font-semibold mt-1">
+                  <span>Current: ${odo.toLocaleString()} km</span>
+                  <span>Target: ${nextKmRem.targetOdometer.toLocaleString()} km</span>
+                </div>
+              </div>
+            ` : `<p class="text-xs text-slate-400 mt-2">Tap to schedule an odometer or date alert.</p>`}
+          </div>
+
+          <!-- Total Spend & Safety Readiness Card -->
+          <div class="grid grid-cols-2 gap-3">
+            <div onclick="switchTab('reports')" class="bg-white rounded-3xl p-4 shadow-2xs border border-slate-200/80 hover:border-brand-500 transition cursor-pointer flex flex-col justify-between">
+              <span class="text-[11px] font-bold text-slate-400">Total Spent</span>
+              <div>
+                <p class="font-mono text-base sm:text-lg font-extrabold text-slate-900 mt-1">${formatMoney(totalSpent)}</p>
+                <p class="text-[11px] font-bold text-brand-600 mt-0.5">View Insights →</p>
+              </div>
+            </div>
+
+            <div onclick="switchTab('garage')" class="bg-white rounded-3xl p-4 shadow-2xs border border-slate-200/80 hover:border-blue-500 transition cursor-pointer flex flex-col justify-between">
+              <span class="text-[11px] font-bold text-slate-400">Safety Check</span>
+              <div>
+                <p class="font-mono text-lg font-extrabold text-blue-600 mt-1">${chkDone}/${state.checklist.length}</p>
+                <p class="text-[11px] font-bold text-slate-500 mt-0.5">Items Ready →</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RECENT LOGBOOK ACTIVITY -->
+        <div class="bg-white rounded-3xl p-4 shadow-2xs border border-slate-200/80">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="font-extrabold text-sm text-slate-800">Recent Activity</h3>
+            <button onclick="switchTab('history')" class="text-xs font-bold text-brand-600 hover:underline">Full Logbook (${entries.length}) →</button>
+          </div>
+          <div class="divide-y divide-slate-100">
+            ${recentThree.map(entry => {
+              const meta = getCategoryMeta(entry.type);
+              const ef = effLookup[entry.id];
+              const label = entry.type === 'refueling'
+                ? `${entry.station || 'Refueling'} (${ef?.efficiency ? ef.efficiency.toFixed(2) + ' km/L' : Number(entry.liters).toFixed(1) + ' L'})`
+                : (entry.title || entry.expenseType || meta.label);
+              return `
+                <div onclick="switchTab('history')" class="py-2.5 flex items-center justify-between gap-2.5 cursor-pointer hover:bg-slate-50 rounded-xl px-1.5 transition">
+                  <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-9 h-9 rounded-xl ${meta.bg} flex items-center justify-center shrink-0">
+                      ${meta.svg}
+                    </div>
+                    <div class="min-w-0">
+                      <p class="font-bold text-xs sm:text-sm text-slate-800 truncate">${escapeAttr(label)}</p>
+                      <p class="text-[11px] text-slate-400">${entry.odometer.toLocaleString()} km · ${formatDateShort(entry.date)}</p>
+                    </div>
+                  </div>
+                  <span class="font-mono font-extrabold text-xs sm:text-sm text-slate-900 shrink-0">${entry.totalCost ? formatMoney(entry.totalCost) : '—'}</span>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 5. MODERN LOGBOOK FEED & INLINE REFUELING INSIGHTS (👁️)
+    // =========================================================================
+    function getCategoryMeta(type) {
+      const map = {
+        refueling: {
+          label: 'Petrol',
+          bg: 'bg-fuel-500',
+          pill: 'bg-amber-50 text-amber-700 border-amber-200',
+          svg: `<svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>`
+        },
+        service: {
+          label: 'Service',
+          bg: 'bg-service-600',
+          pill: 'bg-indigo-50 text-indigo-700 border-indigo-200',
+          svg: `<svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>`
+        },
+        expense: {
+          label: 'Expense',
+          bg: 'bg-expense-600',
+          pill: 'bg-rose-50 text-rose-700 border-rose-200',
+          svg: `<svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>`
+        },
+        route: {
+          label: 'Route',
+          bg: 'bg-teal-600',
+          pill: 'bg-teal-50 text-teal-700 border-teal-200',
+          svg: `<svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/></svg>`
+        },
+        reading: {
+          label: 'Reading',
+          bg: 'bg-pink-600',
+          pill: 'bg-pink-50 text-pink-700 border-pink-200',
+          svg: `<svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M7 20l4-16m2 16l4-16M6 9h14M4 15h14"/></svg>`
+        }
+      };
+      return map[type] || map.expense;
+    }
+
+    function toggleRefuelExpand(id) {
+      state.expandedRefuelId = state.expandedRefuelId === id ? null : id;
+      renderHistory();
+    }
+
+    function buildInlineRefuelDrawer(entry, fuelData, vehicle) {
+      const tankCap = Number(vehicle.capacity) || 50;
+      const fillPct = Math.min(100, Math.round(((Number(entry.liters) || 0) / tankCap) * 100));
+      const eff = entry.efficiency;
+      const cpk = entry.costPerKm;
+      const avgEff = fuelData.avgEfficiency || 10.27;
+      const diffFromAvg = eff !== null ? (eff - avgEff) : null;
+      const effPosPct = eff !== null && fuelData.bestEfficiency > fuelData.worstEfficiency
+        ? Math.min(96, Math.max(4, ((eff - fuelData.worstEfficiency) / (fuelData.bestEfficiency - fuelData.worstEfficiency)) * 100))
+        : 50;
+
+      return `
+        <div class="mt-2 bg-slate-900 text-white rounded-2xl p-4 text-xs space-y-3 animate-expand shadow-lg border border-slate-700">
+          <div class="flex items-start justify-between gap-2 border-b border-slate-800 pb-2.5">
+            <div class="min-w-0">
+              <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-lg bg-fuel-500 text-slate-950 mb-1">
+                ${entry.fullTank ? 'Full Tank' : 'Partial Fill'} · ${fillPct}% of ${tankCap}L
+              </span>
+              <p class="font-bold text-white break-words">${escapeAttr(entry.station || 'Gas Station')}</p>
+              <p class="text-[11px] text-slate-400 mt-0.5">${formatDateFull(entry.date)} ${entry.time ? '· ' + entry.time : ''} · ${escapeAttr(entry.driver || 'Gs. Annuar Faiz')}</p>
+            </div>
+            <button onclick="event.stopPropagation(); openEntryModal('${entry.type}', '${entry.id}')" class="shrink-0 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-amber-300 font-bold transition">
+              Edit
+            </button>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="bg-slate-800/90 rounded-xl p-2.5 border border-slate-700/70">
+              <p class="text-[10px] text-slate-400">Volume</p>
+              <p class="font-mono font-extrabold text-white text-sm mt-0.5">${Number(entry.liters).toFixed(2)} L</p>
+            </div>
+            <div class="bg-slate-800/90 rounded-xl p-2.5 border border-slate-700/70">
+              <p class="text-[10px] text-slate-400">Price / L</p>
+              <p class="font-mono font-extrabold text-white text-sm mt-0.5">MYR ${Number(entry.pricePerLiter).toFixed(2)}</p>
+            </div>
+            <div class="bg-slate-800/90 rounded-xl p-2.5 border border-slate-700/70">
+              <p class="text-[10px] text-slate-400">Trip Delta</p>
+              <p class="font-mono font-extrabold text-brand-400 text-sm mt-0.5">${entry.tripDist !== null ? '+' + entry.tripDist + ' km' : 'Baseline'}</p>
+            </div>
+          </div>
+
+          ${eff !== null ? `
+            <div class="bg-slate-800/90 rounded-xl p-3 border border-slate-700/70 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-slate-200">Leg Efficiency: <span class="font-mono text-amber-400 text-sm">${eff.toFixed(2)} km/L</span></span>
+                <span class="font-extrabold px-2 py-0.5 rounded-lg text-[10px] ${diffFromAvg >= 0 ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'}">
+                  ${diffFromAvg >= 0 ? '+' : ''}${diffFromAvg.toFixed(2)} vs avg
+                </span>
+              </div>
+              <div class="relative h-2 rounded-full bg-gradient-to-r from-rose-500 via-amber-400 to-emerald-400">
+                <div style="left:${effPosPct}%" class="absolute -top-1 -translate-x-1/2 w-4 h-4 rounded-full bg-white border-2 border-slate-900 shadow"></div>
+              </div>
+              <div class="flex justify-between text-[10px] text-slate-400 font-semibold">
+                <span>Low: ${fuelData.worstEfficiency.toFixed(2)}</span>
+                <span>Avg: ${avgEff.toFixed(2)} km/L</span>
+                <span>Best: ${fuelData.bestEfficiency.toFixed(2)}</span>
+              </div>
+              <div class="pt-1.5 border-t border-slate-700 flex items-center justify-between text-[11px] text-slate-300">
+                <span>Cost/km: <strong class="font-mono text-white">MYR ${cpk.toFixed(2)}</strong></span>
+                <span>Est. Range: <strong class="font-mono text-white">${Math.round(eff * tankCap)} km</strong></span>
+                <span>Interval: <strong class="font-mono text-white">${entry.daysBetween}d</strong></span>
+              </div>
+            </div>
+          ` : `
+            <p class="text-[11px] text-slate-300 bg-slate-800/80 rounded-xl px-3 py-2 border border-slate-700">
+              Initial full-tank baseline recorded at ${entry.odometer.toLocaleString()} km. Next full fill-up computes leg efficiency.
+            </p>
+          `}
+
+          ${entry.notes ? `<p class="text-[11px] text-slate-400 italic">Note: "${escapeAttr(entry.notes)}"</p>` : ''}
+        </div>
+      `;
+    }
+
+    function renderHistory() {
+      const v = getActiveVehicle();
+      const allEntries = getVehicleEntries(v.id);
+      const fuelData = computeFuelAnalytics(allEntries);
+      const effLookup = {};
+      fuelData.enriched.forEach(item => { effLookup[item.id] = item; });
+
+      const filtered = allEntries
+        .filter(e => state.categoryFilter === 'ALL' || e.type === state.categoryFilter)
+        .filter(e => {
+          if (!state.searchQuery) return true;
+          const hay = `${e.type} ${e.title || ''} ${e.fuelType || ''} ${e.station || ''} ${e.place || ''} ${e.notes || ''} ${e.odometer}`.toLowerCase();
+          return hay.includes(state.searchQuery);
+        })
+        .reverse();
+
+      const container = document.getElementById('timelineContainer');
+      if (!filtered.length) {
+        container.innerHTML = `
+          <div class="bg-white rounded-3xl p-8 text-center border border-slate-200/80 shadow-2xs">
+            <p class="font-extrabold text-slate-800 text-base">No records found</p>
+            <p class="text-xs text-slate-500 mt-1">Tap the + button below to log refueling, service, or expenses.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const monthTotals = {};
+      filtered.forEach(e => {
+        const mKey = getMonthYearLabel(e.date);
+        monthTotals[mKey] = (monthTotals[mKey] || 0) + (Number(e.totalCost) || 0);
+      });
+
+      let html = '';
+      let currentMonth = '';
+
+      filtered.forEach(entry => {
+        const mLabel = getMonthYearLabel(entry.date);
+        if (mLabel !== currentMonth) {
+          currentMonth = mLabel;
+          html += `
+            <div class="pt-2 pb-1 px-1 flex items-center justify-between">
+              <span class="text-[11px] font-extrabold tracking-wider text-slate-400">${mLabel}</span>
+              <span class="font-mono text-xs font-extrabold text-slate-600">${formatMoney(monthTotals[mLabel])}</span>
+            </div>
+          `;
+        }
+
+        const meta = getCategoryMeta(entry.type);
+        const enrichedFuel = effLookup[entry.id];
+        const isExpanded = entry.type === 'refueling' && state.expandedRefuelId === entry.id;
+
+        let titleText = meta.label;
+        let subText = `${entry.odometer.toLocaleString()} km`;
+
+        if (entry.type === 'refueling') {
+          titleText = escapeAttr(entry.station || entry.fuelType || 'Petrol');
+          const effStr = enrichedFuel?.efficiency ? ` · <strong class="text-slate-700">${enrichedFuel.efficiency.toFixed(2)} km/L</strong>` : '';
+          subText = `${entry.odometer.toLocaleString()} km${effStr} · ${Number(entry.liters).toFixed(2)} L`;
+        } else if (entry.type === 'service') {
+          const extraCount = entry.items && entry.items.length > 1 ? ` <span class="text-xs font-bold text-indigo-500">+${entry.items.length - 1}</span>` : '';
+          titleText = `${escapeAttr(entry.title || 'Service')}${extraCount}`;
+          subText = `${entry.odometer.toLocaleString()} km${entry.place ? ' · ' + escapeAttr(entry.place) : ''}`;
+        } else if (entry.type === 'expense') {
+          titleText = escapeAttr(entry.expenseType || 'Expense');
+          subText = `${entry.odometer.toLocaleString()} km${entry.place ? ' · ' + escapeAttr(entry.place) : ''}`;
+        } else if (entry.type === 'route') {
+          titleText = `${escapeAttr(entry.origin || 'Start')} → ${escapeAttr(entry.destination || 'End')}`;
+          subText = `${entry.odometer.toLocaleString()} km · ${entry.distanceKm || 0} km trip`;
+        } else if (entry.type === 'reading') {
+          titleText = 'Odometer Reading';
+          subText = `${entry.odometer.toLocaleString()} km`;
+        }
+
+        const rowClickAction = entry.type === 'refueling'
+          ? `toggleRefuelExpand('${entry.id}')`
+          : `openEntryModal('${entry.type}', '${entry.id}')`;
+
+        html += `
+          <div>
+            <div onclick="${rowClickAction}" class="bg-white hover:bg-slate-50/90 active:scale-[0.995] transition rounded-2xl p-3.5 shadow-2xs border ${isExpanded ? 'border-fuel-500 ring-2 ring-fuel-500/20' : 'border-slate-200/80'} cursor-pointer flex items-center justify-between gap-2.5">
+              <div class="w-10 h-10 rounded-xl ${meta.bg} flex items-center justify-center shrink-0 shadow-2xs">
+                ${meta.svg}
+              </div>
+
+              <div class="min-w-0 flex-1">
+                <p class="font-bold text-sm text-slate-800 truncate">${titleText}</p>
+                <p class="text-xs text-slate-500 truncate mt-0.5">${subText}</p>
+              </div>
+
+              ${entry.type === 'refueling' ? `
+                <button onclick="event.stopPropagation(); toggleRefuelExpand('${entry.id}')" title="View refueling insights" class="w-8 h-8 rounded-xl ${isExpanded ? 'bg-fuel-500 text-white' : 'bg-amber-50 text-fuel-600 hover:bg-amber-100'} flex items-center justify-center shrink-0 transition">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                </button>
+              ` : ''}
+
+              <div class="text-right shrink-0">
+                <p class="font-mono font-extrabold text-sm text-slate-900">${entry.totalCost ? formatMoney(entry.totalCost) : '—'}</p>
+                <p class="text-[11px] text-slate-400 mt-0.5">${formatDateShort(entry.date)}</p>
+              </div>
+            </div>
+
+            ${isExpanded && enrichedFuel ? buildInlineRefuelDrawer(enrichedFuel, fuelData, v) : ''}
+          </div>
+        `;
+      });
+
+      container.innerHTML = html;
+    }
+
+    // =========================================================================
+    // 6. BENTO INSIGHTS & INTERACTIVE CLICKABLE CHARTS
+    // =========================================================================
+    function switchReportTab(rtab) {
+      state.activeReportTab = rtab;
+      document.querySelectorAll('.rtab-btn').forEach(btn => {
+        const active = btn.dataset.rtab === rtab;
+        btn.className = `rtab-btn flex-1 py-2 rounded-xl text-xs transition ${active ? 'font-extrabold bg-white text-slate-900 shadow-xs' : 'font-bold text-slate-500 hover:text-slate-800'}`;
+      });
+      renderReports();
+    }
+
+    function showChartReadout(bannerId, text) {
+      const el = document.getElementById(bannerId);
+      if (!el) return;
+      el.textContent = text;
+      el.classList.remove('hidden');
+    }
+
+    function buildDonutChartSVG(segments, centerTitle, centerSub, readoutBannerId) {
+      const total = segments.reduce((s, item) => s + item.value, 0);
+      if (total <= 0) {
+        return `<div class="py-10 text-center text-xs text-slate-400">No cost data recorded in this period.</div>`;
+      }
+
+      const cx = 110, cy = 110, rOuter = 92, rInner = 60;
+      let startAngle = -Math.PI / 2;
+      let pathsHtml = '';
+      let labelsHtml = '';
+
+      const nonZero = segments.filter(s => s.value > 0);
+      nonZero.forEach(seg => {
+        const fraction = seg.value / total;
+        const pct = (fraction * 100).toFixed(1);
+        const sweep = fraction * Math.PI * 2;
+        const endAngle = startAngle + sweep;
+        const midAngle = startAngle + sweep / 2;
+
+        if (nonZero.length === 1) {
+          pathsHtml += `
+            <path d="M ${cx} ${cy - rOuter} A ${rOuter} ${rOuter} 0 1 1 ${cx - 0.01} ${cy - rOuter} L ${cx - 0.01} ${cy - rInner} A ${rInner} ${rInner} 0 1 0 ${cx} ${cy - rInner} Z"
+              fill="${seg.color}" class="cursor-pointer hover:opacity-90 transition"
+              onclick="showChartReadout('${readoutBannerId}', '${escapeAttr(seg.label)}: ${formatMoney(seg.value)} (${pct}%)')" />
+          `;
+        } else {
+          const x1Out = cx + rOuter * Math.cos(startAngle);
+          const y1Out = cy + rOuter * Math.sin(startAngle);
+          const x2Out = cx + rOuter * Math.cos(endAngle);
+          const y2Out = cy + rOuter * Math.sin(endAngle);
+          const x2In = cx + rInner * Math.cos(endAngle);
+          const y2In = cy + rInner * Math.sin(endAngle);
+          const x1In = cx + rInner * Math.cos(startAngle);
+          const y1In = cy + rInner * Math.sin(startAngle);
+          const largeArc = sweep > Math.PI ? 1 : 0;
+
+          const d = `M ${x1Out.toFixed(2)} ${y1Out.toFixed(2)} A ${rOuter} ${rOuter} 0 ${largeArc} 1 ${x2Out.toFixed(2)} ${y2Out.toFixed(2)} L ${x2In.toFixed(2)} ${y2In.toFixed(2)} A ${rInner} ${rInner} 0 ${largeArc} 0 ${x1In.toFixed(2)} ${y1In.toFixed(2)} Z`;
+
+          pathsHtml += `
+            <path d="${d}" fill="${seg.color}" stroke="#ffffff" stroke-width="2" class="cursor-pointer hover:opacity-85 transition"
+              onclick="showChartReadout('${readoutBannerId}', '${escapeAttr(seg.label)}: ${formatMoney(seg.value)} (${pct}%)')" />
+          `;
+        }
+
+        if (fraction >= 0.08) {
+          const rMid = (rOuter + rInner) / 2;
+          const lx = cx + rMid * Math.cos(midAngle);
+          const ly = cy + rMid * Math.sin(midAngle);
+          labelsHtml += `
+            <text x="${lx.toFixed(1)}" y="${(ly + 3.5).toFixed(1)}" text-anchor="middle" fill="#ffffff" font-size="10" font-weight="800" class="pointer-events-none">${Math.round(fraction * 100)}%</text>
+          `;
+        }
+
+        startAngle = endAngle;
+      });
+
+      const legendHtml = segments.map(seg => {
+        const pct = ((seg.value / total) * 100).toFixed(1);
+        return `
+          <div onclick="showChartReadout('${readoutBannerId}', '${escapeAttr(seg.label)}: ${formatMoney(seg.value)} (${pct}%)')" class="flex items-center justify-between text-xs py-1.5 px-2 rounded-xl hover:bg-slate-50 cursor-pointer">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-3 h-3 rounded-md shrink-0" style="background:${seg.color}"></span>
+              <span class="font-bold text-slate-700 truncate">${escapeAttr(seg.label)} (${pct}%)</span>
+            </div>
+            <span class="font-mono font-extrabold text-slate-900 shrink-0">${formatMoney(seg.value)}</span>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div id="${readoutBannerId}" class="hidden mb-2 px-3 py-1.5 rounded-xl bg-brand-50 text-brand-800 text-xs font-extrabold text-center"></div>
+        <div class="flex flex-col items-center">
+          <svg viewBox="0 0 220 220" class="w-48 h-48 sm:w-52 sm:h-52">
+            ${pathsHtml}
+            ${labelsHtml}
+            <text x="${cx}" y="${cy - 5}" text-anchor="middle" fill="#64748b" font-size="9" font-weight="700">${centerTitle}</text>
+            <text x="${cx}" y="${cy + 12}" text-anchor="middle" fill="#0f172a" font-size="12" font-weight="800">${centerSub}</text>
+          </svg>
+          <div class="w-full mt-2 divide-y divide-slate-100">${legendHtml}</div>
+        </div>
+      `;
+    }
+
+    function buildMonthlyStackedBarSVG(entries, readoutBannerId) {
+      const monthMap = {};
+      entries.forEach(e => {
+        if (!e.totalCost) return;
+        const m = getShortMonthYear(e.date);
+        if (!monthMap[m]) monthMap[m] = { month: m, refueling: 0, service: 0, expense: 0 };
+        if (e.type === 'refueling') monthMap[m].refueling += Number(e.totalCost);
+        else if (e.type === 'service') monthMap[m].service += Number(e.totalCost);
+        else if (e.type === 'expense') monthMap[m].expense += Number(e.totalCost);
+      });
+
+      const data = Object.values(monthMap);
+      if (!data.length) return `<div class="py-8 text-center text-xs text-slate-400">No monthly data available.</div>`;
+
+      const maxVal = Math.max(...data.map(d => d.refueling + d.service + d.expense), 100);
+      const yMax = Math.ceil(maxVal / 100) * 100;
+      const chartH = 150, chartW = 340, padL = 38, padB = 26, padT = 18;
+      const plotW = chartW - padL - 12;
+      const plotH = chartH - padT - padB;
+      const barW = Math.min(44, (plotW / data.length) * 0.58);
+
+      let gridHtml = '';
+      for (let i = 0; i <= 4; i++) {
+        const val = Math.round((yMax / 4) * i);
+        const y = padT + plotH - (plotH * i) / 4;
+        gridHtml += `
+          <line x1="${padL}" y1="${y}" x2="${chartW - 8}" y2="${y}" stroke="#e2e8f0" stroke-dasharray="2,2" />
+          <text x="${padL - 6}" y="${y + 3}" text-anchor="end" fill="#94a3b8" font-size="8.5" font-weight="600">${val}</text>
+        `;
+      }
+
+      let barsHtml = '';
+      data.forEach((d, idx) => {
+        const slotW = plotW / data.length;
+        const x = padL + idx * slotW + (slotW - barW) / 2;
+        const total = d.refueling + d.service + d.expense;
+        let currY = padT + plotH;
+
+        const stacks = [
+          { key: 'Refueling', val: d.refueling, color: '#f59e0b' },
+          { key: 'Expense', val: d.expense, color: '#e11d48' },
+          { key: 'Service', val: d.service, color: '#6366f1' }
+        ];
+
+        stacks.forEach(st => {
+          if (st.val <= 0) return;
+          const h = (st.val / yMax) * plotH;
+          currY -= h;
+          const msg = `${d.month} · ${st.key}: ${formatMoney(st.val)} (Total: ${formatMoney(total)})`;
+          barsHtml += `
+            <rect x="${x}" y="${currY}" width="${barW}" height="${h}" rx="4" fill="${st.color}" class="cursor-pointer hover:opacity-85 transition"
+              onclick="showChartReadout('${readoutBannerId}', '${escapeAttr(msg)}')" />
+          `;
+        });
+
+        barsHtml += `
+          <text x="${x + barW / 2}" y="${Math.max(11, currY - 4)}" text-anchor="middle" fill="#0f172a" font-size="8.5" font-weight="800">${Math.round(total)}</text>
+          <text x="${x + barW / 2}" y="${chartH - 7}" text-anchor="middle" fill="#64748b" font-size="8.5" font-weight="700">${d.month}</text>
+        `;
+      });
+
+      return `
+        <div id="${readoutBannerId}" class="hidden mb-2 px-3 py-1.5 rounded-xl bg-brand-50 text-brand-800 text-xs font-extrabold text-center"></div>
+        <svg viewBox="0 0 ${chartW} ${chartH}" class="w-full h-48 overflow-visible">
+          ${gridHtml}
+          ${barsHtml}
+        </svg>
+        <div class="flex items-center justify-center gap-4 mt-1 text-[11px] font-bold text-slate-600">
+          <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-fuel-500"></span>Refueling</span>
+          <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-expense-600"></span>Expense</span>
+          <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-service-600"></span>Service</span>
+        </div>
+      `;
+    }
+
+    function buildOdometerAreaChartSVG(entries, readoutBannerId) {
+      if (entries.length < 2) return `<div class="py-8 text-center text-xs text-slate-400">Add at least 2 entries to view odometer progression.</div>`;
+      const maxOdo = Math.max(...entries.map(e => e.odometer), 100);
+      const yMax = Math.ceil(maxOdo / 1000) * 1000;
+      const chartW = 340, chartH = 145, padL = 38, padR = 14, padT = 18, padB = 24;
+      const plotW = chartW - padL - padR;
+      const plotH = chartH - padT - padB;
+
+      const pts = entries.map((e, i) => {
+        const x = padL + (i / (entries.length - 1)) * plotW;
+        const y = padT + plotH - (e.odometer / yMax) * plotH;
+        return { x, y, entry: e };
+      });
+
+      const linePath = pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
+      const areaPath = `${linePath} L ${pts[pts.length - 1].x.toFixed(1)} ${padT + plotH} L ${pts[0].x.toFixed(1)} ${padT + plotH} Z`;
+
+      const circles = pts.map((p, idx) => {
+        const stroke = p.entry.type === 'service' ? '#6366f1' : '#059669';
+        const showLabel = idx === 0 || idx === pts.length - 1 || idx % 3 === 0;
+        const msg = `${formatDateFull(p.entry.date)} · ${p.entry.odometer.toLocaleString()} km (${p.entry.station || p.entry.title || p.entry.type})`;
+        return `
+          <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4.2" fill="#ffffff" stroke="${stroke}" stroke-width="2.2" class="cursor-pointer"
+            onclick="showChartReadout('${readoutBannerId}', '${escapeAttr(msg)}')" />
+          ${showLabel ? `<text x="${p.x.toFixed(1)}" y="${(p.y - 7).toFixed(1)}" text-anchor="middle" fill="#047857" font-size="7.5" font-weight="800">${p.entry.odometer.toLocaleString()}</text>` : ''}
+        `;
+      }).join('');
+
+      return `
+        <div id="${readoutBannerId}" class="hidden mb-2 px-3 py-1.5 rounded-xl bg-brand-50 text-brand-800 text-xs font-extrabold text-center"></div>
+        <svg viewBox="0 0 ${chartW} ${chartH}" class="w-full h-44 overflow-visible">
+          <defs>
+            <linearGradient id="odoAreaGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#10b981" stop-opacity="0.32" />
+              <stop offset="100%" stop-color="#10b981" stop-opacity="0.02" />
+            </linearGradient>
+          </defs>
+          <line x1="${padL}" y1="${padT}" x2="${chartW - padR}" y2="${padT}" stroke="#e2e8f0" stroke-dasharray="2,2" />
+          <line x1="${padL}" y1="${padT + plotH / 2}" x2="${chartW - padR}" y2="${padT + plotH / 2}" stroke="#e2e8f0" stroke-dasharray="2,2" />
+          <line x1="${padL}" y1="${padT + plotH}" x2="${chartW - padR}" y2="${padT + plotH}" stroke="#cbd5e1" />
+          <text x="${padL - 5}" y="${padT + 3}" text-anchor="end" fill="#94a3b8" font-size="8.5">${(yMax / 1000).toFixed(1)}K</text>
+          <text x="${padL - 5}" y="${padT + plotH / 2 + 3}" text-anchor="end" fill="#94a3b8" font-size="8.5">${(yMax / 2000).toFixed(1)}K</text>
+          <text x="${padL - 5}" y="${padT + plotH + 3}" text-anchor="end" fill="#94a3b8" font-size="8.5">0</text>
+          <path d="${areaPath}" fill="url(#odoAreaGrad)" />
+          <path d="${linePath}" fill="none" stroke="#059669" stroke-width="2.5" stroke-linecap="round" />
+          ${circles}
+          <text x="${padL}" y="${chartH - 5}" fill="#64748b" font-size="8.5" font-weight="600">${formatDateShort(entries[0].date)}</text>
+          <text x="${chartW - padR}" y="${chartH - 5}" text-anchor="end" fill="#64748b" font-size="8.5" font-weight="600">${formatDateShort(entries[entries.length - 1].date)}</text>
+        </svg>
+      `;
+    }
+
+    function buildFuelEfficiencyLineSVG(enrichedRefuels, avgEff, readoutBannerId) {
+      const valid = enrichedRefuels.filter(r => r.efficiency !== null);
+      if (valid.length < 2) return `<div class="py-8 text-center text-xs text-slate-400">Need at least 2 full-tank fill-ups to plot efficiency trend.</div>`;
+
+      const maxEff = Math.ceil(Math.max(...valid.map(v => v.efficiency)) + 2);
+      const minEff = Math.max(0, Math.floor(Math.min(...valid.map(v => v.efficiency)) - 2));
+      const chartW = 340, chartH = 145, padL = 34, padR = 14, padT = 18, padB = 24;
+      const plotW = chartW - padL - padR;
+      const plotH = chartH - padT - padB;
+
+      const pts = valid.map((r, i) => {
+        const x = padL + (i / (valid.length - 1)) * plotW;
+        const y = padT + plotH - ((r.efficiency - minEff) / (maxEff - minEff)) * plotH;
+        return { x, y, r };
+      });
+
+      const linePath = pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
+      const avgY = padT + plotH - ((avgEff - minEff) / (maxEff - minEff)) * plotH;
+
+      return `
+        <div id="${readoutBannerId}" class="hidden mb-2 px-3 py-1.5 rounded-xl bg-amber-50 text-amber-900 text-xs font-extrabold text-center"></div>
+        <svg viewBox="0 0 ${chartW} ${chartH}" class="w-full h-44 overflow-visible">
+          <line x1="${padL}" y1="${avgY.toFixed(1)}" x2="${chartW - padR}" y2="${avgY.toFixed(1)}" stroke="#94a3b8" stroke-dasharray="3,3" />
+          <text x="${chartW - padR}" y="${(avgY - 4).toFixed(1)}" text-anchor="end" fill="#475569" font-size="8" font-weight="800">Avg: ${avgEff.toFixed(2)} km/L</text>
+          <text x="${padL - 5}" y="${padT + 4}" text-anchor="end" fill="#94a3b8" font-size="8.5">${maxEff}</text>
+          <text x="${padL - 5}" y="${padT + plotH}" text-anchor="end" fill="#94a3b8" font-size="8.5">${minEff}</text>
+          <path d="${linePath}" fill="none" stroke="#f59e0b" stroke-width="2.5" stroke-linecap="round" />
+          ${pts.map((p, idx) => {
+            const msg = `${formatDateFull(p.r.date)} · ${p.r.efficiency.toFixed(2)} km/L (${p.r.station})`;
+            const showVal = idx === 0 || idx === pts.length - 1 || p.r.efficiency > 12;
+            return `
+              <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4.2" fill="#f59e0b" stroke="#ffffff" stroke-width="1.8" class="cursor-pointer"
+                onclick="showChartReadout('${readoutBannerId}', '${escapeAttr(msg)}')" />
+              ${showVal ? `<text x="${p.x.toFixed(1)}" y="${(p.y - 7).toFixed(1)}" text-anchor="middle" fill="#b45309" font-size="7.5" font-weight="800">${p.r.efficiency.toFixed(1)}</text>` : ''}
+            `;
+          }).join('')}
+          <text x="${padL}" y="${chartH - 5}" fill="#64748b" font-size="8.5" font-weight="600">${formatDateShort(valid[0].date)}</text>
+          <text x="${chartW - padR}" y="${chartH - 5}" text-anchor="end" fill="#64748b" font-size="8.5" font-weight="600">${formatDateShort(valid[valid.length - 1].date)}</text>
+        </svg>
+      `;
+    }
+
+    function renderReports() {
+      const v = getActiveVehicle();
+      const allEntries = getVehicleEntries(v.id);
+      const period = document.getElementById('reportPeriodSelect')?.value || 'ALL';
+
+      let entries = allEntries;
+      if (period !== 'ALL' && allEntries.length) {
+        const latestDate = new Date(allEntries[allEntries.length - 1].date + 'T00:00:00');
+        const days = period === '30D' ? 30 : 90;
+        const cutoff = new Date(latestDate.getTime() - days * 24 * 60 * 60 * 1000);
+        entries = allEntries.filter(e => new Date(e.date + 'T00:00:00') >= cutoff);
+      }
+
+      const rangeEl = document.getElementById('reportDateRangeLabel');
+      if (entries.length) {
+        rangeEl.textContent = `${entries.length} records · ${formatDateFull(entries[0].date)} – ${formatDateFull(entries[entries.length - 1].date)}`;
+      } else {
+        rangeEl.textContent = `0 entries in selected period`;
+      }
+
+      const fuelCost = entries.filter(e => e.type === 'refueling').reduce((s, e) => s + (Number(e.totalCost) || 0), 0);
+      const serviceCost = entries.filter(e => e.type === 'service').reduce((s, e) => s + (Number(e.totalCost) || 0), 0);
+      const expenseCost = entries.filter(e => e.type === 'expense').reduce((s, e) => s + (Number(e.totalCost) || 0), 0);
+      const totalCost = fuelCost + serviceCost + expenseCost;
+
+      const minOdo = entries.length ? entries[0].odometer : 0;
+      const maxOdo = entries.length ? entries[entries.length - 1].odometer : 0;
+      const distance = Math.max(0, maxOdo - minOdo);
+
+      let totalDays = 1;
+      if (entries.length >= 2) {
+        const dStart = new Date(entries[0].date + 'T00:00:00');
+        const dEnd = new Date(entries[entries.length - 1].date + 'T00:00:00');
+        totalDays = Math.max(1, Math.round((dEnd - dStart) / (1000 * 60 * 60 * 24)));
+      }
+
+      const area = document.getElementById('reportContentArea');
+      const rtab = state.activeReportTab;
+
+      if (rtab === 'general') {
+        area.innerHTML = `
+          <div class="grid grid-cols-2 gap-3">
+            <div class="bg-white rounded-3xl p-4 shadow-2xs border border-slate-200/80">
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-rose-600">Total Cost</span>
+              <p class="font-mono text-lg sm:text-xl font-extrabold text-slate-900 mt-1">${formatMoney(totalCost)}</p>
+              <div class="mt-3 pt-2 border-t border-slate-100 flex justify-between text-[11px]">
+                <div><p class="text-slate-400">Daily</p><p class="font-mono font-bold text-slate-700">${formatMoney(totalCost / totalDays)}</p></div>
+                <div class="text-right"><p class="text-slate-400">Per km</p><p class="font-mono font-bold text-slate-700">${distance > 0 ? formatMoney(totalCost / distance) : 'MYR 0.00'}</p></div>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-3xl p-4 shadow-2xs border border-slate-200/80">
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-brand-600">Distance Driven</span>
+              <p class="font-mono text-lg sm:text-xl font-extrabold text-slate-900 mt-1">${distance.toLocaleString()} <span class="text-xs font-sans font-semibold text-slate-400">km</span></p>
+              <div class="mt-3 pt-2 border-t border-slate-100 flex justify-between text-[11px]">
+                <div><p class="text-slate-400">Daily avg</p><p class="font-mono font-bold text-slate-700">${Math.round(distance / totalDays)} km</p></div>
+                <div class="text-right"><p class="text-slate-400">Latest</p><p class="font-mono font-bold text-slate-700">${maxOdo.toLocaleString()} km</p></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-3xl p-4 shadow-2xs border border-slate-200/80">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="font-extrabold text-sm text-slate-800">Monthly Spend Breakdown</h3>
+              <span class="text-[10px] font-bold text-slate-400">Tap bar</span>
+            </div>
+            ${buildMonthlyStackedBarSVG(entries, 'genMonthlyReadout')}
+          </div>
+
+          <div class="bg-white rounded-3xl p-4 shadow-2xs border border-slate-200/80">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="font-extrabold text-sm text-slate-800">Cost Distribution</h3>
+              <span class="text-[10px] font-bold text-slate-400">Tap slice</span>
+            </div>
+            ${buildDonutChartSVG([
+              { label: 'Refueling', value: fuelCost, color: '#f59e0b' },
+              { label: 'Service', value: serviceCost, color: '#6366f1' },
+              { label: 'Expense', value: expenseCost, color: '#e11d48' }
+            ].filter(s => s.value > 0), 'TOTAL', formatMoney(totalCost), 'genDonutReadout')}
+          </div>
+
+          <div class="bg-white rounded-3xl p-4 shadow-2xs border border-slate-200/80">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="font-extrabold text-sm text-slate-800">Odometer Progression</h3>
+              <span class="text-[10px] font-bold text-slate-400">Tap point</span>
+            </div>
+            ${buildOdometerAreaChartSVG(entries, 'genOdoReadout')}
+          </div>
+        `;
+      } else if (rtab === 'refueling') {
+        const fuelData = computeFuelAnalytics(entries);
+        const refuelCount = fuelData.enriched.length;
+        const stationMap = {};
+        fuelData.enriched.forEach(r => {
+          const st = r.station || 'Unknown Station';
+          if (!stationMap[st]) stationMap[st] = { name: st, count: 0, liters: 0, cost: 0 };
+          stationMap[st].count++;
+          stationMap[st].liters += Number(r.liters) || 0;
+          stationMap[st].cost += Number(r.totalCost) || 0;
+        });
+        const stations = Object.values(stationMap).sort((a, b) => b.cost - a.cost);
+        const estRange = Math.round(fuelData.avgEfficiency * (v.capacity || 50));
+        const freqDays = refuelCount > 1 ? Math.round(totalDays / (refuelCount - 1)) : 0;
+
+        area.innerHTML = `
+          <div class="grid grid-cols-2 gap-3">
+            <div class="bg-white rounded-3xl p-4 shadow-2xs border border-slate-200/80">
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-fuel-600">Fuel Cost</span>
+              <p class="font-mono text-lg sm:text-xl font-extrabold text-slate-900 mt-1">${formatMoney(fuelData.totalFuelCost)}</p>
+              <div class="mt-3 pt-2 border-t border-slate-100 flex justify-between text-[11px]">
+                <div><p class="text-slate-400">Daily</p><p class="font-mono font-bold text-slate-700">${formatMoney(fuelData.totalFuelCost / totalDays)}</p></div>
+                <div class="text-right"><p class="text-slate-400">Per km</p><p class="font-mono font-bold text-slate-700">${formatMoney(fuelData.avgCostPerKm)}</p></div>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-3xl p-4 shadow-2xs border border-slate-200/80">
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-fuel-600">Total Volume</span>
+              <p class="font-mono text-lg sm:text-xl font-extrabold text-slate-900 mt-1">${fuelData.totalLiters.toFixed(2)} <span class="text-xs font-sans">L</span></p>
+              <div class="mt-3 pt-2 border-t border-slate-100 flex justify-between text-[11px]">
+                <div><p class="text-slate-400">Avg fill</p><p class="font-mono font-bold text-slate-700">${refuelCount ? (fuelData.totalLiters / refuelCount).toFixed(2) : '0.00'} L</p></div>
+                <div class="text-right"><p class="text-slate-400">Daily</p><p class="font-mono font-bold text-slate-700">${(fuelData.totalLiters / totalDays).toFixed(2)} L</p></div>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-3xl p-4 shadow-2xs border border-slate-200/80">
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-fuel-600">Average Price</span>
+              <p class="font-mono text-lg sm:text-xl font-extrabold text-slate-900 mt-1">${formatMoney(fuelData.avgPrice)}</p>
+              <div class="mt-3 pt-2 border-t border-slate-100 flex justify-between text-[11px]">
+                <div><p class="text-emerald-600 font-bold">Low</p><p class="font-mono font-bold text-slate-700">${formatMoney(fuelData.minPrice)}</p></div>
+                <div class="text-right"><p class="text-rose-500 font-bold">High</p><p class="font-mono font-bold text-slate-700">${formatMoney(fuelData.maxPrice)}</p></div>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-3xl p-4 shadow-2xs border border-slate-200/80">
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-fuel-600">Efficiency</span>
+              <p class="font-mono text-lg sm:text-xl font-extrabold text-slate-900 mt-1">${fuelData.avgEfficiency.toFixed(2)} <span class="text-xs font-sans">km/L</span></p>
+              <div class="mt-3 pt-2 border-t border-slate-100 flex justify-between text-[11px]">
+                <div><p class="text-rose-500 font-bold">Low</p><p class="font-mono font-bold text-slate-700">${fuelData.worstEfficiency.toFixed(2)}</p></div>
+                <div class="text-right"><p class="text-emerald-600 font-bold">Best</p><p class="font-mono font-bold text-slate-700">${fuelData.bestEfficiency.toFixed(2)}</p></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-3xl p-4 shadow-2xs border border-slate-200/80">
+            <h3 class="font-extrabold text-sm text-slate-800 mb-3">Refueling Routine</h3>
+            <div class="grid grid-cols-2 gap-y-3 text-xs">
+              <div><p class="text-slate-400">Avg distance / tank</p><p class="font-mono font-extrabold text-slate-800 text-sm">${fuelData.avgDistFill} km</p></div>
+              <div class="text-right"><p class="text-slate-400">Refuel frequency</p><p class="font-mono font-extrabold text-slate-800 text-sm">Every ${freqDays} days</p></div>
+              <div><p class="text-slate-400">Est. range (${v.capacity || 50}L)</p><p class="font-mono font-extrabold text-brand-600 text-sm">${estRange} km</p></div>
+              <div class="text-right"><p class="text-slate-400">30-day projection</p><p class="font-mono font-extrabold text-slate-800 text-sm">${formatMoney((fuelData.totalFuelCost / totalDays) * 30)}</p></div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-3xl p-4 shadow-2xs border border-slate-200/80">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="font-extrabold text-sm text-slate-800">Fuel Economy Trend (km/L)</h3>
+              <span class="text-[10px] font-bold text-slate-400">Tap point</span>
+            </div>
+            ${buildFuelEfficiencyLineSVG(fuelData.enriched, fuelData.avgEfficiency, 'fuelEffReadout')}
+          </div>
+
+          <div class="bg-white rounded-3xl p-4 shadow-2xs border border-slate-200/80">
+            <h3 class="font-extrabold text-sm text-slate-800 mb-3">Station Leaderboard</h3>
+            <div class="divide-y divide-slate-100">
+              ${stations.map(st => `
+                <div class="py-2.5 flex items-center justify-between gap-2 text-xs">
+                  <div class="min-w-0">
+                    <p class="font-bold text-slate-800 truncate">${escapeAttr(st.name)}</p>
+                    <p class="text-slate-400">${st.count} fill-ups · ${st.liters.toFixed(2)} L</p>
+                  </div>
+                  <div class="text-right shrink-0">
+                    <p class="font-mono font-extrabold text-slate-900">${formatMoney(st.cost)}</p>
+                    <p class="text-[11px] text-slate-400">${formatMoney(st.cost / st.liters)}/L</p>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      } else if (rtab === 'service') {
+        const srvEntries = entries.filter(e => e.type === 'service');
+        const srvTotal = srvEntries.reduce((s, e) => s + (Number(e.totalCost) || 0), 0);
+        const itemTotals = {};
+        srvEntries.forEach(s => {
+          if (s.items && s.items.length) {
+            s.items.forEach(it => { itemTotals[it.name] = (itemTotals[it.name] || 0) + Number(it.cost); });
+          } else {
+            const label = s.title || 'General Service';
+            itemTotals[label] = (itemTotals[label] || 0) + Number(s.totalCost);
+          }
+        });
+        const palette = ['#6366f1', '#818cf8', '#a5b4fc', '#c7d2fe', '#4f46e5'];
+        const segments = Object.entries(itemTotals).map(([label, value], i) => ({
+          label, value, color: palette[i % palette.length]
+        }));
+
+        area.innerHTML = `
+          <div class="bg-white rounded-3xl p-4 shadow-2xs border border-slate-200/80">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-service-600">Total Maintenance Spend</span>
+            <p class="font-mono text-2xl font-extrabold text-slate-900 mt-1">${formatMoney(srvTotal)}</p>
+            <div class="mt-3 pt-2 border-t border-slate-100 flex justify-between text-xs">
+              <div><p class="text-slate-400">Daily</p><p class="font-mono font-bold text-slate-700">${formatMoney(srvTotal / totalDays)}</p></div>
+              <div class="text-right"><p class="text-slate-400">Per km</p><p class="font-mono font-bold text-slate-700">${distance > 0 ? formatMoney(srvTotal / distance) : 'MYR 0.00'}</p></div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-3xl p-4 shadow-2xs border border-slate-200/80">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="font-extrabold text-sm text-slate-800">Service Item Breakdown</h3>
+              <span class="text-[10px] font-bold text-slate-400">Tap slice</span>
+            </div>
+            ${buildDonutChartSVG(segments, 'PARTS & LABOR', formatMoney(segments.reduce((a, b) => a + b.value, 0)), 'srvDonutReadout')}
+          </div>
+        `;
+      } else if (rtab === 'expense') {
+        const expEntries = entries.filter(e => e.type === 'expense');
+        const expTotal = expEntries.reduce((s, e) => s + (Number(e.totalCost) || 0), 0);
+        const byType = {};
+        expEntries.forEach(e => {
+          const k = e.expenseType || 'Other Expense';
+          byType[k] = (byType[k] || 0) + Number(e.totalCost);
+        });
+        const expPalette = ['#e11d48', '#f43f5e', '#fb7185', '#fda4af'];
+        const segments = Object.entries(byType).map(([label, value], i) => ({
+          label, value, color: expPalette[i % expPalette.length]
+        }));
+
+        area.innerHTML = `
+          <div class="bg-white rounded-3xl p-4 shadow-2xs border border-slate-200/80">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-expense-600">Total General Expenses</span>
+            <p class="font-mono text-2xl font-extrabold text-slate-900 mt-1">${formatMoney(expTotal)}</p>
+            <p class="text-xs text-slate-400 mt-1">${expEntries.length} expense records logged (Tolls, Parking, Insurance, etc.)</p>
+          </div>
+          <div class="bg-white rounded-3xl p-4 shadow-2xs border border-slate-200/80">
+            <h3 class="font-extrabold text-sm text-slate-800 mb-3">Expense Categories</h3>
+            ${buildDonutChartSVG(segments, 'EXPENSES', formatMoney(expTotal), 'expDonutReadout')}
+          </div>
+        `;
+      }
+    }
+
+    // =========================================================================
+    // 7. CATEGORIZED EDITABLE REMINDERS & EDITABLE SAFETY CHECKLIST
+    // =========================================================================
+    function buildReminderCardHTML(r, currentOdo) {
+      let progressHtml = '';
+      let isDueSoon = false;
+
+      if (r.byKm && r.targetOdometer) {
+        const remaining = r.targetOdometer - currentOdo;
+        const pct = Math.min(100, Math.max(5, Math.round((currentOdo / r.targetOdometer) * 100)));
+        if (remaining <= 500) isDueSoon = true;
+        progressHtml = `
+          <div class="mt-3">
+            <div class="flex justify-between text-xs font-bold mb-1">
+              <span class="text-slate-500">Target: ${Number(r.targetOdometer).toLocaleString()} km</span>
+              <span class="font-mono ${remaining <= 500 ? 'text-rose-600 font-extrabold' : 'text-reminder-600'}">${remaining > 0 ? remaining.toLocaleString() + ' km left' : 'Overdue by ' + Math.abs(remaining) + ' km'}</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
+              <div class="h-full rounded-full ${remaining <= 500 ? 'bg-rose-500' : 'bg-reminder-600'}" style="width:${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }
+
+      const isService = r.category === 'service';
+      const badgeBg = isService ? 'bg-service-600' : 'bg-expense-600';
+
+      return {
+        isDueSoon,
+        html: `
+          <div onclick="openEntryModal('reminder', '${r.id}')" class="bg-white hover:bg-slate-50/90 active:scale-[0.995] transition rounded-3xl p-4 shadow-2xs border border-slate-200/80 cursor-pointer">
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-start gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-xl ${badgeBg} text-white flex items-center justify-center shrink-0">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                </div>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <h4 class="font-extrabold text-sm text-slate-800">${escapeAttr(r.title)}</h4>
+                    <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-lg bg-reminder-50 text-reminder-600 border border-reminder-100">${r.repeatType === 'REPEAT' ? 'Recurring' : 'One Time'}</span>
+                  </div>
+                  ${r.byDate && r.targetDate ? `<p class="text-xs text-slate-500 mt-1">Due Date: <strong class="text-slate-700">${formatDateFull(r.targetDate)}</strong></p>` : ''}
+                  ${r.notes ? `<p class="text-xs text-slate-400 mt-1">${escapeAttr(r.notes)}</p>` : ''}
+                </div>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <button onclick="event.stopPropagation(); openEntryModal('reminder', '${r.id}')" class="p-1.5 rounded-xl text-slate-400 hover:text-brand-600 hover:bg-slate-100 transition" title="Edit Reminder">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+                </button>
+                <button onclick="event.stopPropagation(); deleteReminder('${r.id}')" class="p-1.5 rounded-xl text-slate-400 hover:text-rose-500 hover:bg-rose-50 transition" title="Dismiss Reminder">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+              </div>
+            </div>
+            ${progressHtml}
+          </div>
+        `
+      };
+    }
+
+    function renderReminders() {
+      const v = getActiveVehicle();
+      const currentOdo = getLatestOdometer(v.id);
+      const list = state.reminders.filter(r => r.vehicleId === v.id);
+      const serviceList = list.filter(r => r.category === 'service');
+      const expenseList = list.filter(r => r.category === 'expense');
+
+      let dueSoonCount = 0;
+
+      const buildCategorySection = (title, dotColor, items, catKey) => {
+        const cards = items.map(r => {
+          const built = buildReminderCardHTML(r, currentOdo);
+          if (built.isDueSoon) dueSoonCount++;
+          return built.html;
+        }).join('');
+
+        return `
+          <div class="space-y-2">
+            <div class="flex items-center justify-between px-1">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full ${dotColor}"></span>
+                <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">${title}</h3>
+                <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-lg bg-slate-200/80 text-slate-600">${items.length}</span>
+              </div>
+              <button onclick="openEntryModal('reminder', null, '${catKey}')" class="text-xs font-extrabold text-reminder-600 hover:underline">+ Add ${catKey === 'service' ? 'Service' : 'Expense'}</button>
+            </div>
+            ${cards || `<div class="bg-white rounded-3xl p-4 text-center text-xs text-slate-400 border border-dashed border-slate-200">No ${catKey} alerts set for ${escapeAttr(v.name)}.</div>`}
+          </div>
+        `;
+      };
+
+      document.getElementById('remindersListContainer').innerHTML =
+        buildCategorySection('Service & Maintenance', 'bg-service-600', serviceList, 'service') +
+        buildCategorySection('Expense & Renewals', 'bg-expense-600', expenseList, 'expense');
+
+      document.getElementById('reminderBadge').classList.toggle('hidden', dueSoonCount === 0);
+
+      const doneCount = state.checklist.filter(c => c.checked).length;
+      document.getElementById('checklistProgressText').textContent = `${doneCount} of ${state.checklist.length} items verified`;
+      document.getElementById('checklistItemsContainer').innerHTML = state.checklist.length
+        ? state.checklist.map(item => `
+            <div class="py-2.5 flex items-center justify-between gap-2">
+              <label class="flex items-center gap-3 cursor-pointer flex-1 min-w-0">
+                <input type="checkbox" ${item.checked ? 'checked' : ''} onchange="toggleChecklist('${item.id}')" class="w-4 h-4 rounded accent-blue-600 shrink-0" />
+                <span class="text-xs sm:text-sm break-words ${item.checked ? 'line-through text-slate-400' : 'text-slate-700 font-semibold'}">${escapeAttr(item.label)}</span>
+              </label>
+              <div class="flex items-center gap-1 shrink-0">
+                <button onclick="openEditChecklistModal('${item.id}')" class="p-1.5 rounded-xl text-slate-400 hover:text-blue-600 hover:bg-blue-50 transition" title="Edit item">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+                </button>
+                <button onclick="deleteChecklistItem('${item.id}')" class="p-1.5 rounded-xl text-slate-400 hover:text-rose-500 hover:bg-rose-50 transition" title="Delete item">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+              </div>
+            </div>
+          `).join('')
+        : `<p class="text-xs text-slate-400 py-4 text-center">No checklist items. Tap "+ Item" above to add one.</p>`;
+    }
+
+    function openAddChecklistModal() {
+      document.getElementById('checklistModalTitle').textContent = 'Add Checklist Item';
+      document.getElementById('chkEditId').value = '';
+      document.getElementById('chkEditLabel').value = '';
+      document.getElementById('checklistModal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('chkEditLabel').focus(), 50);
+    }
+
+    function openEditChecklistModal(id) {
+      const item = state.checklist.find(c => c.id === id);
+      if (!item) return;
+      document.getElementById('checklistModalTitle').textContent = 'Edit Checklist Item';
+      document.getElementById('chkEditId').value = item.id;
+      document.getElementById('chkEditLabel').value = item.label;
+      document.getElementById('checklistModal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('chkEditLabel').focus(), 50);
+    }
+
+    function closeChecklistModal() {
+      document.getElementById('checklistModal').classList.add('hidden');
+    }
+
+    function saveChecklistItemForm(e) {
+      e.preventDefault();
+      const id = document.getElementById('chkEditId').value;
+      const label = document.getElementById('chkEditLabel').value.trim();
+      if (!label) return;
+
+      if (id) {
+        const idx = state.checklist.findIndex(c => c.id === id);
+        if (idx > -1) {
+          state.checklist[idx].label = label;
+          if (window.cloudSync) window.cloudSync.saveChecklistItem(state.checklist[idx]);
+        }
+        showToast('Checklist item updated');
+      } else {
+        const newItem = { id: 'chk_' + Date.now(), label, checked: false };
+        state.checklist.push(newItem);
+        if (window.cloudSync) window.cloudSync.saveChecklistItem(newItem);
+        showToast('Checklist item added');
+      }
+      closeChecklistModal();
+      renderReminders();
+      if (state.activeTab === 'cockpit') renderCockpit();
+    }
+
+    function deleteChecklistItem(id) {
+      state.checklist = state.checklist.filter(c => c.id !== id);
+      if (window.cloudSync) window.cloudSync.deleteChecklistItem(id);
+      renderReminders();
+      if (state.activeTab === 'cockpit') renderCockpit();
+      showToast('Checklist item removed');
+    }
+
+    function toggleChecklist(id) {
+      const item = state.checklist.find(c => c.id === id);
+      if (item) {
+        item.checked = !item.checked;
+        if (window.cloudSync) window.cloudSync.saveChecklistItem(item);
+      }
+      renderReminders();
+      if (state.activeTab === 'cockpit') renderCockpit();
+    }
+
+    function resetChecklist() {
+      state.checklist.forEach(c => {
+        c.checked = false;
+        if (window.cloudSync) window.cloudSync.saveChecklistItem(c);
+      });
+      renderReminders();
+      if (state.activeTab === 'cockpit') renderCockpit();
+      showToast('Safety checklist reset');
+    }
+
+    function deleteReminder(id) {
+      state.reminders = state.reminders.filter(r => r.id !== id);
+      if (window.cloudSync) window.cloudSync.deleteReminder(id);
+      renderReminders();
+      if (state.activeTab === 'cockpit') renderCockpit();
+      showToast('Reminder dismissed');
+    }
+
+    // =========================================================================
+    // 8. INTERACTIVE OPENSTREETMAP (OSM) SLIPPY TILE MAP & GEOCODER
+    // =========================================================================
+    const KNOWN_LOCATIONS_MY = {
+      'ngv petronas putra heights': { lat: 3.01932, lng: 101.57502, area: 'Persiaran Harmoni, USJ 24, Putra Heights' },
+      'petronas putra bistari': { lat: 3.01932, lng: 101.57502, area: 'Lot 3612, Persiaran Putra Bistari, Putra Heights' },
+      'petronas - taman alam megah': { lat: 3.01550, lng: 101.55280, area: 'Lot PT 5052, Jalan Tanah Liat, Taman Alam Megah' },
+      'shell': { lat: 3.04450, lng: 101.58480, area: 'Subang Jaya, Selangor' },
+      'proton kota kemuning (bintang premium 3s)': { lat: 2.98080, lng: 101.54720, area: '26, Jalan Anggerik Mokara 31/47, Kota Kemuning' },
+      'petronas - jalan kuantan - sungai lembing, kuantan - new': { lat: 3.84240, lng: 103.24120, area: 'Lot PT 100381, Jalan Kuantan - Sungai Lembing, Kuantan' },
+      'petronas jalan kuantan-sg lembing': { lat: 3.84240, lng: 103.24120, area: 'Jalan Kuantan - Sungai Lembing, Kuantan' },
+      'petronas usj 9': { lat: 3.04635, lng: 101.58614, area: 'Lot 10446, Jalan Bakti, USJ 9, Subang Jaya' },
+      'tng ewallet reload': { lat: 3.06850, lng: 101.59200, area: 'Subang Jaya / Klang Valley' }
+    };
+
+    const geocodeCache = { ...KNOWN_LOCATIONS_MY };
+    const pendingGeocodeKeys = new Set();
+
+    const TILE_PROVIDERS = {
+      osm: {
+        name: 'OpenStreetMap',
+        url: (z, x, y) => `https://tile.openstreetmap.org/${z}/${x}/${y}.png`
+      }
+    };
+
+    let mapState = {
+      centerLat: 3.012,
+      centerLng: 101.568,
+      zoom: 12,
+      selectedPinKey: null
+    };
+
+    function resolveCoordsForName(name, fallbackIdx = 0) {
+      const key = (name || '').trim().toLowerCase();
+      if (!key) {
+        return { lat: 3.0435, lng: 101.5842, area: 'Subang Jaya, Selangor' };
+      }
+      if (geocodeCache[key]) return geocodeCache[key];
+
+      if (!pendingGeocodeKeys.has(key)) {
+        pendingGeocodeKeys.add(key);
+        const query = encodeURIComponent(`${name.trim()}, Malaysia`);
+        fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=my&q=${query}`, {
+          headers: { 'Accept': 'application/json' }
+        })
+          .then(res => res.ok ? res.json() : [])
+          .then(results => {
+            pendingGeocodeKeys.delete(key);
+            if (Array.isArray(results) && results.length > 0) {
+              const hit = results[0];
+              const parts = (hit.display_name || '').split(',').slice(0, 3).map(s => s.trim()).filter(Boolean).join(', ');
+              geocodeCache[key] = {
+                lat: parseFloat(hit.lat),
+                lng: parseFloat(hit.lon),
+                area: parts || 'Malaysia'
+              };
+              if (state.activeTab === 'map') renderMapView();
+            }
+          })
+          .catch(() => {
+            pendingGeocodeKeys.delete(key);
+          });
+      }
+
+      const offset = (fallbackIdx % 5) * 0.002;
+      return { lat: 3.0435 + offset, lng: 101.5842 + offset, area: 'Locating via Geocoder...' };
+    }
+
+    function latLngToWorldPx(lat, lng, zoom) {
+      const scale = 256 * Math.pow(2, zoom);
+      const x = ((lng + 180) / 360) * scale;
+      const sinLat = Math.sin((lat * Math.PI) / 180);
+      const y = (0.5 - Math.log((1 + sinLat) / (1 - sinLat)) / (4 * Math.PI)) * scale;
+      return { x, y };
+    }
+
+    function worldPxToLatLng(px, py, zoom) {
+      const scale = 256 * Math.pow(2, zoom);
+      const lng = (px / scale) * 360 - 180;
+      const n = Math.PI - (2 * Math.PI * py) / scale;
+      const lat = (180 / Math.PI) * Math.atan(0.5 * (Math.exp(n) - Math.exp(-n)));
+      return { lat, lng };
+    }
+
+    function filterMapPins(type) {
+      state.mapFilter = type;
+      document.querySelectorAll('.map-filter-btn').forEach(btn => {
+        const active = btn.dataset.mfilter === type;
+        btn.className = `map-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold transition ${active ? 'bg-cockpit-900 text-white' : 'bg-white text-slate-600 border border-slate-200'}`;
+      });
+      renderMapView();
+    }
+
+    function getPlottedPins() {
+      const v = getActiveVehicle();
+      const entries = getVehicleEntries(v.id);
+      const pinMap = {};
+
+      entries.forEach((e, idx) => {
+        if (state.mapFilter !== 'ALL' && e.type !== state.mapFilter) return;
+        let locName = '';
+        if (e.type === 'refueling') locName = e.station || 'Gas Station';
+        else if (e.type === 'service') locName = e.place || e.title || 'Service Center';
+        else if (e.type === 'expense') locName = e.place || e.expenseType || 'Expense Location';
+        else if (e.type === 'route') locName = e.destination || e.origin || 'Route Stop';
+        else return;
+
+        const key = locName.trim().toLowerCase();
+        if (!pinMap[key]) {
+          const geo = (e.gpsLat && e.gpsLng)
+            ? { lat: Number(e.gpsLat), lng: Number(e.gpsLng), area: e.gpsArea || 'GPS Captured Location' }
+            : resolveCoordsForName(locName, idx);
+          pinMap[key] = {
+            key,
+            name: locName,
+            type: e.type,
+            lat: geo.lat,
+            lng: geo.lng,
+            area: geo.area,
+            visits: 0,
+            totalSpend: 0,
+            lastDate: e.date,
+            lastOdo: e.odometer
+          };
+        }
+        pinMap[key].visits++;
+        pinMap[key].totalSpend += Number(e.totalCost) || 0;
+        if (e.date >= pinMap[key].lastDate) {
+          pinMap[key].lastDate = e.date;
+          pinMap[key].lastOdo = e.odometer;
+        }
+      });
+
+      return Object.values(pinMap);
+    }
+
+    function fitMapBoundsToPins(pins) {
+      if (!pins.length) return;
+      if (pins.length === 1) {
+        mapState.centerLat = pins[0].lat;
+        mapState.centerLng = pins[0].lng;
+        mapState.zoom = 14;
+        return;
+      }
+      const lats = pins.map(p => p.lat);
+      const lngs = pins.map(p => p.lng);
+      const minLat = Math.min(...lats), maxLat = Math.max(...lats);
+      const minLng = Math.min(...lngs), maxLng = Math.max(...lngs);
+      mapState.centerLat = (minLat + maxLat) / 2;
+      mapState.centerLng = (minLng + maxLng) / 2;
+
+      const latSpan = Math.max(0.008, maxLat - minLat);
+      const lngSpan = Math.max(0.008, maxLng - minLng);
+      const maxSpan = Math.max(latSpan, lngSpan);
+
+      if (maxSpan > 1.2) mapState.zoom = 8;
+      else if (maxSpan > 0.4) mapState.zoom = 10;
+      else if (maxSpan > 0.12) mapState.zoom = 11;
+      else if (maxSpan > 0.04) mapState.zoom = 13;
+      else mapState.zoom = 14;
+    }
+
+    function focusMapPin(key) {
+      const pins = getPlottedPins();
+      const target = pins.find(p => p.key === key);
+      if (!target) return;
+      mapState.selectedPinKey = key;
+      mapState.centerLat = target.lat;
+      mapState.centerLng = target.lng;
+      mapState.zoom = Math.max(mapState.zoom, 14);
+      renderMapView(false);
+    }
+
+    function zoomSlippyMap(delta) {
+      mapState.zoom = Math.min(18, Math.max(5, mapState.zoom + delta));
+      renderMapView(false);
+    }
+
+    function renderMapView(autoFit = true) {
+      const canvasEl = document.getElementById('vehicleMapCanvas');
+      const listEl = document.getElementById('mapLocationsList');
+      const countEl = document.getElementById('mapLocationCount');
+      if (!canvasEl) return;
+
+      const pins = getPlottedPins();
+      if (countEl) countEl.textContent = `${pins.length} ${pins.length === 1 ? 'pin' : 'pins'}`;
+
+      if (autoFit && pins.length) {
+        fitMapBoundsToPins(pins);
+      }
+
+      const rect = canvasEl.getBoundingClientRect();
+      const width = Math.max(300, Math.round(rect.width || 640));
+      const height = Math.max(320, Math.round(rect.height || 360));
+      const zoom = mapState.zoom;
+      const centerWorld = latLngToWorldPx(mapState.centerLat, mapState.centerLng, zoom);
+      const topLeftX = centerWorld.x - width / 2;
+      const topLeftY = centerWorld.y - height / 2;
+
+      const startTileX = Math.floor(topLeftX / 256);
+      const endTileX = Math.floor((topLeftX + width) / 256);
+      const startTileY = Math.floor(topLeftY / 256);
+      const endTileY = Math.floor((topLeftY + height) / 256);
+      const maxTile = Math.pow(2, zoom);
+
+      let tilesHtml = '';
+      for (let tx = startTileX; tx <= endTileX; tx++) {
+        for (let ty = startTileY; ty <= endTileY; ty++) {
+          if (ty < 0 || ty >= maxTile) continue;
+          const wrappedX = ((tx % maxTile) + maxTile) % maxTile;
+          const left = Math.round(tx * 256 - topLeftX);
+          const top = Math.round(ty * 256 - topLeftY);
+          const src = TILE_PROVIDERS.osm.url(zoom, wrappedX, ty);
+          tilesHtml += `<img src="${src}" alt="" draggable="false" style="position:absolute;left:${left}px;top:${top}px;width:256px;height:256px;max-width:none;user-select:none;pointer-events:none;" />`;
+        }
+      }
+
+      let markersHtml = '';
+      pins.forEach(p => {
+        const pt = latLngToWorldPx(p.lat, p.lng, zoom);
+        const sx = Math.round(pt.x - topLeftX);
+        const sy = Math.round(pt.y - topLeftY);
+        if (sx < -40 || sx > width + 40 || sy < -40 || sy > height + 40) return;
+
+        const isSelected = mapState.selectedPinKey === p.key;
+        const pinBg = p.type === 'refueling' ? 'bg-fuel-500' : p.type === 'service' ? 'bg-service-600' : 'bg-expense-600';
+
+        markersHtml += `
+          <div onclick="event.stopPropagation(); focusMapPin('${escapeAttr(p.key)}')"
+            style="position:absolute;left:${sx}px;top:${sy}px;transform:translate(-50%,-100%);z-index:${isSelected ? 30 : 20};"
+            class="cursor-pointer group flex flex-col items-center">
+            ${isSelected ? `
+              <div class="mb-1.5 bg-cockpit-900 text-white rounded-xl px-2.5 py-1.5 shadow-xl border border-slate-700 text-[11px] whitespace-nowrap animate-pop">
+                <p class="font-extrabold">${escapeAttr(p.name)}</p>
+                <p class="text-[10px] text-slate-300">${p.visits}x · ${formatMoney(p.totalSpend)}</p>
+              </div>
+            ` : ''}
+            <div class="w-8 h-8 rounded-full ${pinBg} text-white font-extrabold text-xs flex items-center justify-center shadow-lg border-2 border-white ${isSelected ? 'scale-125 ring-4 ring-brand-500/30' : 'group-hover:scale-110'} transition">
+              ${p.visits}
+            </div>
+            <div class="w-2 h-2 rotate-45 -mt-1 ${pinBg} border-r border-b border-white"></div>
+          </div>
+        `;
+      });
+
+      canvasEl.innerHTML = `
+        <div id="osmInteractiveSurface" class="relative w-full h-full overflow-hidden rounded-2xl bg-slate-200 cursor-grab active:cursor-grabbing select-none touch-none">
+          ${tilesHtml}
+          ${markersHtml}
+          <div class="absolute top-3 right-3 z-30 flex flex-col gap-1.5">
+            <button type="button" onclick="event.stopPropagation(); zoomSlippyMap(1)" class="w-9 h-9 rounded-xl bg-white/95 hover:bg-white text-slate-800 font-extrabold text-base shadow-md border border-slate-200 flex items-center justify-center">+</button>
+            <button type="button" onclick="event.stopPropagation(); zoomSlippyMap(-1)" class="w-9 h-9 rounded-xl bg-white/95 hover:bg-white text-slate-800 font-extrabold text-base shadow-md border border-slate-200 flex items-center justify-center">−</button>
+            <button type="button" onclick="event.stopPropagation(); renderMapView(true)" title="Fit all pins" class="w-9 h-9 rounded-xl bg-white/95 hover:bg-white text-brand-700 font-extrabold text-xs shadow-md border border-slate-200 flex items-center justify-center">⌖</button>
+          </div>
+          <div class="absolute bottom-2 left-2.5 z-20 bg-white/85 backdrop-blur-xs px-2 py-0.5 rounded-lg text-[10px] font-semibold text-slate-600">
+            © OpenStreetMap contributors
+          </div>
+        </div>
+      `;
+
+      const surface = document.getElementById('osmInteractiveSurface');
+      if (surface) {
+        let dragging = false;
+        let lastX = 0, lastY = 0;
+
+        const onStart = (cx, cy) => { dragging = true; lastX = cx; lastY = cy; };
+        const onMove = (cx, cy) => {
+          if (!dragging) return;
+          const dx = cx - lastX;
+          const dy = cy - lastY;
+          lastX = cx;
+          lastY = cy;
+          const cw = latLngToWorldPx(mapState.centerLat, mapState.centerLng, mapState.zoom);
+          const next = worldPxToLatLng(cw.x - dx, cw.y - dy, mapState.zoom);
+          mapState.centerLat = Math.max(-85, Math.min(85, next.lat));
+          mapState.centerLng = next.lng;
+          renderMapView(false);
+        };
+        const onEnd = () => { dragging = false; };
+
+        surface.addEventListener('mousedown', e => onStart(e.clientX, e.clientY));
+        window.addEventListener('mousemove', e => onMove(e.clientX, e.clientY));
+        window.addEventListener('mouseup', onEnd);
+
+        surface.addEventListener('touchstart', e => {
+          if (e.touches.length === 1) onStart(e.touches[0].clientX, e.touches[0].clientY);
+        }, { passive: true });
+        surface.addEventListener('touchmove', e => {
+          if (e.touches.length === 1) onMove(e.touches[0].clientX, e.touches[0].clientY);
+        }, { passive: true });
+        surface.addEventListener('touchend', onEnd);
+      }
+
+      if (listEl) {
+        listEl.innerHTML = pins.length
+          ? pins.sort((a, b) => b.visits - a.visits).map(p => {
+              const meta = getCategoryMeta(p.type);
+              const isSel = mapState.selectedPinKey === p.key;
+              return `
+                <div onclick="focusMapPin('${escapeAttr(p.key)}')" class="py-2.5 px-2 rounded-xl flex items-center justify-between gap-2.5 cursor-pointer hover:bg-slate-50 ${isSel ? 'bg-brand-50/70' : ''} transition">
+                  <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-9 h-9 rounded-xl ${meta.bg} flex items-center justify-center shrink-0">
+                      ${meta.svg}
+                    </div>
+                    <div class="min-w-0">
+                      <p class="font-bold text-xs sm:text-sm text-slate-800 truncate">${escapeAttr(p.name)}</p>
+                      <p class="text-[11px] text-slate-400 truncate">${escapeAttr(p.area)}</p>
+                    </div>
+                  </div>
+                  <div class="text-right shrink-0">
+                    <p class="font-mono font-extrabold text-xs text-slate-900">${formatMoney(p.totalSpend)}</p>
+                    <p class="text-[10px] font-bold text-brand-600">${p.visits} ${p.visits === 1 ? 'visit' : 'visits'}</p>
+                  </div>
+                </div>
+              `;
+            }).join('')
+          : `<p class="text-xs text-slate-400 py-4 text-center">No locations recorded for this filter.</p>`;
+      }
+    }
+
+    // =========================================================================
+    // 10. ENTRY & REMINDER CRUD MODALS + GPS PETROL STATION DETECTION
+    // =========================================================================
+    let currentRefuelGps = { lat: null, lng: null, area: '' };
+
+    function haversineMeters(lat1, lon1, lat2, lon2) {
+      const R = 6371000;
+      const toRad = deg => (deg * Math.PI) / 180;
+      const dLat = toRad(lat2 - lat1);
+      const dLon = toRad(lon2 - lon1);
+      const a = Math.sin(dLat / 2) ** 2 +
+                Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+      return Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+    }
+
+    function formatDistanceMeters(m) {
+      if (m < 1000) return `${m}m`;
+      return `${(m / 1000).toFixed(1)}km`;
+    }
+
+    function selectSuggestedStation(name, lat, lng, area) {
+      const input = document.getElementById('fStation');
+      if (input) input.value = name;
+      if (lat && lng) {
+        currentRefuelGps = { lat: Number(lat), lng: Number(lng), area: area || '' };
+        geocodeCache[name.trim().toLowerCase()] = { lat: Number(lat), lng: Number(lng), area: area || 'GPS Detected' };
+      }
+      document.querySelectorAll('.gps-station-chip').forEach(btn => {
+        const isMatch = btn.dataset.stname === name;
+        btn.classList.toggle('border-fuel-500', isMatch);
+        btn.classList.toggle('bg-amber-50', isMatch);
+      });
+      showToast(`Selected: ${name}`);
+    }
+
+    async function detectNearbyPetrolStations(isManualTrigger = false) {
+      const statusEl = document.getElementById('gpsDetectStatus');
+      const listEl = document.getElementById('gpsStationSuggestions');
+      if (!statusEl || !listEl) return;
+
+      statusEl.innerHTML = `<span class="inline-block w-2 h-2 rounded-full bg-amber-400 animate-ping mr-1.5"></span>Acquiring GPS coordinates...`;
+      listEl.innerHTML = '';
+
+      const renderSuggestions = (userLat, userLng, items, sourceLabel) => {
+        currentRefuelGps.lat = userLat;
+        currentRefuelGps.lng = userLng;
+        statusEl.innerHTML = `📍 <span class="font-mono">${userLat.toFixed(5)}, ${userLng.toFixed(5)}</span> · ${sourceLabel}`;
+
+        if (!items.length) {
+          listEl.innerHTML = `<p class="text-[11px] text-slate-400">No petrol stations within 3 km. Enter station name manually below.</p>`;
+          return;
+        }
+
+        const stationInput = document.getElementById('fStation');
+        if (stationInput && (!stationInput.value || stationInput.dataset.autofilled === 'true')) {
+          stationInput.value = items[0].name;
+          stationInput.dataset.autofilled = 'true';
+          currentRefuelGps.area = items[0].area || '';
+          geocodeCache[items[0].name.trim().toLowerCase()] = {
+            lat: items[0].lat,
+            lng: items[0].lng,
+            area: items[0].area || 'GPS Detected'
+          };
+        }
+
+        listEl.innerHTML = items.slice(0, 5).map((st, idx) => {
+          const distStr = formatDistanceMeters(st.distance);
+          const brandBadge = /petronas/i.test(st.name) ? 'bg-teal-600 text-white'
+            : /shell/i.test(st.name) ? 'bg-amber-500 text-slate-950'
+            : /petron/i.test(st.name) ? 'bg-blue-700 text-white'
+            : /caltex/i.test(st.name) ? 'bg-rose-600 text-white'
+            : /bhp/i.test(st.name) ? 'bg-orange-600 text-white'
+            : 'bg-slate-700 text-white';
+
+          return `
+            <button type="button" data-stname="${escapeAttr(st.name)}"
+              onclick="selectSuggestedStation('${escapeAttr(st.name)}', ${st.lat}, ${st.lng}, '${escapeAttr(st.area || '')}')"
+              class="gps-station-chip w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl border ${idx === 0 ? 'border-fuel-500 bg-amber-50/80' : 'border-slate-200 bg-white hover:bg-slate-50'} text-left transition">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold uppercase shrink-0 ${brandBadge}">${idx === 0 ? 'NEAREST' : 'POI'}</span>
+                <div class="min-w-0">
+                  <p class="font-bold text-xs text-slate-800 truncate">${escapeAttr(st.name)}</p>
+                  ${st.area ? `<p class="text-[10px] text-slate-400 truncate">${escapeAttr(st.area)}</p>` : ''}
+                </div>
+              </div>
+              <span class="font-mono text-[11px] font-extrabold text-brand-700 shrink-0">${distStr}</span>
+            </button>
+          `;
+        }).join('');
+      };
+
+      const fetchStationsAroundCoords = async (lat, lng, labelPrefix) => {
+        try {
+          const overpassQuery = `[out:json][timeout:8];(node["amenity"="fuel"](around:3000,${lat},${lng});way["amenity"="fuel"](around:3000,${lat},${lng}););out center 12;`;
+          const resp = await fetch('https://overpass-api.de/api/interpreter', {
+            method: 'POST',
+            body: 'data=' + encodeURIComponent(overpassQuery)
+          });
+          if (resp.ok) {
+            const json = await resp.json();
+            const found = (json.elements || [])
+              .map(el => {
+                const elLat = el.lat || el.center?.lat;
+                const elLng = el.lon || el.center?.lon;
+                if (!elLat || !elLng) return null;
+                const tags = el.tags || {};
+                const brand = tags.brand || tags.operator || '';
+                let rawName = tags.name || brand || 'Petrol Station';
+                if (brand && !rawName.toLowerCase().includes(brand.toLowerCase())) {
+                  rawName = `${brand} - ${rawName}`;
+                }
+                const area = [tags['addr:street'], tags['addr:city'] || tags['addr:suburb']].filter(Boolean).join(', ');
+                return {
+                  name: rawName,
+                  lat: elLat,
+                  lng: elLng,
+                  area,
+                  distance: haversineMeters(lat, lng, elLat, elLng)
+                };
+              })
+              .filter(Boolean)
+              .sort((a, b) => a.distance - b.distance);
+
+            const unique = [];
+            found.forEach(item => {
+              if (!unique.some(u => u.name.toLowerCase() === item.name.toLowerCase() && Math.abs(u.distance - item.distance) < 80)) {
+                unique.push(item);
+              }
+            });
+
+            if (unique.length > 0) {
+              renderSuggestions(lat, lng, unique, `${labelPrefix} · ${unique.length} stations nearby`);
+              return;
+            }
+          }
+        } catch (_) {}
+
+        const fallbackCandidates = Object.entries(geocodeCache).map(([key, geo]) => {
+          const pretty = key.replace(/\b\w/g, c => c.toUpperCase()).replace(/\bNgv\b/g, 'NGV').replace(/\bUsj\b/g, 'USJ');
+          return {
+            name: pretty,
+            lat: geo.lat,
+            lng: geo.lng,
+            area: geo.area,
+            distance: haversineMeters(lat, lng, geo.lat, geo.lng)
+          };
+        }).sort((a, b) => a.distance - b.distance);
+
+        renderSuggestions(lat, lng, fallbackCandidates, `${labelPrefix} · Saved & nearby stations`);
+      };
+
+      if (!navigator.geolocation) {
+        statusEl.textContent = 'GPS unavailable on this browser — showing saved stations';
+        fetchStationsAroundCoords(3.01932, 101.57502, 'Default Area');
+        return;
+      }
+
+      navigator.geolocation.getCurrentPosition(
+        pos => {
+          fetchStationsAroundCoords(pos.coords.latitude, pos.coords.longitude, 'Live GPS');
+        },
+        err => {
+          const reason = err.code === 1 ? 'GPS permission denied' : 'GPS signal weak';
+          statusEl.textContent = `${reason} — using Subang Jaya / Putra Heights area`;
+          if (isManualTrigger) showToast('Enable location permission for live GPS');
+          fetchStationsAroundCoords(3.01932, 101.57502, 'Area Fallback');
+        },
+        { enableHighAccuracy: true, timeout: 8000, maximumAge: 30000 }
+      );
+    }
+
+    function openEntryModal(type, recordId = null, defaultReminderCat = 'service') {
+      toggleSpeedDial(false);
+      state.editingEntryId = type !== 'reminder' ? recordId : null;
+      state.editingReminderId = type === 'reminder' ? recordId : null;
+      currentRefuelGps = { lat: null, lng: null, area: '' };
+
+      const v = getActiveVehicle();
+      const latestOdo = getLatestOdometer(v.id);
+      const todayStr = new Date().toISOString().split('T')[0];
+      const nowTime = new Date().toTimeString().slice(0, 5);
+
+      const headerEl = document.getElementById('entryModalHeader');
+      const titleEl = document.getElementById('entryModalTitle');
+      const deleteBtn = document.getElementById('deleteEntryBtn');
+      const formEl = document.getElementById('entryForm');
+
+      deleteBtn.classList.toggle('hidden', !recordId);
+
+      const headerTheme = {
+        refueling: { title: recordId ? 'Edit Refueling' : 'Log Refueling', bg: 'bg-fuel-600' },
+        service: { title: recordId ? 'Edit Service Record' : 'Log Service', bg: 'bg-service-700' },
+        expense: { title: recordId ? 'Edit Expense' : 'Log Expense', bg: 'bg-expense-600' },
+        route: { title: recordId ? 'Edit Trip Route' : 'Log Trip Route', bg: 'bg-teal-700' },
+        reading: { title: recordId ? 'Edit Odometer' : 'Update Odometer', bg: 'bg-pink-700' },
+        reminder: { title: recordId ? 'Edit Reminder' : 'New Maintenance Alert', bg: 'bg-reminder-600' }
+      }[type] || { title: 'Log Entry', bg: 'bg-cockpit-900' };
+
+      headerEl.className = `px-5 py-4 ${headerTheme.bg} text-white flex items-center justify-between shrink-0`;
+      titleEl.textContent = headerTheme.title;
+      formEl.dataset.entryType = type;
+
+      if (type === 'reminder') {
+        const rem = recordId ? state.reminders.find(r => r.id === recordId) : null;
+        const activeCat = rem ? rem.category : defaultReminderCat;
+        const presets = REMINDER_PRESETS[activeCat] || REMINDER_PRESETS.service;
+
+        formEl.innerHTML = `
+          <div>
+            <label class="block text-xs font-bold text-slate-500 mb-1">Alert Category</label>
+            <div class="grid grid-cols-2 gap-2">
+              <label class="cursor-pointer">
+                <input type="radio" name="remCat" value="service" ${activeCat === 'service' ? 'checked' : ''} onchange="updateReminderPresetOptions('service')" class="peer hidden" />
+                <div class="py-2.5 text-center rounded-xl border border-slate-200 peer-checked:border-service-600 peer-checked:bg-service-50 peer-checked:text-service-700 text-xs font-extrabold text-slate-600 transition">🔧 Service & Care</div>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="remCat" value="expense" ${activeCat === 'expense' ? 'checked' : ''} onchange="updateReminderPresetOptions('expense')" class="peer hidden" />
+                <div class="py-2.5 text-center rounded-xl border border-slate-200 peer-checked:border-expense-600 peer-checked:bg-expense-50 peer-checked:text-expense-600 text-xs font-extrabold text-slate-600 transition">💳 Expense & Renewal</div>
+              </label>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-500 mb-1">Quick Preset</label>
+            <select id="remPresetSelect" onchange="applyReminderPreset(this.value)" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-700 focus:outline-none focus:border-reminder-600">
+              ${presets.map(p => `<option value="${escapeAttr(p)}" ${rem && rem.title === p ? 'selected' : ''}>${escapeAttr(p)}</option>`).join('')}
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-500 mb-1">Reminder Title *</label>
+            <input type="text" id="remTitle" required value="${escapeAttr(rem ? rem.title : presets[0])}" placeholder="e.g. 5,000 KM Service" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-bold focus:outline-none focus:border-reminder-600" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-500 mb-1">Frequency</label>
+            <select id="remRepeat" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-bold focus:outline-none focus:border-reminder-600">
+              <option value="REPEAT" ${!rem || rem.repeatType === 'REPEAT' ? 'selected' : ''}>Recurring Interval</option>
+              <option value="ONE_TIME" ${rem && rem.repeatType === 'ONE_TIME' ? 'selected' : ''}>One-Time Alert</option>
+            </select>
+          </div>
+
+          <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200 space-y-3">
+            <label class="flex items-center justify-between">
+              <span class="text-xs font-extrabold text-slate-700">Trigger by Odometer (km)</span>
+              <input type="checkbox" id="remByKm" ${!rem || rem.byKm ? 'checked' : ''} onchange="toggleReminderFields()" class="w-4 h-4 accent-reminder-600 rounded" />
+            </label>
+            <div id="remKmBox" class="${rem && !rem.byKm ? 'hidden' : ''}">
+              <input type="number" id="remTargetOdo" value="${rem && rem.targetOdometer ? rem.targetOdometer : (Math.ceil((latestOdo + 1000) / 5000) * 5000)}" placeholder="Target odometer (km)" class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2 text-sm font-mono font-bold focus:outline-none focus:border-reminder-600" />
+              <p class="text-[11px] text-slate-400 mt-1">Current odometer: ${latestOdo.toLocaleString()} km</p>
+            </div>
+          </div>
+
+          <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200 space-y-3">
+            <label class="flex items-center justify-between">
+              <span class="text-xs font-extrabold text-slate-700">Trigger by Date</span>
+              <input type="checkbox" id="remByDate" ${!rem || rem.byDate ? 'checked' : ''} onchange="toggleReminderFields()" class="w-4 h-4 accent-reminder-600 rounded" />
+            </label>
+            <div id="remDateBox" class="${rem && !rem.byDate ? 'hidden' : ''}">
+              <input type="date" id="remTargetDate" value="${rem && rem.targetDate ? rem.targetDate : todayStr}" class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2 text-sm font-bold focus:outline-none focus:border-reminder-600" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-500 mb-1">Notes</label>
+            <input type="text" id="remNotes" value="${escapeAttr(rem ? (rem.notes || '') : '')}" placeholder="Service centre or policy details..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-reminder-600" />
+          </div>
+
+          <button type="submit" class="w-full py-3.5 rounded-2xl bg-reminder-600 hover:bg-sky-700 text-white font-extrabold text-sm tracking-wide shadow-md transition">
+            SAVE REMINDER
+          </button>
+        `;
+      } else {
+        const entry = recordId ? state.entries.find(e => e.id === recordId) : null;
+        const defDate = entry ? entry.date : todayStr;
+        const defTime = entry ? (entry.time || nowTime) : nowTime;
+        const defOdo = entry ? entry.odometer : latestOdo;
+
+        let specificFields = '';
+        if (type === 'refueling') {
+          if (entry && entry.gpsLat && entry.gpsLng) {
+            currentRefuelGps = { lat: entry.gpsLat, lng: entry.gpsLng, area: entry.gpsArea || '' };
+          }
+          specificFields = `
+            <div>
+              <label class="block text-xs font-bold text-slate-500 mb-1">Fuel Grade</label>
+              <select id="fFuelType" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-bold focus:outline-none focus:border-fuel-500">
+                <option value="Petrol" ${!entry || entry.fuelType === 'Petrol' ? 'selected' : ''}>Petrol (RON95 / RON97)</option>
+                <option value="Diesel" ${entry && entry.fuelType === 'Diesel' ? 'selected' : ''}>Diesel</option>
+              </select>
+            </div>
+            <div class="grid grid-cols-3 gap-2.5">
+              <div>
+                <label class="block text-xs font-bold text-slate-500 mb-1">Price / L</label>
+                <input type="number" step="0.01" id="fPricePerL" oninput="calcFuelFields('price')" value="${entry ? entry.pricePerLiter : '1.99'}" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm font-mono font-bold focus:outline-none focus:border-fuel-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-500 mb-1">Total (MYR) *</label>
+                <input type="number" step="0.01" id="fTotalCost" required oninput="calcFuelFields('cost')" value="${entry ? entry.totalCost : ''}" placeholder="0.00" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm font-mono font-bold focus:outline-none focus:border-fuel-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-500 mb-1">Liters *</label>
+                <input type="number" step="0.01" id="fLiters" required oninput="calcFuelFields('liters')" value="${entry ? Number(entry.liters).toFixed(2) : ''}" placeholder="0.00" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm font-mono font-bold focus:outline-none focus:border-fuel-500" />
+              </div>
+            </div>
+            <label class="flex items-center justify-between py-1.5 px-3 rounded-xl bg-amber-50/80 border border-amber-200/70">
+              <span class="text-xs font-bold text-slate-700">Full tank fill-up (enables km/L tracking)</span>
+              <input type="checkbox" id="fFullTank" ${!entry || entry.fullTank ? 'checked' : ''} class="w-4 h-4 accent-fuel-500 rounded" />
+            </label>
+            <div class="bg-slate-50 rounded-2xl p-3 border border-slate-200/90 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <label class="block text-xs font-bold text-slate-600">Gas Station (GPS Auto-Detect)</label>
+                <button type="button" onclick="detectNearbyPetrolStations(true)" class="text-[11px] font-extrabold text-brand-700 bg-brand-50 hover:bg-brand-100 px-2.5 py-1 rounded-lg border border-brand-200 flex items-center gap-1 transition">
+                  <span>📡</span> Refresh GPS
+                </button>
+              </div>
+              <input type="text" id="fStation" oninput="this.dataset.autofilled='false'" value="${escapeAttr(entry ? entry.station : '')}" placeholder="Detecting nearest petrol station..." class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-bold focus:outline-none focus:border-fuel-500" />
+              <p id="gpsDetectStatus" class="text-[11px] text-slate-500">${entry && entry.gpsLat ? `📍 Saved GPS: ${Number(entry.gpsLat).toFixed(5)}, ${Number(entry.gpsLng).toFixed(5)}` : 'Tap Refresh GPS to scan nearby stations'}</p>
+              <div id="gpsStationSuggestions" class="space-y-1.5 pt-0.5"></div>
+            </div>
+          `;
+        } else if (type === 'service') {
+          const items = entry && entry.items && entry.items.length ? entry.items : [{ name: 'Engine Oil & Filter', cost: '' }];
+          specificFields = `
+            <div>
+              <label class="block text-xs font-bold text-slate-500 mb-1">Service Title *</label>
+              <input type="text" id="fSrvTitle" required value="${escapeAttr(entry ? entry.title : '')}" placeholder="e.g. Service 5000KM" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-bold focus:outline-none focus:border-service-600" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-500 mb-1">Service Centre / Workshop</label>
+              <input type="text" id="fSrvPlace" value="${escapeAttr(entry ? (entry.place || '') : 'Proton Kota Kemuning (Bintang Premium 3S)')}" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-bold focus:outline-none focus:border-service-600" />
+            </div>
+            <div class="bg-slate-50 rounded-2xl p-3 border border-slate-200 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold text-slate-600">Itemized Parts & Labor</span>
+                <button type="button" onclick="addServiceItemRow()" class="text-xs font-bold text-service-600 hover:underline">+ Add Item</button>
+              </div>
+              <div id="serviceItemsList" class="space-y-2">
+                ${items.map(it => `
+                  <div class="flex gap-2 srv-item-row">
+                    <input type="text" value="${escapeAttr(it.name)}" placeholder="Part / Labor" class="srv-item-name flex-1 bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold" />
+                    <input type="number" step="0.01" value="${it.cost}" oninput="recalcServiceTotal()" placeholder="MYR" class="srv-item-cost w-24 bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-mono font-bold text-right" />
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-500 mb-1">Total Paid (MYR) *</label>
+                <input type="number" step="0.01" id="fSrvTotal" required value="${entry ? entry.totalCost : ''}" placeholder="0.00" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-mono font-extrabold focus:outline-none focus:border-service-600" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-500 mb-1">Payment Method</label>
+                <select id="fSrvPayment" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-bold focus:outline-none focus:border-service-600">
+                  <option value="Credit card" ${entry && entry.paymentMethod === 'Credit card' ? 'selected' : ''}>Credit Card</option>
+                  <option value="Debit / QR" ${entry && entry.paymentMethod === 'Debit / QR' ? 'selected' : ''}>Debit / DuitNow QR</option>
+                  <option value="Cash" ${entry && entry.paymentMethod === 'Cash' ? 'selected' : ''}>Cash</option>
+                </select>
+              </div>
+            </div>
+          `;
+        } else if (type === 'expense') {
+          specificFields = `
+            <div>
+              <label class="block text-xs font-bold text-slate-500 mb-1">Expense Category *</label>
+              <select id="fExpType" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-bold focus:outline-none focus:border-expense-600">
+                <option value="Toll / Touch n Go" ${entry && entry.expenseType === 'Toll / Touch n Go' ? 'selected' : ''}>Toll / Touch n Go</option>
+                <option value="Parking" ${entry && entry.expenseType === 'Parking' ? 'selected' : ''}>Parking</option>
+                <option value="Car Wash & Detailing" ${entry && entry.expenseType === 'Car Wash & Detailing' ? 'selected' : ''}>Car Wash & Detailing</option>
+                <option value="Insurance & Road Tax" ${entry && entry.expenseType === 'Insurance & Road Tax' ? 'selected' : ''}>Insurance & Road Tax</option>
+                <option value="Accessories" ${entry && entry.expenseType === 'Accessories' ? 'selected' : ''}>Accessories</option>
+                <option value="Other Expense" ${entry && entry.expenseType === 'Other Expense' ? 'selected' : ''}>Other Expense</option>
+              </select>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-500 mb-1">Amount (MYR) *</label>
+                <input type="number" step="0.01" id="fExpCost" required value="${entry ? entry.totalCost : ''}" placeholder="0.00" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-mono font-bold focus:outline-none focus:border-expense-600" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-500 mb-1">Merchant / Location</label>
+                <input type="text" id="fExpPlace" value="${escapeAttr(entry ? (entry.place || '') : '')}" placeholder="e.g. TnG eWallet" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-bold focus:outline-none focus:border-expense-600" />
+              </div>
+            </div>
+          `;
+        } else if (type === 'route') {
+          specificFields = `
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-500 mb-1">Origin *</label>
+                <input type="text" id="fRouteOrigin" required value="${escapeAttr(entry ? (entry.origin || '') : 'Putra Heights')}" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-bold" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-500 mb-1">Destination *</label>
+                <input type="text" id="fRouteDest" required value="${escapeAttr(entry ? (entry.destination || '') : '')}" placeholder="e.g. Kuantan" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-bold" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-500 mb-1">Trip Distance (km) *</label>
+              <input type="number" step="0.1" id="fRouteDist" required value="${entry ? (entry.distanceKm || '') : ''}" placeholder="0.0" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-mono font-bold" />
+            </div>
+          `;
+        }
+
+        formEl.innerHTML = `
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-500 mb-1">Date *</label>
+              <input type="date" id="fDate" required value="${defDate}" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-bold focus:outline-none focus:border-brand-600" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-500 mb-1">Time</label>
+              <input type="time" id="fTime" value="${defTime}" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-bold focus:outline-none focus:border-brand-600" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-500 mb-1">Odometer (km) *</label>
+            <input type="number" id="fOdometer" required value="${defOdo}" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-mono font-extrabold focus:outline-none focus:border-brand-600" />
+            <p class="text-[11px] text-slate-400 mt-1">Previous reading: ${latestOdo.toLocaleString()} km</p>
+          </div>
+
+          ${specificFields}
+
+          <div>
+            <label class="block text-xs font-bold text-slate-500 mb-1">Notes</label>
+            <input type="text" id="fNotes" value="${escapeAttr(entry ? (entry.notes || '') : '')}" placeholder="Optional trip or technician notes..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-brand-600" />
+          </div>
+
+          <button type="submit" class="w-full py-3.5 rounded-2xl bg-cockpit-900 hover:bg-slate-800 text-white font-extrabold text-sm tracking-wide shadow-md transition">
+            SAVE RECORD
+          </button>
+        `;
+      }
+
+      document.getElementById('entryModal').classList.remove('hidden');
+      if (type === 'refueling' && !recordId) {
+        detectNearbyPetrolStations(false);
+      }
+    }
+
+    function closeEntryModal() {
+      document.getElementById('entryModal').classList.add('hidden');
+    }
+
+    function calcFuelFields(changed) {
+      const priceEl = document.getElementById('fPricePerL');
+      const costEl = document.getElementById('fTotalCost');
+      const litersEl = document.getElementById('fLiters');
+      if (!priceEl || !costEl || !litersEl) return;
+
+      const p = parseFloat(priceEl.value) || 0;
+      const c = parseFloat(costEl.value) || 0;
+      const l = parseFloat(litersEl.value) || 0;
+
+      if ((changed === 'cost' || changed === 'price') && p > 0 && c > 0) {
+        litersEl.value = (c / p).toFixed(2);
+      } else if (changed === 'liters' && p > 0 && l > 0) {
+        costEl.value = (l * p).toFixed(2);
+      }
+    }
+
+    function addServiceItemRow() {
+      const list = document.getElementById('serviceItemsList');
+      if (!list) return;
+      const row = document.createElement('div');
+      row.className = 'flex gap-2 srv-item-row';
+      row.innerHTML = `
+        <input type="text" placeholder="Part / Labor" class="srv-item-name flex-1 bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold" />
+        <input type="number" step="0.01" oninput="recalcServiceTotal()" placeholder="MYR" class="srv-item-cost w-24 bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-mono font-bold text-right" />
+      `;
+      list.appendChild(row);
+    }
+
+    function recalcServiceTotal() {
+      const costs = document.querySelectorAll('.srv-item-cost');
+      let sum = 0;
+      costs.forEach(inp => { sum += parseFloat(inp.value) || 0; });
+      const totalEl = document.getElementById('fSrvTotal');
+      if (totalEl && sum > 0) totalEl.value = sum.toFixed(2);
+    }
+
+    function updateReminderPresetOptions(cat) {
+      const sel = document.getElementById('remPresetSelect');
+      const titleInp = document.getElementById('remTitle');
+      const presets = REMINDER_PRESETS[cat] || REMINDER_PRESETS.service;
+      if (sel) {
+        sel.innerHTML = presets.map(p => `<option value="${escapeAttr(p)}">${escapeAttr(p)}</option>`).join('');
+      }
+      if (titleInp && presets.length) {
+        titleInp.value = presets[0];
+      }
+    }
+
+    function applyReminderPreset(val) {
+      const titleInp = document.getElementById('remTitle');
+      if (!titleInp) return;
+      if (val.startsWith('Custom')) {
+        titleInp.value = '';
+        titleInp.focus();
+      } else {
+        titleInp.value = val;
+      }
+    }
+
+    function toggleReminderFields() {
+      const byKm = document.getElementById('remByKm')?.checked;
+      const byDate = document.getElementById('remByDate')?.checked;
+      document.getElementById('remKmBox')?.classList.toggle('hidden', !byKm);
+      document.getElementById('remDateBox')?.classList.toggle('hidden', !byDate);
+    }
+
+    function saveEntryForm(e) {
+      e.preventDefault();
+      const formEl = document.getElementById('entryForm');
+      const type = formEl.dataset.entryType;
+      const v = getActiveVehicle();
+
+      if (type === 'reminder') {
+        const cat = document.querySelector('input[name="remCat"]:checked')?.value || 'service';
+        const remObj = {
+          id: state.editingReminderId || 'rem_' + Date.now(),
+          vehicleId: v.id,
+          category: cat,
+          title: document.getElementById('remTitle').value.trim(),
+          repeatType: document.getElementById('remRepeat').value,
+          byKm: document.getElementById('remByKm').checked,
+          targetOdometer: document.getElementById('remByKm').checked ? (parseInt(document.getElementById('remTargetOdo').value, 10) || null) : null,
+          byDate: document.getElementById('remByDate').checked,
+          targetDate: document.getElementById('remByDate').checked ? document.getElementById('remTargetDate').value : null,
+          notes: document.getElementById('remNotes').value.trim()
+        };
+
+        if (state.editingReminderId) {
+          const idx = state.reminders.findIndex(r => r.id === state.editingReminderId);
+          if (idx > -1) state.reminders[idx] = remObj;
+          showToast('Reminder updated');
+        } else {
+          state.reminders.push(remObj);
+          showToast('Reminder added');
+        }
+
+        if (window.cloudSync) window.cloudSync.saveReminder(remObj);
+        closeEntryModal();
+        refreshAllViews();
+        return;
+      }
+
+      const base = {
+        id: state.editingEntryId || 'ent_' + Date.now(),
+        vehicleId: v.id,
+        type,
+        date: document.getElementById('fDate').value,
+        time: document.getElementById('fTime').value || '12:00',
+        odometer: parseInt(document.getElementById('fOdometer').value, 10) || 0,
+        driver: 'Gs. Annuar Faiz',
+        notes: document.getElementById('fNotes').value.trim()
+      };
+
+      if (type === 'refueling') {
+        base.fuelType = document.getElementById('fFuelType').value;
+        base.pricePerLiter = parseFloat(document.getElementById('fPricePerL').value) || 1.99;
+        base.totalCost = parseFloat(document.getElementById('fTotalCost').value) || 0;
+        base.liters = parseFloat(document.getElementById('fLiters').value) || 0;
+        base.fullTank = document.getElementById('fFullTank').checked;
+        base.station = document.getElementById('fStation').value.trim() || 'Gas Station';
+        if (currentRefuelGps.lat && currentRefuelGps.lng) {
+          base.gpsLat = currentRefuelGps.lat;
+          base.gpsLng = currentRefuelGps.lng;
+          base.gpsArea = currentRefuelGps.area || '';
+        }
+      } else if (type === 'service') {
+        base.title = document.getElementById('fSrvTitle').value.trim() || 'Periodic Service';
+        base.place = document.getElementById('fSrvPlace').value.trim() || 'Authorised Service Centre';
+        base.paymentMethod = document.getElementById('fSrvPayment').value;
+        const itemNames = document.querySelectorAll('.srv-item-name');
+        const itemCosts = document.querySelectorAll('.srv-item-cost');
+        const items = [];
+        let itemsSum = 0;
+        itemNames.forEach((inp, idx) => {
+          const n = inp.value.trim();
+          const c = parseFloat(itemCosts[idx]?.value) || 0;
+          if (n || c > 0) {
+            items.push({ name: n || 'Service Item', cost: c });
+            itemsSum += c;
+          }
+        });
+        base.items = items;
+        const manualTotal = parseFloat(document.getElementById('fSrvTotal').value);
+        base.totalCost = !isNaN(manualTotal) && manualTotal > 0 ? manualTotal : itemsSum;
+      } else if (type === 'expense') {
+        base.expenseType = document.getElementById('fExpType').value;
+        base.totalCost = parseFloat(document.getElementById('fExpCost').value) || 0;
+        base.place = document.getElementById('fExpPlace').value.trim();
+      } else if (type === 'route') {
+        base.origin = document.getElementById('fRouteOrigin').value.trim() || 'Start';
+        base.destination = document.getElementById('fRouteDest').value.trim() || 'Destination';
+        base.distanceKm = parseFloat(document.getElementById('fRouteDist').value) || 0;
+        base.totalCost = 0;
+      } else if (type === 'reading') {
+        base.totalCost = 0;
+      }
+
+      if (state.editingEntryId) {
+        const idx = state.entries.findIndex(x => x.id === state.editingEntryId);
+        if (idx > -1) state.entries[idx] = base;
+        showToast('Record updated');
+      } else {
+        state.entries.push(base);
+        showToast('Record saved');
+      }
+
+      if (window.cloudSync) window.cloudSync.saveEntry(base);
+      closeEntryModal();
+      refreshAllViews();
+    }
+
+    function deleteCurrentEntry() {
+      if (state.editingEntryId) {
+        const id = state.editingEntryId;
+        state.entries = state.entries.filter(e => e.id !== id);
+        if (window.cloudSync) window.cloudSync.deleteEntry(id);
+        showToast('Record deleted');
+      } else if (state.editingReminderId) {
+        const id = state.editingReminderId;
+        state.reminders = state.reminders.filter(r => r.id !== id);
+        if (window.cloudSync) window.cloudSync.deleteReminder(id);
+        showToast('Reminder deleted');
+      }
+      closeEntryModal();
+      refreshAllViews();
+    }
+
+    // =========================================================================
+    // 11. GARAGE & VEHICLE CRUD MANAGEMENT
+    // =========================================================================
+    function renderVehicles() {
+      const activeV = getActiveVehicle();
+      const container = document.getElementById('garageListContainer');
+      if (container) {
+        container.innerHTML = state.vehicles.map(veh => {
+          const isCurrent = veh.id === activeV.id;
+          const odo = getLatestOdometer(veh.id);
+          return `
+            <div onclick="selectVehicle('${veh.id}')" class="bg-white rounded-3xl p-4 shadow-2xs border ${isCurrent ? 'border-brand-600 ring-2 ring-brand-500/20' : 'border-slate-200/80 hover:border-slate-300'} cursor-pointer transition flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-11 h-11 rounded-2xl bg-cockpit-900 flex items-center justify-center shrink-0">
+                  ${getBrandBadgeSVG(veh.make)}
+                </div>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5">
+                    <h4 class="font-extrabold text-sm text-slate-900 truncate">${escapeAttr(veh.name)}</h4>
+                    ${isCurrent ? '<span class="px-1.5 py-0.5 rounded bg-brand-100 text-brand-700 text-[9px] font-extrabold uppercase">Active</span>' : ''}
+                  </div>
+                  <p class="text-xs text-slate-500 truncate">${escapeAttr(veh.model)} · ${escapeAttr(veh.plate || 'MY')}</p>
+                  <p class="font-mono text-[11px] font-bold text-slate-700 mt-0.5">${odo.toLocaleString()} km</p>
+                </div>
+              </div>
+              <button onclick="event.stopPropagation(); openVehicleModal('${veh.id}')" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 transition shrink-0" title="Edit Vehicle">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+              </button>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const specCard = document.getElementById('activeVehicleSpecCard');
+      if (specCard && activeV) {
+        specCard.innerHTML = `
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-brand-600">Active Vehicle Specifications</span>
+              <h3 class="font-extrabold text-base text-slate-900">${escapeAttr(activeV.name)} (${escapeAttr(activeV.model)})</h3>
+            </div>
+            <button onclick="openVehicleModal('${activeV.id}')" class="text-xs font-extrabold text-brand-600 bg-brand-50 px-3 py-1.5 rounded-xl hover:bg-brand-100 transition">Edit Specs</button>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs pt-2 border-t border-slate-100">
+            <div><p class="text-slate-400">Plate Number</p><p class="font-mono font-extrabold text-slate-800 mt-0.5">${escapeAttr(activeV.plate || '—')}</p></div>
+            <div><p class="text-slate-400">Tank Capacity</p><p class="font-mono font-extrabold text-slate-800 mt-0.5">${activeV.capacity || 50} L</p></div>
+            <div><p class="text-slate-400">Model Year</p><p class="font-mono font-extrabold text-slate-800 mt-0.5">${activeV.year || '—'}</p></div>
+            <div><p class="text-slate-400">VIN / Chassis</p><p class="font-mono font-bold text-slate-700 mt-0.5 truncate">${escapeAttr(activeV.vin || 'Not set')}</p></div>
+            <div><p class="text-slate-400">Registration ID</p><p class="font-mono font-bold text-slate-700 mt-0.5 truncate">${escapeAttr(activeV.regId || 'Not set')}</p></div>
+            <div><p class="text-slate-400">Purchase Value</p><p class="font-mono font-bold text-slate-700 mt-0.5">${activeV.purchasePrice ? formatMoney(activeV.purchasePrice) : '—'}</p></div>
+          </div>
+        `;
+      }
+    }
+
+    function openVehicleModal(vehicleId = null) {
+      const v = vehicleId ? state.vehicles.find(x => x.id === vehicleId) : null;
+      document.getElementById('vehicleModalTitle').textContent = v ? 'Edit Vehicle Profile' : 'Add Vehicle to Garage';
+      document.getElementById('vId').value = v ? v.id : '';
+      document.getElementById('vName').value = v ? v.name : '';
+      document.getElementById('vMake').value = v ? v.make : 'Proton';
+      document.getElementById('vModel').value = v ? v.model : '';
+      document.getElementById('vPlate').value = v ? (v.plate || '') : '';
+      document.getElementById('vCapacity').value = v ? (v.capacity || '') : '50.0';
+      document.getElementById('vYear').value = v ? (v.year || '') : '2026';
+      document.getElementById('vVin').value = v ? (v.vin || '') : '';
+      document.getElementById('vRegId').value = v ? (v.regId || '') : '';
+      document.getElementById('vPurchasePrice').value = v && v.purchasePrice ? v.purchasePrice : '';
+      document.getElementById('vSalePrice').value = v && v.salePrice ? v.salePrice : '';
+
+      const delBtn = document.getElementById('deleteVehicleBtn');
+      if (v && state.vehicles.length > 1) {
+        delBtn.classList.remove('hidden');
+      } else {
+        delBtn.classList.add('hidden');
+      }
+      document.getElementById('vehicleModal').classList.remove('hidden');
+    }
+
+    function closeVehicleModal() {
+      document.getElementById('vehicleModal').classList.add('hidden');
+    }
+
+    function saveVehicleForm(e) {
+      e.preventDefault();
+      const id = document.getElementById('vId').value;
+      const existing = id ? state.vehicles.find(x => x.id === id) : null;
+      const vehObj = {
+        id: id || 'v_' + Date.now(),
+        name: document.getElementById('vName').value.trim(),
+        make: document.getElementById('vMake').value,
+        model: document.getElementById('vModel').value.trim(),
+        plate: document.getElementById('vPlate').value.trim().toUpperCase(),
+        capacity: parseFloat(document.getElementById('vCapacity').value) || 50.0,
+        year: parseInt(document.getElementById('vYear').value, 10) || 2026,
+        initialOdometer: existing ? existing.initialOdometer : 0,
+        vin: document.getElementById('vVin').value.trim(),
+        regId: document.getElementById('vRegId').value.trim(),
+        purchasePrice: parseFloat(document.getElementById('vPurchasePrice').value) || null,
+        salePrice: parseFloat(document.getElementById('vSalePrice').value) || null
+      };
+
+      if (existing) {
+        const idx = state.vehicles.findIndex(x => x.id === id);
+        state.vehicles[idx] = vehObj;
+        showToast('Vehicle updated');
+      } else {
+        state.vehicles.push(vehObj);
+        state.activeVehicleId = vehObj.id;
+        showToast('Vehicle added to garage');
+      }
+
+      if (window.cloudSync) window.cloudSync.saveVehicle(vehObj);
+      closeVehicleModal();
+      refreshAllViews();
+    }
+
+    function deleteCurrentVehicle() {
+      const id = document.getElementById('vId').value;
+      if (!id || state.vehicles.length <= 1) return;
+      state.vehicles = state.vehicles.filter(v => v.id !== id);
+      if (state.activeVehicleId === id) {
+        state.activeVehicleId = state.vehicles[0].id;
+      }
+      if (window.cloudSync) window.cloudSync.deleteVehicle(id);
+      closeVehicleModal();
+      refreshAllViews();
+      showToast('Vehicle removed');
+    }
+
+    // =========================================================================
+    // 12. CSV EXPORT & GLOBAL VIEW SYNCHRONIZATION
+    // =========================================================================
+    function exportVehicleData() {
+      const v = getActiveVehicle();
+      const entries = getVehicleEntries(v.id);
+      const headers = ['Date', 'Time', 'Type', 'Odometer_KM', 'Title_Or_Station', 'Liters', 'Price_Per_L', 'Total_MYR', 'Notes'];
+      const rows = entries.map(e => [
+        e.date,
+        e.time || '',
+        e.type,
+        e.odometer,
+        `"${(e.station || e.title || e.expenseType || '').replace(/"/g, '""')}"`,
+        e.liters ? Number(e.liters).toFixed(2) : '',
+        e.pricePerLiter ? Number(e.pricePerLiter).toFixed(2) : '',
+        e.totalCost ? Number(e.totalCost).toFixed(2) : '0.00',
+        `"${(e.notes || '').replace(/"/g, '""')}"`
+      ].join(','));
+
+      const csv = [headers.join(','), ...rows].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${v.name.replace(/\s+/g, '_')}_Logbook.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(`Exported ${entries.length} records to CSV`);
+    }
+
+    function refreshAllViews() {
+      updateHeader();
+      renderCockpit();
+      renderHistory();
+      renderReminders();
+      renderVehicles();
+      if (state.activeTab === 'reports') renderReports();
+      if (state.activeTab === 'map') renderMapView();
+    }
+    window.refreshAllViews = refreshAllViews;
+
+    // Close vehicle dropdown when clicking outside
+    document.addEventListener('click', (e) => {
+      const menu = document.getElementById('vehicleDropdownMenu');
+      const btn = document.getElementById('vehicleDropdownBtn');
+      if (menu && btn && !menu.contains(e.target) && !btn.contains(e.target)) {
+        menu.classList.add('hidden');
+      }
+    });
+
+    // Boot application immediately on DOM load
+    document.addEventListener('DOMContentLoaded', () => {
+      refreshAllViews();
+    });
+  </script>
+</body>
+</html>
