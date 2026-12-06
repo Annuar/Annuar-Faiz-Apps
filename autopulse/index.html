@@ -394,41 +394,51 @@
   </nav>
 
   <!-- ==================== ENTRY & REMINDER MODAL ==================== -->
-  <div id="entryModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-end sm:items-center justify-center">
-    <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden max-h-[92vh] flex flex-col animate-pop">
-      <div id="entryModalHeader" class="px-5 py-4 bg-cockpit-900 text-white flex items-center justify-between shrink-0">
-        <div class="flex items-center gap-3">
-          <button onclick="closeEntryModal()" class="p-1.5 rounded-xl hover:bg-white/10 transition">
+  <div id="entryModal" onclick="if(event.target === this) closeEntryModal()" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-2.5 sm:p-4">
+    <div class="bg-white w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden max-h-[85dvh] flex flex-col animate-pop">
+      <div id="entryModalHeader" class="px-4 py-3.5 bg-cockpit-900 text-white flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <button type="button" onclick="closeEntryModal()" class="p-1.5 rounded-xl hover:bg-white/15 transition shrink-0" title="Back">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"/></svg>
           </button>
-          <h3 id="entryModalTitle" class="font-extrabold text-base">Refueling</h3>
+          <h3 id="entryModalTitle" class="font-extrabold text-base truncate">Refueling</h3>
         </div>
-        <button id="deleteEntryBtn" onclick="deleteCurrentEntry()" class="hidden p-2 rounded-xl hover:bg-white/10 text-rose-300 transition" title="Delete">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
-        </button>
+        <div class="flex items-center gap-1 shrink-0">
+          <button id="deleteEntryBtn" type="button" onclick="deleteCurrentEntry()" class="hidden p-2 rounded-xl hover:bg-white/15 text-rose-200 transition" title="Delete">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+          </button>
+          <button type="button" onclick="closeEntryModal()" class="p-1.5 rounded-xl hover:bg-white/15 transition" title="Close">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
       </div>
 
-      <form id="entryForm" onsubmit="saveEntryForm(event)" class="p-5 overflow-y-auto space-y-4 flex-1">
+      <form id="entryForm" onsubmit="saveEntryForm(event)" class="p-4 sm:p-5 overflow-y-auto space-y-4 flex-1 min-h-0">
       </form>
     </div>
   </div>
 
   <!-- ==================== VEHICLE ADD / EDIT MODAL ==================== -->
-  <div id="vehicleModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-end sm:items-center justify-center">
-    <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden max-h-[92vh] flex flex-col animate-pop">
-      <div class="px-5 py-4 bg-cockpit-900 text-white flex items-center justify-between shrink-0">
-        <div class="flex items-center gap-3">
-          <button onclick="closeVehicleModal()" class="p-1.5 rounded-xl hover:bg-white/10 transition">
+  <div id="vehicleModal" onclick="if(event.target === this) closeVehicleModal()" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-2.5 sm:p-4">
+    <div class="bg-white w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden max-h-[85dvh] flex flex-col animate-pop">
+      <div class="px-4 py-3.5 bg-cockpit-900 text-white flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <button type="button" onclick="closeVehicleModal()" class="p-1.5 rounded-xl hover:bg-white/15 transition shrink-0" title="Back">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"/></svg>
           </button>
-          <h3 id="vehicleModalTitle" class="font-extrabold text-base">Vehicle Profile</h3>
+          <h3 id="vehicleModalTitle" class="font-extrabold text-base truncate">Vehicle Profile</h3>
         </div>
-        <button id="deleteVehicleBtn" onclick="deleteCurrentVehicle()" class="hidden p-2 rounded-xl hover:bg-white/10 text-rose-300 transition" title="Delete Vehicle">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
-        </button>
+        <div class="flex items-center gap-1 shrink-0">
+          <button id="deleteVehicleBtn" type="button" onclick="deleteCurrentVehicle()" class="hidden p-2 rounded-xl hover:bg-white/15 text-rose-300 transition" title="Delete Vehicle">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+          </button>
+          <button type="button" onclick="closeVehicleModal()" class="p-1.5 rounded-xl hover:bg-white/15 transition" title="Close">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
       </div>
 
-      <form id="vehicleForm" onsubmit="saveVehicleForm(event)" class="p-5 overflow-y-auto space-y-4 flex-1">
+      <form id="vehicleForm" onsubmit="saveVehicleForm(event)" class="p-4 sm:p-5 overflow-y-auto space-y-4 flex-1 min-h-0">
         <input type="hidden" id="vId" />
         <div>
           <label class="block text-xs font-bold text-slate-500 mb-1">Vehicle Name *</label>
@@ -486,8 +496,11 @@
             <input type="number" step="0.01" id="vSalePrice" placeholder="0.00" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-brand-600" />
           </div>
         </div>
-        <div class="pt-2">
-          <button type="submit" class="w-full py-3.5 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white font-extrabold text-sm tracking-wide shadow-md transition">
+        <div class="pt-2 flex items-center gap-2.5">
+          <button type="button" onclick="closeVehicleModal()" class="py-3.5 px-4 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-sm transition">
+            Cancel
+          </button>
+          <button type="submit" class="flex-1 py-3.5 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white font-extrabold text-sm tracking-wide shadow-md transition">
             SAVE VEHICLE
           </button>
         </div>
@@ -496,11 +509,11 @@
   </div>
 
   <!-- CHECKLIST ITEM MODAL -->
-  <div id="checklistModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-end sm:items-center justify-center">
-    <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden animate-pop">
+  <div id="checklistModal" onclick="if(event.target === this) closeChecklistModal()" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-2.5 sm:p-4">
+    <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden animate-pop">
       <div class="px-5 py-4 bg-blue-600 text-white flex items-center justify-between">
         <h3 id="checklistModalTitle" class="font-extrabold text-base">Edit Checklist Item</h3>
-        <button onclick="closeChecklistModal()" class="p-1.5 rounded-xl hover:bg-white/15 transition">
+        <button type="button" onclick="closeChecklistModal()" class="p-1.5 rounded-xl hover:bg-white/15 transition">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/></svg>
         </button>
       </div>
@@ -510,20 +523,23 @@
           <label class="block text-xs font-bold text-slate-500 mb-1">Inspection Task / Item *</label>
           <input type="text" id="chkEditLabel" required placeholder="e.g. Engine oil level & coolant check" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-bold focus:outline-none focus:border-blue-600" />
         </div>
-        <button type="submit" class="w-full py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs tracking-wide shadow-md transition">SAVE ITEM</button>
+        <div class="flex items-center gap-2.5">
+          <button type="button" onclick="closeChecklistModal()" class="py-3 px-4 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-xs transition">Cancel</button>
+          <button type="submit" class="flex-1 py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs tracking-wide shadow-md transition">SAVE ITEM</button>
+        </div>
       </form>
     </div>
   </div>
 
   <!-- USER ACCOUNT SIGN IN / REGISTER MODAL (CLEAN USER-FACING UI) -->
-  <div id="syncModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-end sm:items-center justify-center">
-    <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden max-h-[92vh] flex flex-col animate-pop">
+  <div id="syncModal" onclick="if(event.target === this) closeSyncModal()" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-2.5 sm:p-4">
+    <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden max-h-[85dvh] flex flex-col animate-pop">
       <div class="px-5 py-4 bg-cockpit-900 text-white flex items-center justify-between shrink-0">
         <div class="flex items-center gap-2.5">
           <span class="w-2.5 h-2.5 rounded-full bg-brand-400"></span>
           <h3 class="font-extrabold text-base">AutoPulse MY Account</h3>
         </div>
-        <button onclick="closeSyncModal()" class="p-1.5 rounded-xl hover:bg-white/15 transition">
+        <button type="button" onclick="closeSyncModal()" class="p-1.5 rounded-xl hover:bg-white/15 transition">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/></svg>
         </button>
       </div>
@@ -2918,7 +2934,6 @@
         'https://overpass-api.de/api/interpreter',
         'https://overpass.kumi.systems/api/interpreter'
       ];
-      // Query nodes, ways (buildings/canopies), and relations within 4km using out center
       const query = `[out:json][timeout:10];nwr(around:4000,${lat},${lng})["amenity"="fuel"];out center 15;`;
 
       for (const url of endpoints) {
@@ -2943,13 +2958,11 @@
 
     async function queryNominatimFallback(lat, lng) {
       try {
-        // 1. Reverse geocode current neighborhood/road name
         const revRes = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&zoom=16`);
         const revData = await revRes.json();
         const addr = revData?.address || {};
         const areaName = addr.suburb || addr.neighbourhood || addr.town || addr.city_district || addr.road || '';
 
-        // 2. Search nearby fuel stations via Nominatim bounded viewbox (~4km box)
         const delta = 0.036;
         const viewbox = `${lng - delta},${lat + delta},${lng + delta},${lat - delta}`;
         const searchRes = await fetch(
@@ -2990,7 +3003,6 @@
           const lng = pos.coords.longitude;
           currentRefuelGps = { lat, lng, area: `${lat.toFixed(4)}, ${lng.toFixed(4)}` };
 
-          // Run Overpass (nodes + ways + relations) and Nominatim area/station lookup in parallel
           const [overpassElements, nomFallback] = await Promise.all([
             queryOverpassStations(lat, lng),
             queryNominatimFallback(lat, lng)
@@ -3053,7 +3065,6 @@
               </div>
             `;
           } else {
-            // Even if map POI database has no named fuel canopy nearby, offer brand + detected area quick chips + recent stations
             const areaSuffix = nomFallback.areaName ? ` ${nomFallback.areaName}` : '';
             const brandQuickPicks = ['Petronas', 'Shell', 'Petron', 'Caltex', 'BHPetrol'].map(b => `${b}${areaSuffix}`);
             const stInput = document.getElementById('fStation');
@@ -3149,7 +3160,7 @@
         reading: recordId ? 'Edit Reading' : 'Log Odometer'
       };
 
-      headerEl.className = `px-5 py-4 ${bgMap[type] || 'bg-cockpit-900'} text-white flex items-center justify-between shrink-0`;
+      headerEl.className = `px-4 py-3.5 ${bgMap[type] || 'bg-cockpit-900'} text-white flex items-center justify-between shrink-0`;
       titleEl.textContent = labelMap[type] || 'Record';
       delBtn.classList.toggle('hidden', !recordId);
 
@@ -3222,9 +3233,14 @@
             <input type="text" id="remNotes" value="${escapeAttr(rem ? (rem.notes || '') : '')}" placeholder="Optional workshop or policy notes..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-reminder-600" />
           </div>
 
-          <button type="submit" class="w-full py-3.5 rounded-2xl bg-reminder-600 hover:bg-sky-700 text-white font-extrabold text-sm tracking-wide shadow-md transition">
-            SAVE REMINDER
-          </button>
+          <div class="pt-1 flex items-center gap-2.5">
+            <button type="button" onclick="closeEntryModal()" class="py-3.5 px-4 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-sm transition">
+              Cancel
+            </button>
+            <button type="submit" class="flex-1 py-3.5 rounded-2xl bg-reminder-600 hover:bg-sky-700 text-white font-extrabold text-sm tracking-wide shadow-md transition">
+              SAVE REMINDER
+            </button>
+          </div>
         `;
       } else {
         const entry = recordId ? state.entries.find(e => e.id === recordId) : null;
@@ -3369,7 +3385,7 @@
             </div>
             <div>
               <label class="block text-xs font-bold text-slate-500 mb-1">Trip Distance (km) *</label>
-              <input type="number" step="0.1" id="fRouteDist" required value="${entry ? (entry.distanceKm || '') : ''}" placeholder="0.0" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-mono font-bold" />
+              <input type="number" step="0.1" id="fRouteDist" required value="${entry ? entry.distanceKm || '' : ''}" placeholder="0.0" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-mono font-bold" />
             </div>
           `;
         }
@@ -3399,12 +3415,18 @@
             <input type="text" id="fNotes" value="${escapeAttr(entry ? (entry.notes || '') : '')}" placeholder="Optional trip or technician notes..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-brand-600" />
           </div>
 
-          <button type="submit" class="w-full py-3.5 rounded-2xl bg-cockpit-900 hover:bg-slate-800 text-white font-extrabold text-sm tracking-wide shadow-md transition">
-            SAVE RECORD
-          </button>
+          <div class="pt-1 flex items-center gap-2.5">
+            <button type="button" onclick="closeEntryModal()" class="py-3.5 px-4 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-sm transition">
+              Cancel
+            </button>
+            <button type="submit" class="flex-1 py-3.5 rounded-2xl bg-cockpit-900 hover:bg-slate-800 text-white font-extrabold text-sm tracking-wide shadow-md transition">
+              SAVE RECORD
+            </button>
+          </div>
         `;
       }
 
+      formEl.scrollTop = 0;
       document.getElementById('entryModal').classList.remove('hidden');
       if (type === 'refueling' && !recordId) {
         detectNearbyPetrolStations(false);
@@ -3733,6 +3755,7 @@
       } else {
         delBtn.classList.add('hidden');
       }
+      document.getElementById('vehicleForm').scrollTop = 0;
       document.getElementById('vehicleModal').classList.remove('hidden');
     }
 
