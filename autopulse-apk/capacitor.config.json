@@ -1,0 +1,11 @@
+{
+  "appId": "com.autopulse.my",
+  "appName": "AutoPulse MY",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false
+  }
+}
