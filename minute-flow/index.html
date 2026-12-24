@@ -3,7 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MinuteFlow — AI Meeting Minute Taker</title>
+  <title>MinuteFlow</title>
+  <meta name="theme-color" content="#4F46E5" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="MinuteFlow" />
+  <!-- Embedded SVG Favicon & App Icon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='64' y2='64' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0%25' stop-color='%234F46E5'/%3E%3Cstop offset='100%25' stop-color='%237C3AED'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Crect x='17' y='26' width='5' height='12' rx='2.5' fill='%23fff' fill-opacity='0.88'/%3E%3Crect x='25' y='18' width='5' height='28' rx='2.5' fill='%23fff'/%3E%3Crect x='33' y='23' width='5' height='18' rx='2.5' fill='%23fff' fill-opacity='0.92'/%3E%3Crect x='41' y='28' width='5' height='8' rx='2.5' fill='%23fff' fill-opacity='0.8'/%3E%3Ccircle cx='49' cy='15' r='4' fill='%23A5F3FC'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='180' y2='180' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0%25' stop-color='%234F46E5'/%3E%3Cstop offset='100%25' stop-color='%237C3AED'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='40' fill='url(%23g)'/%3E%3Crect x='48' y='72' width='14' height='36' rx='7' fill='%23fff' fill-opacity='0.88'/%3E%3Crect x='71' y='50' width='14' height='80' rx='7' fill='%23fff'/%3E%3Crect x='94' y='64' width='14' height='52' rx='7' fill='%23fff' fill-opacity='0.92'/%3E%3Crect x='117' y='79' width='14' height='22' rx='7' fill='%23fff' fill-opacity='0.8'/%3E%3Ccircle cx='138' cy='42' r='11' fill='%23A5F3FC'/%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -15,13 +21,14 @@
         extend: {
           fontFamily: { sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'] },
           colors: {
+            ink: '#0F172A',
+            canvas: '#FAFAFC',
             brand: {
-              50: '#eef2ff',
-              100: '#e0e7ff',
-              500: '#6366f1',
-              600: '#4f46e5',
-              700: '#4338ca',
-              900: '#312e81'
+              50: '#EEF2FF',
+              100: '#E0E7FF',
+              500: '#6366F1',
+              600: '#4F46E5',
+              700: '#4338CA'
             }
           }
         }
@@ -29,378 +36,531 @@
     };
   </script>
   <style>
-    body { font-family: 'Inter', ui-sans-serif, system-ui, sans-serif; }
-    .scrollbar-thin::-webkit-scrollbar { width: 6px; height: 6px; }
-    .scrollbar-thin::-webkit-scrollbar-track { background: transparent; }
-    .scrollbar-thin::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
-    .tab-active { color: #4f46e5; border-bottom: 2px solid #4f46e5; background: #f8fafc; }
-    .recording-pulse { animation: pulse-ring 1.5s cubic-bezier(0.215, 0.61, 0.355, 1) infinite; }
-    @keyframes pulse-ring {
-      0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.55); }
-      70% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
-      100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+    body {
+      font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
+      background:
+        radial-gradient(56rem 22rem at 50% -6rem, rgba(99, 102, 241, 0.34), transparent 72%),
+        linear-gradient(180deg, #0B1120 0px, #111827 210px, #1E1B4B 275px, #F4F6FB 275px, #F4F6FB 100%);
+      background-repeat: no-repeat;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
     }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid rgba(15, 23, 42, 0.07);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03), 0 12px 32px -12px rgba(15, 23, 42, 0.08);
+    }
+    .scrollbar-thin::-webkit-scrollbar { width: 6px; height: 6px; }
+    .scrollbar-thin::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    .recording-ring { animation: pulse-ring 1.6s cubic-bezier(0.215, 0.61, 0.355, 1) infinite; }
+    @keyframes pulse-ring {
+      0% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.42); }
+      70% { box-shadow: 0 0 0 12px rgba(225, 29, 72, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0); }
+    }
+    details > summary { list-style: none; }
+    details > summary::-webkit-details-marker { display: none; }
+    details[open] .chev { transform: rotate(180deg); }
     @media print {
       .no-print { display: none !important; }
       body { background: #fff !important; }
-      .print-full { width: 100% !important; max-width: 100% !important; border: none !important; box-shadow: none !important; margin: 0 !important; padding: 0 !important; }
+      .print-flat { border: none !important; box-shadow: none !important; background: #fff !important; padding: 0 !important; }
+      #bottom-player { display: none !important; }
     }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+<body class="text-ink min-h-screen flex flex-col">
 
-  <!-- Top Navigation -->
-  <header class="no-print sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-8 h-8 rounded-lg bg-brand-600 text-white flex items-center justify-center shrink-0 shadow-sm">
-          <i data-lucide="notebook-pen" class="w-4 h-4"></i>
-        </div>
-        <div class="truncate">
-          <span class="font-semibold text-slate-900 tracking-tight">MinuteFlow</span>
-          <span class="hidden sm:inline-block ml-2 text-[11px] font-medium px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">BYOK Static</span>
-        </div>
-      </div>
+  <!-- Minimal Top Bar -->
+  <header class="no-print sticky top-0 z-30 bg-slate-950/80 backdrop-blur-md border-b border-white/10">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
+      <button id="btn-home" type="button" class="flex items-center gap-2.5 min-w-0 focus:outline-none">
+        <svg class="w-8 h-8 shrink-0 shadow-sm rounded-[9px]" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <linearGradient id="logo-g" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#4F46E5" />
+              <stop offset="100%" stop-color="#7C3AED" />
+            </linearGradient>
+          </defs>
+          <rect width="64" height="64" rx="16" fill="url(#logo-g)" />
+          <rect x="17" y="26" width="5" height="12" rx="2.5" fill="#fff" fill-opacity="0.88" />
+          <rect x="25" y="18" width="5" height="28" rx="2.5" fill="#fff" />
+          <rect x="33" y="23" width="5" height="18" rx="2.5" fill="#fff" fill-opacity="0.92" />
+          <rect x="41" y="28" width="5" height="8" rx="2.5" fill="#fff" fill-opacity="0.8" />
+          <circle cx="49" cy="15" r="4" fill="#A5F3FC" />
+        </svg>
+        <span class="font-semibold text-[15px] tracking-tight text-white">MinuteFlow</span>
+      </button>
 
-      <div class="flex items-center gap-2 shrink-0">
-        <button id="btn-sample" type="button" class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium px-2.5 sm:px-3 py-1.5 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50 transition">
-          <i data-lucide="sparkles" class="w-3.5 h-3.5 text-brand-600"></i>
-          <span>Sample</span>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="btn-history" type="button" title="Saved minutes" class="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-full text-xs font-medium text-slate-300 hover:text-white hover:bg-white/10 transition">
+          <i data-lucide="clock" class="w-3.5 h-3.5"></i>
+          <span id="history-count" class="tabular-nums">0</span>
         </button>
-
-        <button id="btn-history" type="button" class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium px-2.5 sm:px-3 py-1.5 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50 transition">
-          <i data-lucide="history" class="w-3.5 h-3.5"></i>
-          <span class="hidden sm:inline">History</span>
-          <span id="history-count" class="text-[11px] bg-slate-100 text-slate-600 rounded-full px-1.5 py-0.2">0</span>
-        </button>
-
-        <button id="btn-settings" type="button" class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium px-2.5 sm:px-3 py-1.5 rounded-lg border transition">
+        <button id="btn-settings" type="button" title="Gemini API settings" class="inline-flex items-center gap-1.5 h-8 px-3 rounded-full text-xs font-medium border transition">
           <span id="key-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
           <i data-lucide="key-round" class="w-3.5 h-3.5"></i>
-          <span id="key-label" class="hidden sm:inline">Set API Key</span>
+          <span id="key-label" class="hidden sm:inline">API Key</span>
         </button>
       </div>
     </div>
   </header>
 
   <!-- Main Workspace -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 grid grid-cols-1 lg:grid-cols-12 gap-5">
+  <main class="flex-1 w-full max-w-4xl mx-auto px-4 sm:px-6 pt-6 sm:pt-8 pb-28 flex flex-col">
 
-    <!-- Left Column: Inputs & Controls -->
-    <section class="no-print lg:col-span-5 flex flex-col gap-4">
-
-      <!-- Meeting Info Card -->
-      <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 space-y-3">
-        <div class="flex items-center justify-between">
-          <h2 class="text-sm font-semibold text-slate-900 flex items-center gap-2">
-            <i data-lucide="calendar-clock" class="w-4 h-4 text-brand-600"></i>
-            Meeting Details
-          </h2>
-          <button id="btn-new-meeting" type="button" class="text-xs font-medium text-slate-500 hover:text-brand-600 transition">Clear / New</button>
-        </div>
-
-        <input id="input-title" type="text" placeholder="Meeting title (e.g., Weekly Product Sync)"
-          class="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500" />
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          <div>
-            <label for="input-date" class="block text-[11px] font-medium text-slate-500 mb-1">Date &amp; Time</label>
-            <input id="input-date" type="datetime-local"
-              class="w-full px-2.5 py-1.5 text-sm rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500" />
-          </div>
-          <div>
-            <label for="input-template" class="block text-[11px] font-medium text-slate-500 mb-1">Format Template</label>
-            <select id="input-template"
-              class="w-full px-2.5 py-1.5 text-sm rounded-lg border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500">
-              <option value="standard">Standard Minutes</option>
-              <option value="executive">Executive Brief</option>
-              <option value="action">Action-Item Focus</option>
-              <option value="client">Client Discovery Call</option>
-              <option value="formal">Formal / Board Style</option>
-            </select>
-          </div>
-        </div>
-
-        <div>
-          <label for="input-attendees" class="block text-[11px] font-medium text-slate-500 mb-1">Attendees (comma-separated, optional)</label>
-          <input id="input-attendees" type="text" placeholder="Ali, Sarah, David"
-            class="w-full px-3 py-1.5 text-sm rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500" />
-        </div>
+    <!-- VIEW 1: Quick-Step Capture Hub -->
+    <section id="view-capture" class="w-full max-w-xl mx-auto flex flex-col gap-5">
+      <div class="text-center space-y-1.5">
+        <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-white">Never take notes again.</h1>
+        <p class="text-sm text-slate-300/90">Record, upload, or paste — get summaries, mind maps, action items &amp; AI Q&amp;A.</p>
       </div>
 
-      <!-- Sources Card: Audio, Mic, Files, Text -->
-      <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 space-y-3.5">
-        <div class="flex items-center justify-between gap-2">
-          <h2 class="text-sm font-semibold text-slate-900 flex items-center gap-2">
-            <i data-lucide="file-audio" class="w-4 h-4 text-brand-600"></i>
-            Sources
-          </h2>
-          <div class="flex items-center gap-1.5">
-            <button id="btn-record" type="button" class="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition">
-              <span id="rec-dot" class="w-2 h-2 rounded-full bg-rose-500"></span>
-              <span id="rec-label">Record Audio</span>
+      <div class="glass-card rounded-3xl p-5 sm:p-6 space-y-4">
+        <!-- Quick Capture Buttons -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <button id="btn-record" type="button"
+            class="flex items-center justify-center sm:flex-col gap-2.5 rounded-2xl py-4 sm:py-6 px-4 bg-gradient-to-br from-rose-500 to-pink-600 hover:from-rose-600 hover:to-pink-700 text-white shadow-sm transition active:scale-[0.98]">
+            <div class="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center">
+              <i data-lucide="mic" class="w-5 h-5"></i>
+            </div>
+            <div class="text-left sm:text-center">
+              <div class="text-sm font-semibold">Record Audio</div>
+              <div class="text-[11px] text-white/80">Live waveform capture</div>
+            </div>
+          </button>
+
+          <button id="drop-zone" type="button"
+            class="flex items-center justify-center sm:flex-col gap-2.5 rounded-2xl py-4 sm:py-6 px-4 border-2 border-dashed border-slate-200 hover:border-brand-500 hover:bg-brand-50/40 bg-slate-50/60 text-slate-800 transition active:scale-[0.98]">
+            <input id="file-input" type="file" multiple accept="audio/*,video/mp4,video/webm,.txt,.md,.csv,.json,.pdf,.log" class="hidden" />
+            <div class="w-10 h-10 rounded-full bg-white border border-slate-200/80 flex items-center justify-center text-brand-600 shadow-xs">
+              <i data-lucide="upload" class="w-5 h-5"></i>
+            </div>
+            <div class="text-left sm:text-center">
+              <div class="text-sm font-semibold">Upload File</div>
+              <div class="text-[11px] text-slate-500">Audio, PDF, or text</div>
+            </div>
+          </button>
+        </div>
+
+        <!-- Live Recording Waveform Bar -->
+        <div id="recording-bar" class="hidden rounded-2xl bg-rose-50 border border-rose-200 px-4 py-3 space-y-2.5">
+          <div class="flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 text-xs sm:text-sm font-semibold text-rose-800">
+              <span class="w-2.5 h-2.5 rounded-full bg-rose-600 recording-ring"></span>
+              <span>Recording</span>
+              <span id="rec-timer" class="font-mono text-rose-900">00:00</span>
+            </div>
+            <button id="btn-stop-record" type="button" class="inline-flex items-center gap-1.5 text-xs font-semibold px-3.5 py-1.5 rounded-full bg-rose-600 text-white hover:bg-rose-700 transition">
+              <i data-lucide="square" class="w-3 h-3 fill-current"></i>
+              Stop
             </button>
           </div>
+          <canvas id="live-waveform" class="w-full h-12 rounded-lg bg-white/70 border border-rose-100"></canvas>
         </div>
 
-        <!-- Recording Bar (hidden until recording) -->
-        <div id="recording-bar" class="hidden rounded-lg bg-rose-50 border border-rose-200 px-3 py-2 flex items-center justify-between gap-2">
-          <div class="flex items-center gap-2 text-xs font-medium text-rose-800">
-            <span class="w-2.5 h-2.5 rounded-full bg-rose-600 recording-pulse"></span>
-            <span id="rec-status">Recording…</span>
-            <span id="rec-timer" class="font-mono">00:00</span>
-          </div>
-          <button id="btn-stop-record" type="button" class="text-xs font-semibold px-2.5 py-1 rounded-md bg-rose-600 text-white hover:bg-rose-700 transition">Stop</button>
-        </div>
-
-        <!-- Drop Zone -->
-        <div id="drop-zone" class="border-2 border-dashed border-slate-200 hover:border-brand-400 hover:bg-brand-50/40 rounded-xl p-4 text-center cursor-pointer transition">
-          <input id="file-input" type="file" multiple accept="audio/*,video/mp4,video/webm,.txt,.md,.csv,.json,.pdf,.log" class="hidden" />
-          <div class="flex flex-col items-center gap-1.5">
-            <div class="w-9 h-9 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center">
-              <i data-lucide="upload-cloud" class="w-4 h-4"></i>
-            </div>
-            <p class="text-xs sm:text-sm font-medium text-slate-700">Drop audio, PDF, or text files here</p>
-            <p class="text-[11px] text-slate-500">MP3, WAV, M4A, OGG, WebM, PDF, TXT, MD, CSV</p>
-          </div>
-        </div>
-
-        <!-- Attached Files List -->
+        <!-- Attached Files -->
         <div id="file-list" class="space-y-2 hidden"></div>
 
-        <!-- Raw Notes Input -->
-        <div>
-          <label for="input-notes" class="block text-[11px] font-medium text-slate-500 mb-1">Or paste raw notes, chat logs, or rough transcript</label>
-          <textarea id="input-notes" rows="4" placeholder="Paste rough meeting notes, WhatsApp/Slack threads, agenda items, or existing transcript text here…"
-            class="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 resize-y"></textarea>
-        </div>
-
-        <!-- Language & Options -->
-        <div class="grid grid-cols-2 gap-2.5 pt-1">
-          <div>
-            <label for="input-lang" class="block text-[11px] font-medium text-slate-500 mb-1">Language</label>
-            <select id="input-lang" class="w-full px-2.5 py-1.5 text-xs rounded-lg border border-slate-200 bg-white">
-              <option value="Auto-detect">Auto-detect</option>
-              <option value="English">English</option>
-              <option value="Bahasa Melayu">Bahasa Melayu</option>
-              <option value="Mixed English and Bahasa Melayu">Mixed EN / BM</option>
-            </select>
+        <!-- Paste Notes Toggle -->
+        <details class="group rounded-2xl border border-slate-200/80 bg-slate-50/50">
+          <summary class="px-4 py-2.5 flex items-center justify-between cursor-pointer text-xs font-medium text-slate-600 hover:text-slate-900 select-none">
+            <span class="inline-flex items-center gap-2">
+              <i data-lucide="align-left" class="w-3.5 h-3.5 text-slate-400"></i>
+              Or paste notes / transcript
+            </span>
+            <i data-lucide="chevron-down" class="chev w-4 h-4 text-slate-400 transition-transform duration-200"></i>
+          </summary>
+          <div class="px-3 pb-3">
+            <textarea id="input-notes" rows="4" placeholder="Paste rough notes, chat logs, agenda, or transcript…"
+              class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/25 resize-y"></textarea>
           </div>
-          <label class="flex items-end gap-2 pb-1.5 text-xs text-slate-700 cursor-pointer select-none">
-            <input id="input-diarize" type="checkbox" checked class="rounded border-slate-300 text-brand-600 focus:ring-brand-500" />
-            <span>Identify speakers</span>
-          </label>
-        </div>
+        </details>
+
+        <!-- Optional Details Drawer -->
+        <details class="group rounded-2xl border border-slate-200/80 bg-slate-50/50">
+          <summary class="px-4 py-2.5 flex items-center justify-between cursor-pointer text-xs font-medium text-slate-600 hover:text-slate-900 select-none">
+            <span class="inline-flex items-center gap-2">
+              <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 text-slate-400"></i>
+              Details &amp; options
+              <span class="text-[10px] text-slate-400 font-normal">Optional</span>
+            </span>
+            <i data-lucide="chevron-down" class="chev w-4 h-4 text-slate-400 transition-transform duration-200"></i>
+          </summary>
+          <div class="px-3 pb-3 space-y-2.5">
+            <input id="input-title" type="text" placeholder="Meeting title (auto-generated if blank)"
+              class="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/25" />
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <input id="input-date" type="datetime-local"
+                class="w-full px-3 py-1.5 text-xs rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/25" />
+              <select id="input-template"
+                class="w-full px-3 py-1.5 text-xs rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/25">
+                <option value="standard">Standard Minutes</option>
+                <option value="executive">Executive Brief</option>
+                <option value="action">Action-Item Focus</option>
+                <option value="client">Client Discovery</option>
+                <option value="formal">Formal / Board</option>
+              </select>
+            </div>
+            <input id="input-attendees" type="text" placeholder="Attendees (comma-separated)"
+              class="w-full px-3 py-1.5 text-xs rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/25" />
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+              <select id="input-lang" class="px-2.5 py-1.5 text-xs rounded-xl border border-slate-200 bg-white">
+                <option value="Auto-detect">Auto language</option>
+                <option value="English">English</option>
+                <option value="Bahasa Melayu">Bahasa Melayu</option>
+                <option value="Mixed English and Bahasa Melayu">Mixed EN / BM</option>
+              </select>
+              <label class="inline-flex items-center gap-2 text-xs text-slate-600 cursor-pointer select-none">
+                <input id="input-diarize" type="checkbox" checked class="rounded border-slate-300 text-brand-600 focus:ring-brand-500" />
+                <span>Label speakers</span>
+              </label>
+            </div>
+          </div>
+        </details>
 
         <!-- Error / Warning Banner -->
-        <div id="status-banner" class="hidden rounded-lg p-3 text-xs border"></div>
+        <div id="status-banner" class="hidden rounded-xl p-3 text-xs border"></div>
 
         <!-- Progress Bar -->
-        <div id="progress-panel" class="hidden rounded-lg bg-brand-50 border border-brand-100 p-3 space-y-2">
-          <div class="flex items-center justify-between text-xs font-medium text-brand-900">
-            <span id="progress-text">Preparing sources…</span>
+        <div id="progress-panel" class="hidden rounded-xl bg-brand-50 border border-brand-100 p-3 space-y-1.5">
+          <div class="flex items-center justify-between text-xs font-medium text-brand-700">
+            <span id="progress-text">Preparing…</span>
             <span id="progress-pct" class="font-mono">0%</span>
           </div>
           <div class="w-full h-1.5 bg-brand-100 rounded-full overflow-hidden">
-            <div id="progress-bar" class="h-full bg-brand-600 transition-all duration-300" style="width: 10%"></div>
+            <div id="progress-bar" class="h-full bg-gradient-to-r from-indigo-600 to-violet-600 transition-all duration-300" style="width: 10%"></div>
           </div>
         </div>
 
-        <!-- Generate Button -->
+        <!-- Generate CTA -->
         <button id="btn-generate" type="button"
-          class="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg bg-brand-600 hover:bg-brand-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white text-sm font-semibold shadow-sm transition">
-          <i data-lucide="wand-2" class="w-4 h-4"></i>
-          <span>Transcribe &amp; Generate Minutes</span>
+          class="w-full inline-flex items-center justify-center gap-2 py-3 px-4 rounded-2xl bg-slate-900 hover:bg-slate-800 disabled:bg-slate-300 disabled:cursor-not-allowed text-white text-sm font-semibold shadow-sm transition active:scale-[0.99]">
+          <i data-lucide="sparkles" class="w-4 h-4"></i>
+          <span>Generate Minutes</span>
         </button>
+      </div>
+
+      <div class="flex items-center justify-center gap-4 text-xs text-slate-500">
+        <button id="btn-sample" type="button" class="inline-flex items-center gap-1 hover:text-brand-600 font-medium transition">
+          <i data-lucide="play-circle" class="w-3.5 h-3.5"></i>
+          Try a sample meeting
+        </button>
+        <span class="text-slate-300">·</span>
+        <span>Private · Stored locally</span>
       </div>
     </section>
 
-    <!-- Right Column: Output Workspace -->
-    <section class="print-full lg:col-span-7 flex flex-col">
-      <div class="bg-white rounded-xl border border-slate-200 shadow-sm flex flex-col flex-1 overflow-hidden">
+    <!-- VIEW 2: HiNoter-Style Result Workspace -->
+    <section id="view-result" class="hidden w-full flex flex-col gap-4">
 
-        <!-- Output Tabs + Export Bar -->
-        <div class="no-print border-b border-slate-200 px-3 sm:px-4 flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center overflow-x-auto">
-            <button data-tab="minutes" type="button" class="tab-btn tab-active px-3 py-3 text-xs sm:text-sm font-medium whitespace-nowrap flex items-center gap-1.5">
-              <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
-              Minutes
-            </button>
-            <button data-tab="actions" type="button" class="tab-btn px-3 py-3 text-xs sm:text-sm font-medium text-slate-500 hover:text-slate-800 whitespace-nowrap flex items-center gap-1.5">
-              <i data-lucide="check-square" class="w-3.5 h-3.5"></i>
-              Actions
-              <span id="action-badge" class="text-[10px] font-semibold bg-slate-100 text-slate-600 rounded-full px-1.5">0</span>
-            </button>
-            <button data-tab="transcript" type="button" class="tab-btn px-3 py-3 text-xs sm:text-sm font-medium text-slate-500 hover:text-slate-800 whitespace-nowrap flex items-center gap-1.5">
-              <i data-lucide="align-left" class="w-3.5 h-3.5"></i>
-              Transcript
-            </button>
+      <!-- Note Header Row -->
+      <div class="no-print flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <button id="btn-new-meeting" type="button" title="Back to Capture" class="w-8 h-8 rounded-full bg-white/10 border border-white/15 flex items-center justify-center text-white hover:bg-white/20 shrink-0 transition">
+            <i data-lucide="chevron-left" class="w-4 h-4"></i>
+          </button>
+          <span id="note-emoji" class="text-lg shrink-0">📝</span>
+          <input id="out-title-input" type="text" aria-label="Meeting title"
+            class="min-w-0 flex-1 bg-transparent font-bold text-base sm:text-xl tracking-tight text-white focus:outline-none focus:bg-white focus:text-slate-900 focus:px-2 focus:rounded-lg focus:ring-2 focus:ring-brand-500/30 truncate" />
+        </div>
+
+        <button id="btn-open-share" type="button" class="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full text-xs font-semibold bg-indigo-500 hover:bg-indigo-400 text-white shadow-sm shrink-0 transition">
+          <i data-lucide="share" class="w-3.5 h-3.5"></i>
+          <span>Share</span>
+        </button>
+      </div>
+
+      <!-- HiNoter 4-Tab Segmented Toolbar -->
+      <div class="no-print flex items-center justify-center sm:justify-start gap-1.5 bg-slate-900/75 backdrop-blur-md p-1.5 rounded-2xl border border-white/10 shadow-sm w-full sm:w-fit overflow-x-auto">
+        <button data-tab="transcript" type="button" class="tab-btn inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl text-xs font-semibold transition whitespace-nowrap text-slate-300 hover:text-white hover:bg-white/10">
+          <i data-lucide="scroll-text" class="w-4 h-4"></i>
+          <span>Transcript</span>
+        </button>
+        <button data-tab="summary" type="button" class="tab-btn inline-flex items-center gap-1.5 h-9 px-4 rounded-xl text-xs font-semibold transition whitespace-nowrap bg-white text-slate-900 shadow-xs">
+          <i data-lucide="file-text" class="w-4 h-4"></i>
+          <span>Summary</span>
+        </button>
+        <button data-tab="mindmap" type="button" class="tab-btn inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl text-xs font-semibold transition whitespace-nowrap text-slate-300 hover:text-white hover:bg-white/10">
+          <i data-lucide="git-fork" class="w-4 h-4"></i>
+          <span>Mind Map</span>
+        </button>
+        <button data-tab="chat" type="button" class="tab-btn inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl text-xs font-semibold transition whitespace-nowrap text-slate-300 hover:text-white hover:bg-white/10">
+          <i data-lucide="bot" class="w-4 h-4"></i>
+          <span>Ask AI</span>
+        </button>
+      </div>
+
+      <!-- Main Document Card -->
+      <div class="glass-card print-flat rounded-3xl p-5 sm:p-7 space-y-6">
+
+        <!-- TAB: SUMMARY (Default) -->
+        <div id="panel-summary" class="space-y-6">
+          <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500 pb-3 border-b border-slate-100">
+            <span id="out-date" class="inline-flex items-center gap-1"></span>
+            <span id="out-template" class="px-2 py-0.5 rounded-full bg-brand-50 text-brand-700 font-medium"></span>
+            <span id="out-attendees"></span>
           </div>
 
-          <div class="flex items-center gap-1 py-1.5">
-            <button id="btn-copy-md" type="button" title="Copy Markdown" class="p-1.5 rounded-lg text-slate-600 hover:bg-slate-100 transition">
-              <i data-lucide="copy" class="w-4 h-4"></i>
+          <!-- Pinned Action Items Card (HiNoter-style) -->
+          <div class="rounded-2xl border border-slate-200/90 bg-slate-50/80 overflow-hidden shadow-xs">
+            <button id="btn-toggle-actions" type="button" class="w-full px-4 py-3 bg-slate-900 hover:bg-slate-800 flex items-center justify-between text-left transition">
+              <div class="flex items-center gap-2">
+                <span class="text-sm font-semibold text-white">Action items</span>
+                <span id="action-badge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-indigo-500/25 border border-indigo-400/30 text-indigo-100">0</span>
+              </div>
+              <i id="actions-chev" data-lucide="chevron-up" class="w-4 h-4 text-slate-300 transition-transform"></i>
             </button>
-            <button id="btn-dl-md" type="button" title="Download Markdown (.md)" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-medium text-slate-700 hover:bg-slate-100 border border-slate-200 transition">
-              .MD
-            </button>
-            <button id="btn-dl-txt" type="button" title="Download Text (.txt)" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-medium text-slate-700 hover:bg-slate-100 border border-slate-200 transition">
-              .TXT
-            </button>
-            <button id="btn-print" type="button" title="Print / Save PDF" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-medium text-slate-700 hover:bg-slate-100 border border-slate-200 transition">
-              <i data-lucide="printer" class="w-3.5 h-3.5"></i>
-              <span class="hidden sm:inline">PDF</span>
-            </button>
+
+            <div id="actions-body" class="px-4 pt-3 pb-3.5 space-y-2">
+              <div class="no-print flex items-center justify-between gap-2 pb-1">
+                <div class="inline-flex rounded-full bg-white border border-slate-200 p-0.5 text-[11px]">
+                  <button data-filter="all" type="button" class="filter-btn px-2.5 py-0.5 rounded-full bg-slate-900 text-white font-medium">All</button>
+                  <button data-filter="open" type="button" class="filter-btn px-2.5 py-0.5 rounded-full text-slate-600 font-medium">Open</button>
+                  <button data-filter="done" type="button" class="filter-btn px-2.5 py-0.5 rounded-full text-slate-600 font-medium">Done</button>
+                </div>
+                <span id="action-summary" class="text-[11px] text-slate-500"></span>
+              </div>
+
+              <div id="action-list" class="space-y-1.5"></div>
+
+              <button id="btn-show-add-action" type="button" class="no-print inline-flex items-center gap-1.5 text-xs font-medium text-brand-600 hover:text-brand-700 pt-1">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                Add action item
+              </button>
+
+              <form id="form-add-action" class="no-print hidden pt-2 grid grid-cols-1 sm:grid-cols-12 gap-2">
+                <input id="new-action-task" type="text" required placeholder="Task description…"
+                  class="sm:col-span-5 px-3 py-1.5 text-xs rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/25" />
+                <input id="new-action-owner" type="text" placeholder="Owner"
+                  class="sm:col-span-3 px-3 py-1.5 text-xs rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/25" />
+                <input id="new-action-due" type="text" placeholder="Due"
+                  class="sm:col-span-2 px-3 py-1.5 text-xs rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/25" />
+                <button type="submit" class="sm:col-span-2 px-3 py-1.5 text-xs font-semibold rounded-xl bg-slate-900 text-white hover:bg-slate-800 transition">Add</button>
+              </form>
+            </div>
+          </div>
+
+          <!-- Overview Section -->
+          <div class="space-y-2">
+            <h2 class="text-sm sm:text-base font-bold text-slate-900 flex items-center gap-2">
+              <span>📊</span><span>Overview</span>
+            </h2>
+            <div id="out-summary" contenteditable="true"
+              class="text-sm sm:text-[15px] leading-relaxed text-slate-700 rounded-xl p-2 -mx-2 hover:bg-slate-50 focus:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-brand-500/20"></div>
+          </div>
+
+          <!-- Key Decisions -->
+          <div class="space-y-2.5">
+            <h2 class="text-sm sm:text-base font-bold text-slate-900 flex items-center gap-2">
+              <span>💡</span><span>Key Decisions</span>
+            </h2>
+            <ul id="out-decisions" class="space-y-2 text-sm text-slate-800"></ul>
+          </div>
+
+          <!-- Discussion Highlights -->
+          <div class="space-y-2">
+            <h2 class="text-sm sm:text-base font-bold text-slate-900 flex items-center gap-2">
+              <span>🗣️</span><span>Discussion Highlights</span>
+            </h2>
+            <ul id="out-points" class="space-y-2 text-sm text-slate-700 list-disc pl-5 leading-relaxed"></ul>
+          </div>
+
+          <!-- Open Questions & Risks -->
+          <div class="space-y-2">
+            <h2 class="text-sm sm:text-base font-bold text-slate-900 flex items-center gap-2">
+              <span>⚠️</span><span>Open Questions &amp; Risks</span>
+            </h2>
+            <ul id="out-risks" class="space-y-1.5 text-sm text-slate-700 list-disc pl-5"></ul>
+          </div>
+
+          <div class="pt-3 border-t border-slate-100 text-xs text-slate-500 flex items-center gap-1.5">
+            <span class="font-semibold text-slate-700">Next follow-up:</span>
+            <span id="out-next"></span>
           </div>
         </div>
 
-        <!-- Output Content Body -->
-        <div class="flex-1 p-4 sm:p-6 overflow-y-auto scrollbar-thin">
-
-          <!-- Empty State -->
-          <div id="empty-state" class="h-full min-h-[340px] flex flex-col items-center justify-center text-center px-4">
-            <div class="w-12 h-12 rounded-2xl bg-brand-50 text-brand-600 flex items-center justify-center mb-3">
-              <i data-lucide="notebook-pen" class="w-6 h-6"></i>
+        <!-- TAB: TRANSCRIPT -->
+        <div id="panel-transcript" class="hidden space-y-3">
+          <div class="no-print flex items-center gap-2">
+            <div class="relative flex-1">
+              <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+              <input id="transcript-search" type="text" placeholder="Search transcript…"
+                class="w-full pl-8 pr-3 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500/25" />
             </div>
-            <h3 class="text-base font-semibold text-slate-900">Ready to capture meeting minutes</h3>
-            <p class="text-sm text-slate-500 max-w-sm mt-1">
-              Add your Gemini API key in the top right, then upload audio, PDF, or text notes—or click <strong class="font-medium text-slate-700">Sample</strong> to try the workspace instantly.
-            </p>
+            <button id="btn-copy-transcript" type="button" class="text-xs font-medium px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 transition">Copy</button>
           </div>
-
-          <!-- Tab: Minutes -->
-          <div id="panel-minutes" class="hidden space-y-5">
-            <div class="border-b border-slate-200 pb-4">
-              <h1 id="out-title" class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight"></h1>
-              <div class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500">
-                <span id="out-date" class="inline-flex items-center gap-1"></span>
-                <span id="out-template" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-brand-50 text-brand-700 font-medium"></span>
-                <span id="out-attendees" class="inline-flex items-center gap-1"></span>
-              </div>
-            </div>
-
-            <div>
-              <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">Executive Summary</h3>
-              <div id="out-summary" contenteditable="true"
-                class="text-sm leading-relaxed text-slate-700 bg-slate-50 border border-slate-200/80 rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-brand-500/30"></div>
-            </div>
-
-            <div>
-              <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">Key Discussion Points</h3>
-              <ul id="out-points" class="space-y-2 text-sm text-slate-700 list-disc pl-5"></ul>
-            </div>
-
-            <div>
-              <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">Decisions Made</h3>
-              <ul id="out-decisions" class="space-y-2 text-sm text-slate-800"></ul>
-            </div>
-
-            <div>
-              <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">Open Questions &amp; Risks</h3>
-              <ul id="out-risks" class="space-y-1.5 text-sm text-slate-700 list-disc pl-5"></ul>
-            </div>
-
-            <div class="pt-2 border-t border-slate-100 text-xs text-slate-500">
-              <strong class="text-slate-700">Next Meeting / Follow-up:</strong>
-              <span id="out-next"></span>
-            </div>
-          </div>
-
-          <!-- Tab: Action Items -->
-          <div id="panel-actions" class="hidden space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="inline-flex rounded-lg border border-slate-200 p-0.5 bg-slate-50 text-xs">
-                <button data-filter="all" type="button" class="filter-btn px-2.5 py-1 rounded-md bg-white text-slate-900 font-medium shadow-sm">All</button>
-                <button data-filter="open" type="button" class="filter-btn px-2.5 py-1 rounded-md text-slate-600 font-medium">Open</button>
-                <button data-filter="done" type="button" class="filter-btn px-2.5 py-1 rounded-md text-slate-600 font-medium">Done</button>
-              </div>
-              <span id="action-summary" class="text-xs text-slate-500"></span>
-            </div>
-
-            <div id="action-list" class="space-y-2"></div>
-
-            <!-- Add Action Item Form -->
-            <form id="form-add-action" class="no-print pt-3 border-t border-slate-200 grid grid-cols-1 sm:grid-cols-12 gap-2">
-              <input id="new-action-task" type="text" required placeholder="Add action item…"
-                class="sm:col-span-5 px-2.5 py-1.5 text-xs rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500/30" />
-              <input id="new-action-owner" type="text" placeholder="Owner"
-                class="sm:col-span-3 px-2.5 py-1.5 text-xs rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500/30" />
-              <input id="new-action-due" type="text" placeholder="Due date"
-                class="sm:col-span-2 px-2.5 py-1.5 text-xs rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500/30" />
-              <button type="submit" class="sm:col-span-2 px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-brand-600 text-white hover:bg-brand-700 transition">Add</button>
-            </form>
-          </div>
-
-          <!-- Tab: Transcript -->
-          <div id="panel-transcript" class="hidden space-y-3">
-            <div class="no-print flex items-center gap-2">
-              <div class="relative flex-1">
-                <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-                <input id="transcript-search" type="text" placeholder="Search transcript…"
-                  class="w-full pl-8 pr-3 py-1.5 text-xs rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500/30" />
-              </div>
-              <button id="btn-copy-transcript" type="button" class="text-xs font-medium px-2.5 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 transition">Copy</button>
-            </div>
-            <div id="out-transcript" class="text-sm leading-relaxed text-slate-700 whitespace-pre-wrap bg-slate-50 border border-slate-200 rounded-lg p-4 font-normal"></div>
-          </div>
-
+          <div id="out-transcript" class="text-sm leading-relaxed text-slate-700 whitespace-pre-wrap bg-slate-50 border border-slate-200/80 rounded-2xl p-4 sm:p-5"></div>
         </div>
+
+        <!-- TAB: MIND MAP -->
+        <div id="panel-mindmap" class="hidden space-y-3">
+          <div class="no-print flex flex-wrap items-center justify-between gap-2">
+            <div class="text-xs text-slate-500">Visual hierarchy generated from this meeting</div>
+            <div class="flex items-center gap-1.5">
+              <button id="btn-mm-zoom-out" type="button" class="w-7 h-7 rounded-lg border border-slate-200 text-xs font-bold hover:bg-slate-50">−</button>
+              <span id="mm-zoom-label" class="text-xs font-mono text-slate-600 w-10 text-center">100%</span>
+              <button id="btn-mm-zoom-in" type="button" class="w-7 h-7 rounded-lg border border-slate-200 text-xs font-bold hover:bg-slate-50">+</button>
+              <button id="btn-mm-dl-png" type="button" class="inline-flex items-center gap-1 h-7 px-2.5 rounded-lg bg-slate-900 text-white text-xs font-medium hover:bg-slate-800 transition">PNG</button>
+              <button id="btn-mm-dl-svg" type="button" class="inline-flex items-center gap-1 h-7 px-2.5 rounded-lg border border-slate-200 text-slate-700 text-xs font-medium hover:bg-slate-50 transition">SVG</button>
+            </div>
+          </div>
+          <div class="overflow-auto scrollbar-thin rounded-2xl border border-slate-800 bg-slate-950 p-3 min-h-[300px]">
+            <div id="mindmap-stage" class="origin-top-left transition-transform duration-150"></div>
+          </div>
+        </div>
+
+        <!-- TAB: ASK AI -->
+        <div id="panel-chat" class="hidden flex flex-col h-[460px] sm:h-[500px]">
+          <div id="chat-messages" class="flex-1 overflow-y-auto scrollbar-thin space-y-3 pr-1 pb-3"></div>
+
+          <!-- Quick Prompts -->
+          <div class="flex flex-wrap gap-1.5 py-2 border-t border-slate-100">
+            <button data-ask="Draft a short WhatsApp recap message for the team." type="button" class="ask-chip text-[11px] font-medium px-2.5 py-1 rounded-full bg-slate-100 hover:bg-brand-50 hover:text-brand-700 text-slate-600 transition">WhatsApp recap</button>
+            <button data-ask="List all deadlines and owners in a simple bullet list." type="button" class="ask-chip text-[11px] font-medium px-2.5 py-1 rounded-full bg-slate-100 hover:bg-brand-50 hover:text-brand-700 text-slate-600 transition">Deadlines &amp; owners</button>
+            <button data-ask="Draft a polite follow-up email based on the decisions made." type="button" class="ask-chip text-[11px] font-medium px-2.5 py-1 rounded-full bg-slate-100 hover:bg-brand-50 hover:text-brand-700 text-slate-600 transition">Follow-up email</button>
+            <button data-ask="What are the top risks or unresolved questions?" type="button" class="ask-chip text-[11px] font-medium px-2.5 py-1 rounded-full bg-slate-100 hover:bg-brand-50 hover:text-brand-700 text-slate-600 transition">Top risks</button>
+          </div>
+
+          <form id="form-chat" class="flex items-center gap-2 pt-1">
+            <input id="input-chat" type="text" placeholder="Ask anything about this meeting…"
+              class="flex-1 px-3.5 py-2.5 text-sm rounded-full border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/25" />
+            <button id="btn-chat-send" type="submit" class="w-10 h-10 rounded-full bg-slate-900 hover:bg-slate-800 disabled:bg-slate-300 text-white flex items-center justify-center shrink-0 transition">
+              <i data-lucide="arrow-up" class="w-4 h-4"></i>
+            </button>
+          </form>
+        </div>
+
       </div>
     </section>
   </main>
 
-  <!-- Settings Modal -->
-  <div id="modal-settings" class="no-print fixed inset-0 z-50 hidden bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-md p-5 space-y-4">
+  <!-- Sticky Bottom Audio Waveform Player (shown when audio is attached in this session) -->
+  <div id="bottom-player" class="no-print hidden fixed bottom-3 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-1.5rem)] max-w-2xl">
+    <div class="bg-slate-950/92 backdrop-blur-md border border-white/10 shadow-2xl rounded-2xl px-3.5 py-2.5 flex items-center gap-3">
+      <button id="player-toggle" type="button" class="w-9 h-9 rounded-full bg-indigo-500 text-white flex items-center justify-center shrink-0 hover:bg-indigo-400 transition">
+        <i id="player-icon" data-lucide="play" class="w-4 h-4 ml-0.5"></i>
+      </button>
+      <div class="flex-1 min-w-0">
+        <div id="player-bars" class="h-7 flex items-center gap-[2px] cursor-pointer" title="Seek audio"></div>
+        <div class="flex items-center justify-between text-[10px] font-mono text-slate-300 mt-0.5">
+          <span id="player-cur">0:00</span>
+          <span id="player-name" class="truncate mx-2 font-sans text-slate-400"></span>
+          <span id="player-dur">0:00</span>
+        </div>
+      </div>
+      <button id="player-share" type="button" title="Share" class="w-8 h-8 rounded-full hover:bg-white/10 text-slate-300 flex items-center justify-center shrink-0">
+        <i data-lucide="forward" class="w-4 h-4"></i>
+      </button>
+    </div>
+    <audio id="hidden-audio" class="hidden"></audio>
+  </div>
+
+  <!-- One-Tap Share Sheet Modal (100% client-side, zero backend) -->
+  <div id="modal-share" class="no-print fixed inset-0 z-50 hidden bg-slate-900/40 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white rounded-t-3xl sm:rounded-3xl border border-slate-200 shadow-2xl w-full max-w-md p-5 sm:p-6 space-y-5">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-semibold text-slate-900 flex items-center gap-2">
-          <i data-lucide="settings" class="w-4 h-4 text-brand-600"></i>
-          API Settings (Local Only)
-        </h3>
-        <button id="btn-close-settings" type="button" class="p-1 rounded-lg hover:bg-slate-100 text-slate-500">
+        <h3 class="text-base font-bold text-slate-900">Share &amp; Export</h3>
+        <button id="btn-close-share" type="button" class="p-1.5 rounded-full hover:bg-slate-100 text-slate-500">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
 
-      <p class="text-xs text-slate-500 leading-relaxed">
-        Your Gemini API key is stored only in your browser's <code class="bg-slate-100 px-1 rounded">localStorage</code> and sent directly from your device to Google's Gemini API.
-      </p>
+      <!-- Quick App Share Row -->
+      <div class="grid grid-cols-3 gap-2.5 text-center">
+        <button id="btn-share-whatsapp" type="button" class="flex flex-col items-center gap-1.5 p-3 rounded-2xl border border-slate-200/80 hover:bg-emerald-50 hover:border-emerald-200 transition">
+          <div class="w-10 h-10 rounded-xl bg-emerald-500 text-white flex items-center justify-center shadow-xs">
+            <i data-lucide="message-circle" class="w-5 h-5"></i>
+          </div>
+          <span class="text-xs font-medium text-slate-700">WhatsApp</span>
+        </button>
+        <button id="btn-share-notion" type="button" class="flex flex-col items-center gap-1.5 p-3 rounded-2xl border border-slate-200/80 hover:bg-slate-100 transition">
+          <div class="w-10 h-10 rounded-xl bg-slate-900 text-white flex items-center justify-center font-bold text-base shadow-xs">N</div>
+          <span class="text-xs font-medium text-slate-700">Copy Notion</span>
+        </button>
+        <button id="btn-share-native" type="button" class="flex flex-col items-center gap-1.5 p-3 rounded-2xl border border-slate-200/80 hover:bg-brand-50 hover:border-brand-200 transition">
+          <div class="w-10 h-10 rounded-xl bg-brand-600 text-white flex items-center justify-center shadow-xs">
+            <i data-lucide="share-2" class="w-5 h-5"></i>
+          </div>
+          <span class="text-xs font-medium text-slate-700">More Apps</span>
+        </button>
+      </div>
 
+      <!-- Per-Section Exports -->
+      <div class="space-y-3 text-sm">
+        <div>
+          <div class="text-xs font-semibold text-slate-500 mb-1.5">Share Summary as</div>
+          <div class="rounded-2xl border border-slate-200/80 divide-y divide-slate-100 overflow-hidden bg-slate-50/50">
+            <button data-export="summary-pdf" type="button" class="share-exp w-full px-3.5 py-2.5 flex items-center gap-2.5 hover:bg-white text-left text-xs font-medium text-slate-800"><i data-lucide="file-type" class="w-4 h-4 text-rose-500"></i>PDF</button>
+            <button data-export="summary-txt" type="button" class="share-exp w-full px-3.5 py-2.5 flex items-center gap-2.5 hover:bg-white text-left text-xs font-medium text-slate-800"><i data-lucide="file-text" class="w-4 h-4 text-slate-500"></i>Text (.txt)</button>
+            <button data-export="summary-md" type="button" class="share-exp w-full px-3.5 py-2.5 flex items-center gap-2.5 hover:bg-white text-left text-xs font-medium text-slate-800"><i data-lucide="code-2" class="w-4 h-4 text-brand-600"></i>Markdown (.md)</button>
+          </div>
+        </div>
+
+        <div>
+          <div class="text-xs font-semibold text-slate-500 mb-1.5">Share Transcript as</div>
+          <div class="rounded-2xl border border-slate-200/80 divide-y divide-slate-100 overflow-hidden bg-slate-50/50">
+            <button data-export="transcript-pdf" type="button" class="share-exp w-full px-3.5 py-2.5 flex items-center gap-2.5 hover:bg-white text-left text-xs font-medium text-slate-800"><i data-lucide="file-type" class="w-4 h-4 text-rose-500"></i>PDF</button>
+            <button data-export="transcript-txt" type="button" class="share-exp w-full px-3.5 py-2.5 flex items-center gap-2.5 hover:bg-white text-left text-xs font-medium text-slate-800"><i data-lucide="file-text" class="w-4 h-4 text-slate-500"></i>Text (.txt)</button>
+          </div>
+        </div>
+
+        <div>
+          <div class="text-xs font-semibold text-slate-500 mb-1.5">Share Mind Map as</div>
+          <div class="rounded-2xl border border-slate-200/80 divide-y divide-slate-100 overflow-hidden bg-slate-50/50">
+            <button data-export="mindmap-png" type="button" class="share-exp w-full px-3.5 py-2.5 flex items-center gap-2.5 hover:bg-white text-left text-xs font-medium text-slate-800"><i data-lucide="image" class="w-4 h-4 text-emerald-600"></i>PNG Image</button>
+            <button data-export="mindmap-svg" type="button" class="share-exp w-full px-3.5 py-2.5 flex items-center gap-2.5 hover:bg-white text-left text-xs font-medium text-slate-800"><i data-lucide="git-fork" class="w-4 h-4 text-brand-600"></i>SVG Vector</button>
+            <button data-export="mindmap-pdf" type="button" class="share-exp w-full px-3.5 py-2.5 flex items-center gap-2.5 hover:bg-white text-left text-xs font-medium text-slate-800"><i data-lucide="file-type" class="w-4 h-4 text-rose-500"></i>PDF</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="modal-settings" class="no-print fixed inset-0 z-50 hidden bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl border border-slate-200 shadow-2xl w-full max-w-md p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-semibold text-slate-900">API Settings</h3>
+        <button id="btn-close-settings" type="button" class="p-1.5 rounded-full hover:bg-slate-100 text-slate-500">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <p class="text-xs text-slate-500 leading-relaxed">
+        Stored strictly in your browser's <code class="bg-slate-100 px-1 rounded">localStorage</code>. Requests go directly from your device to Google's Gemini API.
+      </p>
       <div class="space-y-3">
         <div>
           <label for="cfg-key" class="block text-xs font-medium text-slate-700 mb-1">Gemini API Key</label>
           <div class="flex gap-1.5">
             <input id="cfg-key" type="password" placeholder="AIza..."
-              class="flex-1 px-3 py-2 text-sm rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500/30" />
-            <button id="btn-toggle-key" type="button" class="px-2.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50">
+              class="flex-1 px-3 py-2 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500/25" />
+            <button id="btn-toggle-key" type="button" class="px-2.5 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50">
               <i data-lucide="eye" class="w-4 h-4"></i>
             </button>
           </div>
           <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="inline-block mt-1 text-[11px] text-brand-600 hover:underline">Get a key in Google AI Studio →</a>
         </div>
-
         <div>
           <label for="cfg-transcribe-model" class="block text-xs font-medium text-slate-700 mb-1">Audio / File Model</label>
-          <select id="cfg-transcribe-model" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 bg-white">
+          <select id="cfg-transcribe-model" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 bg-white">
             <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Recommended, Free tier)</option>
             <option value="gemini-3.6-flash">gemini-3.6-flash (Balanced)</option>
             <option value="gemini-3.8-flash">gemini-3.8-flash (Higher accuracy)</option>
           </select>
         </div>
-
         <div>
-          <label for="cfg-summary-model" class="block text-xs font-medium text-slate-700 mb-1">Minutes Structuring Model</label>
-          <select id="cfg-summary-model" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 bg-white">
+          <label for="cfg-summary-model" class="block text-xs font-medium text-slate-700 mb-1">Summary &amp; Ask AI Model</label>
+          <select id="cfg-summary-model" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 bg-white">
             <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Recommended, Free tier)</option>
             <option value="gemini-3.6-flash">gemini-3.6-flash (Balanced)</option>
             <option value="gemini-3.8-flash">gemini-3.8-flash (Higher accuracy)</option>
           </select>
         </div>
       </div>
-
       <div class="flex items-center justify-between pt-2 border-t border-slate-100">
         <button id="btn-clear-key" type="button" class="text-xs font-medium text-rose-600 hover:underline">Remove key</button>
-        <button id="btn-save-settings" type="button" class="px-4 py-2 text-sm font-semibold rounded-lg bg-brand-600 text-white hover:bg-brand-700 transition">Save Settings</button>
+        <button id="btn-save-settings" type="button" class="px-4 py-2 text-sm font-semibold rounded-full bg-slate-900 text-white hover:bg-slate-800 transition">Save</button>
       </div>
     </div>
   </div>
@@ -408,17 +568,14 @@
   <!-- History Drawer -->
   <div id="drawer-history" class="no-print fixed inset-0 z-50 hidden bg-slate-900/40 backdrop-blur-xs flex justify-end">
     <div class="bg-white w-full max-w-sm h-full shadow-2xl border-l border-slate-200 flex flex-col">
-      <div class="p-4 border-b border-slate-200 flex items-center justify-between">
-        <h3 class="text-sm font-semibold text-slate-900 flex items-center gap-2">
-          <i data-lucide="history" class="w-4 h-4 text-brand-600"></i>
-          Saved Minutes (Local)
-        </h3>
-        <button id="btn-close-history" type="button" class="p-1 rounded-lg hover:bg-slate-100 text-slate-500">
+      <div class="p-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="text-sm font-semibold text-slate-900">Saved Minutes</h3>
+        <button id="btn-close-history" type="button" class="p-1.5 rounded-full hover:bg-slate-100 text-slate-500">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
       <div id="history-list" class="flex-1 overflow-y-auto p-3 space-y-2 scrollbar-thin"></div>
-      <div class="p-3 border-t border-slate-200 flex justify-between items-center">
+      <div class="p-3 border-t border-slate-100 flex justify-between items-center">
         <span class="text-[11px] text-slate-400">Stored in this browser</span>
         <button id="btn-clear-history" type="button" class="text-xs font-medium text-rose-600 hover:underline">Clear all</button>
       </div>
@@ -426,67 +583,73 @@
   </div>
 
   <!-- Toast -->
-  <div id="toast" class="no-print fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] hidden px-4 py-2 rounded-full bg-slate-900 text-white text-xs font-medium shadow-lg transition"></div>
+  <div id="toast" class="no-print fixed bottom-20 left-1/2 -translate-x-1/2 z-[60] hidden px-4 py-2 rounded-full bg-slate-900 text-white text-xs font-medium shadow-lg"></div>
 
   <script>
     (() => {
-      // ---------- Safe Storage ----------
-      const STORAGE_KEYS = {
-        cfg: 'minuteflow_cfg_v1',
-        history: 'minuteflow_history_v1'
-      };
+      const STORAGE_KEYS = { cfg: 'minuteflow_cfg_v1', history: 'minuteflow_history_v1' };
       const storage = {
-        get(key, fallback) {
-          try {
-            const raw = window.localStorage.getItem(key);
-            return raw ? JSON.parse(raw) : fallback;
-          } catch (_) { return fallback; }
-        },
-        set(key, val) {
-          try { window.localStorage.setItem(key, JSON.stringify(val)); } catch (_) {}
-        }
+        get(k, fb) { try { const r = window.localStorage.getItem(k); return r ? JSON.parse(r) : fb; } catch (_) { return fb; } },
+        set(k, v) { try { window.localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} }
       };
 
-      // ---------- State ----------
       const state = {
         cfg: storage.get(STORAGE_KEYS.cfg, {
           apiKey: '',
           transcribeModel: 'gemini-3.5-flash-lite',
           summaryModel: 'gemini-3.5-flash-lite'
         }),
-        files: [], // { id, name, size, type, kind: 'audio'|'pdf'|'text', file, textContent?, url? }
+        files: [],
         history: storage.get(STORAGE_KEYS.history, []),
-        current: null, // structured minute object
-        activeTab: 'minutes',
+        current: null,
+        activeTab: 'summary',
         actionFilter: 'all',
+        actionsOpen: true,
+        mmZoom: 1,
+        audioUrl: null,
+        audioName: '',
         recorder: null,
         recChunks: [],
         recTimerId: null,
         recSeconds: 0,
-        isGenerating: false
+        waveRaf: null,
+        audioCtx: null,
+        isGenerating: false,
+        isChatting: false
       };
 
-      // ---------- Helpers ----------
+      // Auto-migrate retired Gemini models saved earlier
+      const DEPRECATED_MAP = {
+        'gemini-2.5-flash': 'gemini-3.5-flash-lite',
+        'gemini-2.0-flash': 'gemini-3.5-flash-lite',
+        'gemini-2.5-pro': 'gemini-3.8-flash',
+        'gemini-3.5-flash': 'gemini-3.6-flash'
+      };
+      let migrated = false;
+      if (DEPRECATED_MAP[state.cfg.transcribeModel]) { state.cfg.transcribeModel = DEPRECATED_MAP[state.cfg.transcribeModel]; migrated = true; }
+      if (DEPRECATED_MAP[state.cfg.summaryModel]) { state.cfg.summaryModel = DEPRECATED_MAP[state.cfg.summaryModel]; migrated = true; }
+      if (migrated) storage.set(STORAGE_KEYS.cfg, state.cfg);
+
       const $ = (id) => document.getElementById(id);
       const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+      const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      const slugify = (s) => (s || 'minutes').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 48) || 'minutes';
 
       function showToast(msg) {
         const el = $('toast');
         el.textContent = msg;
         el.classList.remove('hidden');
         clearTimeout(showToast._t);
-        showToast._t = setTimeout(() => el.classList.add('hidden'), 2600);
+        showToast._t = setTimeout(() => el.classList.add('hidden'), 2400);
       }
 
       function setBanner(msg, type = 'error') {
         const el = $('status-banner');
         if (!msg) { el.classList.add('hidden'); return; }
         el.textContent = msg;
-        el.className = 'rounded-lg p-3 text-xs border ' + (
-          type === 'error'
-            ? 'bg-rose-50 border-rose-200 text-rose-800'
-            : type === 'warn'
-              ? 'bg-amber-50 border-amber-200 text-amber-800'
+        el.className = 'rounded-xl p-3 text-xs border ' + (
+          type === 'error' ? 'bg-rose-50 border-rose-200 text-rose-800'
+            : type === 'warn' ? 'bg-amber-50 border-amber-200 text-amber-800'
               : 'bg-emerald-50 border-emerald-200 text-emerald-800'
         );
       }
@@ -500,18 +663,24 @@
         $('progress-bar').style.width = Math.max(4, Math.min(100, pct)) + '%';
       }
 
-      function formatBytes(bytes) {
-        if (bytes < 1024) return bytes + ' B';
-        if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
-        return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+      function showView(view) {
+        $('view-capture').classList.toggle('hidden', view !== 'capture');
+        $('view-result').classList.toggle('hidden', view !== 'result');
+        updateBottomPlayerVisibility();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
       }
 
-      function escapeHtml(s) {
-        return String(s || '')
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;');
+      function formatBytes(b) {
+        if (b < 1024) return b + ' B';
+        if (b < 1024 * 1024) return (b / 1024).toFixed(1) + ' KB';
+        return (b / (1024 * 1024)).toFixed(1) + ' MB';
+      }
+
+      function formatSec(s) {
+        if (!isFinite(s) || s < 0) return '0:00';
+        const m = Math.floor(s / 60);
+        const r = Math.floor(s % 60);
+        return `${m}:${String(r).padStart(2, '0')}`;
       }
 
       function nowLocalInput() {
@@ -520,27 +689,18 @@
         return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
       }
 
-      function copyText(text) {
+      function copyText(text, label = 'Copied') {
         if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(text).then(() => showToast('Copied to clipboard')).catch(() => fallbackCopy(text));
-        } else {
-          fallbackCopy(text);
-        }
+          navigator.clipboard.writeText(text).then(() => showToast(label)).catch(() => fallbackCopy(text, label));
+        } else fallbackCopy(text, label);
       }
 
-      function fallbackCopy(text) {
+      function fallbackCopy(text, label) {
         const ta = document.createElement('textarea');
         ta.value = text;
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.select();
-        try {
-          document.execCommand('copy');
-          showToast('Copied to clipboard');
-        } catch (_) {
-          showToast('Copy failed — select text manually');
-        }
+        ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); showToast(label); } catch (_) { showToast('Copy failed'); }
         document.body.removeChild(ta);
       }
 
@@ -548,64 +708,47 @@
         const blob = new Blob([content], { type: mime });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
-        a.href = url;
-        a.download = filename;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
+        a.href = url; a.download = filename;
+        document.body.appendChild(a); a.click(); a.remove();
         setTimeout(() => URL.revokeObjectURL(url), 1000);
       }
 
       function fileToBase64(file) {
         return new Promise((resolve, reject) => {
-          const reader = new FileReader();
-          reader.onload = () => {
-            const res = String(reader.result || '');
-            const idx = res.indexOf(',');
-            resolve(idx >= 0 ? res.slice(idx + 1) : res);
-          };
-          reader.onerror = () => reject(new Error('Failed to read ' + file.name));
-          reader.readAsDataURL(file);
+          const r = new FileReader();
+          r.onload = () => { const s = String(r.result || ''); const i = s.indexOf(','); resolve(i >= 0 ? s.slice(i + 1) : s); };
+          r.onerror = () => reject(new Error('Failed to read ' + file.name));
+          r.readAsDataURL(file);
         });
       }
 
-      // ---------- UI Sync ----------
       function updateKeyBadge() {
         const hasKey = Boolean(state.cfg.apiKey && state.cfg.apiKey.trim());
         $('key-dot').className = 'w-2 h-2 rounded-full ' + (hasKey ? 'bg-emerald-500' : 'bg-amber-400');
-        $('key-label').textContent = hasKey ? 'API Ready' : 'Set API Key';
+        $('key-label').textContent = hasKey ? 'Ready' : 'API Key';
         $('btn-settings').className =
-          'inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium px-2.5 sm:px-3 py-1.5 rounded-lg border transition ' +
-          (hasKey
-            ? 'border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100'
-            : 'border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100');
+          'inline-flex items-center gap-1.5 h-8 px-3 rounded-full text-xs font-medium border transition ' +
+          (hasKey ? 'border-emerald-400/30 bg-emerald-500/15 text-emerald-200 hover:bg-emerald-500/25'
+                  : 'border-amber-400/30 bg-amber-500/15 text-amber-200 hover:bg-amber-500/25');
       }
 
+      // ---------- File Handling ----------
       function renderFileList() {
         const list = $('file-list');
-        if (!state.files.length) {
-          list.classList.add('hidden');
-          list.innerHTML = '';
-          return;
-        }
+        if (!state.files.length) { list.classList.add('hidden'); list.innerHTML = ''; return; }
         list.classList.remove('hidden');
         list.innerHTML = state.files.map((f) => {
           const icon = f.kind === 'audio' ? 'volume-2' : f.kind === 'pdf' ? 'file-type-2' : 'file-text';
-          const badge = f.kind === 'audio' ? 'Audio' : f.kind === 'pdf' ? 'PDF' : 'Text';
-          const audioEl = f.kind === 'audio' && f.url
-            ? `<audio controls src="${f.url}" class="w-full h-8 mt-2"></audio>`
-            : '';
+          const audioEl = f.kind === 'audio' && f.url ? `<audio controls src="${f.url}" class="w-full h-8 mt-2"></audio>` : '';
           return `
-            <div class="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2">
+            <div class="rounded-2xl border border-slate-200/80 bg-slate-50 px-3.5 py-2.5">
               <div class="flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2 min-w-0">
                   <i data-lucide="${icon}" class="w-4 h-4 text-brand-600 shrink-0"></i>
-                  <span class="text-xs font-medium text-slate-800 truncate">${escapeHtml(f.name)}</span>
-                  <span class="text-[10px] px-1.5 py-0.5 rounded bg-white border border-slate-200 text-slate-500 shrink-0">${badge} · ${formatBytes(f.size)}</span>
+                  <span class="text-xs font-medium text-slate-800 truncate">${esc(f.name)}</span>
+                  <span class="text-[10px] text-slate-500 shrink-0">${formatBytes(f.size)}</span>
                 </div>
-                <button type="button" data-remove-file="${f.id}" class="text-slate-400 hover:text-rose-600 p-0.5" title="Remove file">
-                  <i data-lucide="x" class="w-3.5 h-3.5"></i>
-                </button>
+                <button type="button" data-remove-file="${f.id}" class="text-slate-400 hover:text-rose-600 p-0.5"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
               </div>
               ${audioEl}
             </div>`;
@@ -613,8 +756,8 @@
         list.querySelectorAll('[data-remove-file]').forEach((btn) => {
           btn.addEventListener('click', () => {
             const id = btn.getAttribute('data-remove-file');
-            const target = state.files.find((x) => x.id === id);
-            if (target && target.url) URL.revokeObjectURL(target.url);
+            const t = state.files.find((x) => x.id === id);
+            if (t && t.url) URL.revokeObjectURL(t.url);
             state.files = state.files.filter((x) => x.id !== id);
             renderFileList();
           });
@@ -623,29 +766,62 @@
       }
 
       async function addFiles(fileList) {
-        const incoming = Array.from(fileList || []);
-        for (const file of incoming) {
+        for (const file of Array.from(fileList || [])) {
           const mime = (file.type || '').toLowerCase();
           const name = file.name.toLowerCase();
           let kind = 'text';
-          if (mime.startsWith('audio/') || mime.startsWith('video/') || /\.(mp3|wav|m4a|ogg|flac|aac|webm|opus)$/.test(name)) {
-            kind = 'audio';
-          } else if (mime === 'application/pdf' || name.endsWith('.pdf')) {
-            kind = 'pdf';
-          }
-          const entry = { id: uid(), name: file.name, size: file.size, type: file.type || (kind === 'pdf' ? 'application/pdf' : kind === 'audio' ? 'audio/mp3' : 'text/plain'), kind, file };
-          if (kind === 'audio') {
-            entry.url = URL.createObjectURL(file);
-          } else if (kind === 'text') {
-            try { entry.textContent = await file.text(); } catch (_) { entry.textContent = ''; }
-          }
+          if (mime.startsWith('audio/') || mime.startsWith('video/') || /\.(mp3|wav|m4a|ogg|flac|aac|webm|opus)$/.test(name)) kind = 'audio';
+          else if (mime === 'application/pdf' || name.endsWith('.pdf')) kind = 'pdf';
+          const entry = {
+            id: uid(), name: file.name, size: file.size,
+            type: file.type || (kind === 'pdf' ? 'application/pdf' : kind === 'audio' ? 'audio/mp3' : 'text/plain'),
+            kind, file
+          };
+          if (kind === 'audio') entry.url = URL.createObjectURL(file);
+          else if (kind === 'text') { try { entry.textContent = await file.text(); } catch (_) { entry.textContent = ''; } }
           state.files.push(entry);
         }
         renderFileList();
       }
 
-      // ---------- Recording ----------
-      async function toggleRecord() {
+      // ---------- Live Waveform Recording ----------
+      function startWaveform(stream) {
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          state.audioCtx = new AudioCtx();
+          const src = state.audioCtx.createMediaStreamSource(stream);
+          const analyser = state.audioCtx.createAnalyser();
+          analyser.fftSize = 128;
+          src.connect(analyser);
+          const canvas = $('live-waveform');
+          const ctx = canvas.getContext('2d');
+          const buf = new Uint8Array(analyser.frequencyBinCount);
+          const draw = () => {
+            if (!state.recorder || state.recorder.state === 'inactive') return;
+            const w = canvas.width = canvas.clientWidth || 300;
+            const h = canvas.height = canvas.clientHeight || 48;
+            ctx.clearRect(0, 0, w, h);
+            analyser.getByteFrequencyData(buf);
+            const bars = 36;
+            const step = Math.max(1, Math.floor(buf.length / bars));
+            const barW = Math.max(3, (w / bars) - 3);
+            for (let i = 0; i < bars; i++) {
+              const v = buf[i * step] / 255;
+              const bh = Math.max(4, v * (h - 8));
+              ctx.fillStyle = `rgba(225, 29, 72, ${0.45 + v * 0.55})`;
+              const x = i * (barW + 3) + 2;
+              ctx.beginPath();
+              ctx.roundRect ? ctx.roundRect(x, (h - bh) / 2, barW, bh, 3) : ctx.rect(x, (h - bh) / 2, barW, bh);
+              ctx.fill();
+            }
+            state.waveRaf = requestAnimationFrame(draw);
+          };
+          draw();
+        } catch (_) {}
+      }
+
+      async function startRecording() {
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
           setBanner('Microphone recording is not supported in this browser.', 'warn');
           return;
@@ -657,25 +833,25 @@
           state.recChunks = [];
           state.recSeconds = 0;
 
-          state.recorder.ondataavailable = (e) => {
-            if (e.data && e.data.size > 0) state.recChunks.push(e.data);
-          };
+          state.recorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) state.recChunks.push(e.data); };
           state.recorder.onstop = () => {
+            cancelAnimationFrame(state.waveRaf);
+            if (state.audioCtx) { state.audioCtx.close().catch(() => {}); state.audioCtx = null; }
             stream.getTracks().forEach((t) => t.stop());
             clearInterval(state.recTimerId);
             $('recording-bar').classList.add('hidden');
             $('btn-record').classList.remove('opacity-50', 'pointer-events-none');
             const blob = new Blob(state.recChunks, { type: state.recorder.mimeType || 'audio/webm' });
             const stamp = new Date().toTimeString().slice(0, 5).replace(':', '');
-            const file = new File([blob], `recording-${stamp}.webm`, { type: blob.type });
-            addFiles([file]);
-            showToast('Recording attached');
+            addFiles([new File([blob], `recording-${stamp}.webm`, { type: blob.type })]);
+            showToast('Recording ready — tap Generate Minutes');
           };
 
           state.recorder.start();
           $('recording-bar').classList.remove('hidden');
           $('btn-record').classList.add('opacity-50', 'pointer-events-none');
           $('rec-timer').textContent = '00:00';
+          startWaveform(stream);
           clearInterval(state.recTimerId);
           state.recTimerId = setInterval(() => {
             state.recSeconds++;
@@ -684,91 +860,109 @@
             $('rec-timer').textContent = `${m}:${s}`;
           }, 1000);
         } catch (err) {
-          setBanner('Microphone access denied or unavailable: ' + (err.message || err), 'warn');
+          setBanner('Microphone unavailable: ' + (err.message || err), 'warn');
         }
       }
 
-      // ---------- Gemini API Calls ----------
-      async function uploadToGeminiFilesAPI(file, apiKey) {
-        const startRes = await fetch(
-          `https://generativelanguage.googleapis.com/upload/v1beta/files?key=${encodeURIComponent(apiKey)}`,
-          {
-            method: 'POST',
-            headers: {
-              'X-Goog-Upload-Protocol': 'resumable',
-              'X-Goog-Upload-Command': 'start',
-              'X-Goog-Upload-Header-Content-Length': String(file.size),
-              'X-Goog-Upload-Header-Content-Type': file.type || 'audio/mp3',
-              'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({ file: { display_name: file.name } })
-          }
-        );
-        if (!startRes.ok) {
-          const errText = await startRes.text();
-          throw new Error(`File upload init failed (${startRes.status}): ${errText.slice(0, 200)}`);
+      // ---------- Sticky Bottom Audio Player ----------
+      const PLAYER_BARS = [28, 48, 36, 72, 62, 40, 88, 95, 58, 44, 78, 86, 52, 34, 66, 92, 74, 48, 60, 82, 44, 30, 56, 78, 66, 40, 52, 70, 38, 28, 60, 80, 46, 34, 50, 32];
+      function renderPlayerBars(progress = 0) {
+        const container = $('player-bars');
+        container.innerHTML = PLAYER_BARS.map((pct, i) => {
+          const played = (i / PLAYER_BARS.length) <= progress;
+          return `<div class="flex-1 rounded-full transition-colors ${played ? 'bg-indigo-400' : 'bg-white/20'}" style="height:${Math.max(18, pct)}%"></div>`;
+        }).join('');
+      }
+
+      function attachBottomPlayer(url, name) {
+        state.audioUrl = url || null;
+        state.audioName = name || '';
+        const audio = $('hidden-audio');
+        if (url) {
+          audio.src = url;
+          $('player-name').textContent = name || 'Meeting audio';
+          renderPlayerBars(0);
+          $('player-cur').textContent = '0:00';
+          $('player-dur').textContent = '0:00';
         }
+        updateBottomPlayerVisibility();
+      }
+
+      function updateBottomPlayerVisibility() {
+        const show = Boolean(state.audioUrl && !$('view-result').classList.contains('hidden'));
+        $('bottom-player').classList.toggle('hidden', !show);
+      }
+
+      // ---------- Gemini API ----------
+      async function uploadToGeminiFilesAPI(file, apiKey) {
+        const startRes = await fetch(`https://generativelanguage.googleapis.com/upload/v1beta/files?key=${encodeURIComponent(apiKey)}`, {
+          method: 'POST',
+          headers: {
+            'X-Goog-Upload-Protocol': 'resumable',
+            'X-Goog-Upload-Command': 'start',
+            'X-Goog-Upload-Header-Content-Length': String(file.size),
+            'X-Goog-Upload-Header-Content-Type': file.type || 'audio/mp3',
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ file: { display_name: file.name } })
+        });
+        if (!startRes.ok) throw new Error(`File upload init failed (${startRes.status})`);
         const uploadUrl = startRes.headers.get('X-Goog-Upload-URL');
         if (!uploadUrl) throw new Error('No upload URL returned by Gemini Files API.');
-
         const upRes = await fetch(uploadUrl, {
           method: 'PUT',
-          headers: {
-            'Content-Length': String(file.size),
-            'X-Goog-Upload-Offset': '0',
-            'X-Goog-Upload-Command': 'upload, finalize'
-          },
+          headers: { 'Content-Length': String(file.size), 'X-Goog-Upload-Offset': '0', 'X-Goog-Upload-Command': 'upload, finalize' },
           body: file
         });
-        if (!upRes.ok) {
-          const errText = await upRes.text();
-          throw new Error(`File upload failed (${upRes.status}): ${errText.slice(0, 200)}`);
-        }
+        if (!upRes.ok) throw new Error(`File upload failed (${upRes.status})`);
         const data = await upRes.json();
         return { uri: data.file.uri, mimeType: data.file.mimeType || file.type || 'audio/mp3' };
       }
 
       async function callGemini(model, parts, responseMimeType = null) {
-        const key = state.cfg.apiKey.trim();
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;
+        const fallbacks = ['gemini-3.5-flash-lite', 'gemini-3.6-flash', 'gemini-3.8-flash'];
+        const candidates = [model, ...fallbacks.filter((m) => m !== model)];
         const body = { contents: [{ parts }] };
-        if (responseMimeType) {
-          body.generationConfig = { responseMimeType };
+        if (responseMimeType) body.generationConfig = { responseMimeType };
+        const key = state.cfg.apiKey.trim();
+        let lastErr = null;
+
+        for (let i = 0; i < candidates.length; i++) {
+          const m = candidates[i];
+          if (i > 0) showToast(`High demand — switching to ${m}…`);
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent?key=${encodeURIComponent(key)}`;
+          for (let attempt = 0; attempt < 2; attempt++) {
+            const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+            const json = await res.json().catch(() => ({}));
+            if (res.ok) {
+              return (json?.candidates?.[0]?.content?.parts?.map((p) => p.text || '').join('') || '').trim();
+            }
+            const msg = json?.error?.message || `Gemini API error (${res.status})`;
+            lastErr = new Error(msg);
+            const transient = res.status === 503 || res.status === 429 || /high demand|overloaded|try again|rate limit/i.test(msg);
+            if (!transient) throw lastErr;
+            if (attempt === 0) await new Promise((r) => setTimeout(r, 1200));
+          }
         }
-        const res = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(body)
-        });
-        const json = await res.json().catch(() => ({}));
-        if (!res.ok) {
-          throw new Error(json?.error?.message || `Gemini API error (${res.status})`);
-        }
-        const text = json?.candidates?.[0]?.content?.parts?.map((p) => p.text || '').join('') || '';
-        return text.trim();
+        throw lastErr || new Error('Gemini API is temporarily overloaded. Please try again in a moment.');
       }
 
       const TEMPLATE_LABELS = {
-        standard: 'Standard Minutes',
-        executive: 'Executive Brief',
-        action: 'Action-Item Focus',
-        client: 'Client Discovery Call',
-        formal: 'Formal / Board Style'
+        standard: 'Standard Minutes', executive: 'Executive Brief',
+        action: 'Action-Item Focus', client: 'Client Discovery', formal: 'Formal / Board'
       };
 
       async function generateMinutes() {
         if (state.isGenerating) return;
         setBanner('');
-
         if (!state.cfg.apiKey || !state.cfg.apiKey.trim()) {
           openSettings();
-          setBanner('Add your Gemini API key first (stored locally in your browser), or click Sample to try the app.', 'warn');
+          setBanner('Add your Gemini API key first, or click "Try a sample meeting".', 'warn');
           return;
         }
-
         const rawNotes = $('input-notes').value.trim();
         if (!state.files.length && !rawNotes) {
-          setBanner('Please attach an audio/document file, record audio, or paste meeting notes first.', 'warn');
+          setBanner('Record audio, upload a file, or paste notes first.', 'warn');
           return;
         }
 
@@ -778,7 +972,7 @@
         try {
           const lang = $('input-lang').value;
           const diarize = $('input-diarize').checked;
-          const title = $('input-title').value.trim() || 'Untitled Meeting';
+          const title = $('input-title').value.trim() || 'Meeting Minutes';
           const dateVal = $('input-date').value || nowLocalInput();
           const attendees = $('input-attendees').value.trim();
           const templateKey = $('input-template').value;
@@ -786,87 +980,76 @@
           const transcriptBlocks = [];
           const docTextBlocks = [];
           const pdfParts = [];
-
-          // 1. Process attached files
           const audioFiles = state.files.filter((f) => f.kind === 'audio');
-          const textFiles = state.files.filter((f) => f.kind === 'text');
-          const pdfFiles = state.files.filter((f) => f.kind === 'pdf');
 
-          textFiles.forEach((tf) => {
-            if (tf.textContent) {
-              docTextBlocks.push(`--- File: ${tf.name} ---\n${tf.textContent}`);
-            }
+          state.files.filter((f) => f.kind === 'text').forEach((tf) => {
+            if (tf.textContent) docTextBlocks.push(`--- File: ${tf.name} ---\n${tf.textContent}`);
           });
 
           for (let i = 0; i < audioFiles.length; i++) {
             const af = audioFiles[i];
-            setProgress(true, `Transcribing audio (${i + 1}/${audioFiles.length}): ${af.name}…`, 15 + (i / Math.max(1, audioFiles.length)) * 45);
+            setProgress(true, `Transcribing ${af.name}…`, 18 + (i / Math.max(1, audioFiles.length)) * 45);
             let mediaPart;
             if (af.size > 10 * 1024 * 1024) {
-              const uploaded = await uploadToGeminiFilesAPI(af.file, state.cfg.apiKey.trim());
-              mediaPart = { fileData: { mimeType: uploaded.mimeType, fileUri: uploaded.uri } };
+              const up = await uploadToGeminiFilesAPI(af.file, state.cfg.apiKey.trim());
+              mediaPart = { fileData: { mimeType: up.mimeType, fileUri: up.uri } };
             } else {
-              const b64 = await fileToBase64(af.file);
-              mediaPart = { inlineData: { mimeType: af.type || 'audio/mp3', data: b64 } };
+              mediaPart = { inlineData: { mimeType: af.type || 'audio/mp3', data: await fileToBase64(af.file) } };
             }
             const tPrompt = [
-              `Transcribe this audio recording accurately.`,
+              'Transcribe this audio recording accurately.',
               `Language guidance: ${lang}.`,
-              diarize ? `Label different speakers clearly (e.g., Speaker 1, Speaker 2, or names if mentioned).` : `Produce clean paragraph transcription.`,
-              `Preserve exact names, numbers, dates, and decisions. Do not summarize yet—return the transcript only.`
+              diarize ? 'Label different speakers clearly (e.g., Speaker 1, Speaker 2, or names if mentioned).' : 'Produce clean paragraph transcription.',
+              'Preserve exact names, numbers, dates, and decisions. Return the transcript only.'
             ].join(' ');
             const transcript = await callGemini(state.cfg.transcribeModel, [{ text: tPrompt }, mediaPart]);
             transcriptBlocks.push(`### ${af.name}\n${transcript}`);
           }
 
-          for (const pf of pdfFiles) {
-            setProgress(true, `Reading PDF: ${pf.name}…`, 62);
+          for (const pf of state.files.filter((f) => f.kind === 'pdf')) {
+            setProgress(true, `Reading ${pf.name}…`, 64);
             if (pf.size > 15 * 1024 * 1024) {
-              const uploaded = await uploadToGeminiFilesAPI(pf.file, state.cfg.apiKey.trim());
-              pdfParts.push({ fileData: { mimeType: 'application/pdf', fileUri: uploaded.uri } });
+              const up = await uploadToGeminiFilesAPI(pf.file, state.cfg.apiKey.trim());
+              pdfParts.push({ fileData: { mimeType: 'application/pdf', fileUri: up.uri } });
             } else {
-              const b64 = await fileToBase64(pf.file);
-              pdfParts.push({ inlineData: { mimeType: 'application/pdf', data: b64 } });
+              pdfParts.push({ inlineData: { mimeType: 'application/pdf', data: await fileToBase64(pf.file) } });
             }
           }
 
           const combinedTranscript = transcriptBlocks.join('\n\n') || rawNotes;
-
-          // 2. Structure into JSON minutes
-          setProgress(true, 'Structuring meeting minutes & action items…', 78);
+          setProgress(true, 'Building summary & mind map…', 82);
 
           const prompt = `
-You are an expert executive minute taker. Analyze all provided meeting sources and return ONLY valid JSON with this exact schema:
+You are an expert executive minute taker. Analyze all provided sources and return ONLY valid JSON:
 {
+  "emoji": "single relevant emoji",
   "title": "concise meeting title",
-  "summary": "2-4 sentence executive summary",
-  "keyPoints": ["point 1", "point 2"],
-  "decisions": ["decision 1", "decision 2"],
+  "summary": "2-4 sentence overview",
+  "decisions": ["**Topic:** decision detail"],
+  "keyPoints": ["discussion point 1", "discussion point 2"],
   "actionItems": [
     { "task": "clear task", "owner": "name or Unassigned", "due": "date/timeframe or TBD", "priority": "High|Medium|Low" }
   ],
   "risks": ["open question or risk"],
-  "nextMeeting": "date/topic or Not specified"
+  "nextMeeting": "date/topic or Not specified",
+  "mindMap": [
+    { "topic": "Main Topic 1 (2-4 words)", "items": ["Subpoint A (short)", "Subpoint B (short)"] },
+    { "topic": "Main Topic 2 (2-4 words)", "items": ["Subpoint A (short)", "Subpoint B (short)"] }
+  ]
 }
-
-Meeting context:
-- Title hint: ${title}
-- Date/Time: ${dateVal}
-- Attendees: ${attendees || 'Not listed'}
-- Style Template: ${TEMPLATE_LABELS[templateKey] || 'Standard Minutes'}
-- Output Language: ${lang === 'Auto-detect' ? 'Match the primary language of the sources' : lang}
-
-${transcriptBlocks.length ? `=== AUDIO TRANSCRIPTS ===\n${transcriptBlocks.join('\n\n')}\n` : ''}
-${rawNotes ? `=== PASTED NOTES ===\n${rawNotes}\n` : ''}
-${docTextBlocks.length ? `=== ATTACHED TEXT FILES ===\n${docTextBlocks.join('\n\n')}\n` : ''}
-Only include facts supported by the sources. Use "TBD" or "Unassigned" when missing.`.trim();
+Keep mindMap to 3-5 branches with 2-4 crisp short items each.
+Context: Title hint: ${title} | Date: ${dateVal} | Attendees: ${attendees || 'Not listed'} | Style: ${TEMPLATE_LABELS[templateKey] || 'Standard Minutes'} | Language: ${lang === 'Auto-detect' ? 'Match primary source language' : lang}
+${transcriptBlocks.length ? `\n=== TRANSCRIPTS ===\n${transcriptBlocks.join('\n\n')}\n` : ''}
+${rawNotes ? `\n=== NOTES ===\n${rawNotes}\n` : ''}
+${docTextBlocks.length ? `\n=== TEXT FILES ===\n${docTextBlocks.join('\n\n')}\n` : ''}
+Only include facts grounded in the sources.`.trim();
 
           const rawJson = await callGemini(state.cfg.summaryModel, [{ text: prompt }, ...pdfParts], 'application/json');
-          const cleanJson = rawJson.replace(/^```json\s*/i, '').replace(/```$/, '').trim();
-          const parsed = JSON.parse(cleanJson);
+          const parsed = JSON.parse(rawJson.replace(/^```json\s*/i, '').replace(/```$/, '').trim());
 
           const record = {
             id: uid(),
+            emoji: parsed.emoji || '📝',
             title: parsed.title || title,
             date: dateVal,
             attendees: attendees || 'Not specified',
@@ -875,28 +1058,32 @@ Only include facts supported by the sources. Use "TBD" or "Unassigned" when miss
             keyPoints: Array.isArray(parsed.keyPoints) ? parsed.keyPoints : [],
             decisions: Array.isArray(parsed.decisions) ? parsed.decisions : [],
             actionItems: (Array.isArray(parsed.actionItems) ? parsed.actionItems : []).map((a) => ({
-              id: uid(),
-              task: a.task || '',
-              owner: a.owner || 'Unassigned',
-              due: a.due || 'TBD',
-              priority: ['High', 'Medium', 'Low'].includes(a.priority) ? a.priority : 'Medium',
-              done: false
+              id: uid(), task: a.task || '', owner: a.owner || 'Unassigned', due: a.due || 'TBD',
+              priority: ['High', 'Medium', 'Low'].includes(a.priority) ? a.priority : 'Medium', done: false
             })),
             risks: Array.isArray(parsed.risks) ? parsed.risks : [],
             nextMeeting: parsed.nextMeeting || 'Not specified',
-            transcript: combinedTranscript
+            mindMap: Array.isArray(parsed.mindMap) ? parsed.mindMap : [],
+            transcript: combinedTranscript,
+            chat: []
           };
 
           state.current = record;
           saveToHistory(record);
+          if (audioFiles.length && audioFiles[0].url) {
+            attachBottomPlayer(audioFiles[0].url, audioFiles[0].name);
+          } else {
+            attachBottomPlayer(null, '');
+          }
           renderCurrent();
-          switchTab('minutes');
-          setProgress(true, 'Done!', 100);
-          setTimeout(() => setProgress(false), 1200);
-          showToast('Meeting minutes generated');
+          state.activeTab = 'summary';
+          switchTab('summary');
+          showView('result');
+          setProgress(false);
+          showToast('Minutes ready');
         } catch (err) {
           setProgress(false);
-          setBanner('Error: ' + (err.message || 'Could not process request. Check your API key and network.'), 'error');
+          setBanner('Error: ' + (err.message || 'Check your API key and connection.'), 'error');
         } finally {
           state.isGenerating = false;
           $('btn-generate').disabled = false;
@@ -921,30 +1108,29 @@ Only include facts supported by the sources. Use "TBD" or "Unassigned" when miss
           return;
         }
         list.innerHTML = state.history.map((h) => {
-          const d = h.date ? h.date.replace('T', ' ') : '';
           const openCount = (h.actionItems || []).filter((a) => !a.done).length;
           return `
-            <div class="group rounded-lg border border-slate-200 hover:border-brand-300 bg-slate-50/70 hover:bg-white p-3 cursor-pointer transition" data-open-history="${h.id}">
+            <div class="rounded-2xl border border-slate-200/80 hover:border-brand-300 bg-slate-50/70 hover:bg-white p-3 cursor-pointer transition" data-open-history="${h.id}">
               <div class="flex items-start justify-between gap-2">
                 <div class="min-w-0">
-                  <div class="text-xs font-semibold text-slate-900 truncate">${escapeHtml(h.title)}</div>
-                  <div class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(d)} · ${openCount} open action${openCount === 1 ? '' : 's'}</div>
+                  <div class="text-xs font-semibold text-slate-900 truncate">${esc(h.emoji || '📝')} ${esc(h.title)}</div>
+                  <div class="text-[11px] text-slate-500 mt-0.5">${esc((h.date || '').replace('T', ' '))} · ${openCount} open</div>
                 </div>
-                <button type="button" data-del-history="${h.id}" class="text-slate-400 hover:text-rose-600 p-0.5 shrink-0" title="Delete">
-                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                </button>
+                <button type="button" data-del-history="${h.id}" class="text-slate-400 hover:text-rose-600 p-0.5 shrink-0"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
               </div>
             </div>`;
         }).join('');
-
         list.querySelectorAll('[data-open-history]').forEach((card) => {
           card.addEventListener('click', (e) => {
             if (e.target.closest('[data-del-history]')) return;
-            const id = card.getAttribute('data-open-history');
-            const found = state.history.find((h) => h.id === id);
+            const found = state.history.find((h) => h.id === card.getAttribute('data-open-history'));
             if (found) {
               state.current = JSON.parse(JSON.stringify(found));
+              if (!Array.isArray(state.current.chat)) state.current.chat = [];
+              attachBottomPlayer(null, '');
               renderCurrent();
+              switchTab('summary');
+              showView('result');
               $('drawer-history').classList.add('hidden');
             }
           });
@@ -952,8 +1138,7 @@ Only include facts supported by the sources. Use "TBD" or "Unassigned" when miss
         list.querySelectorAll('[data-del-history]').forEach((btn) => {
           btn.addEventListener('click', (e) => {
             e.stopPropagation();
-            const id = btn.getAttribute('data-del-history');
-            state.history = state.history.filter((h) => h.id !== id);
+            state.history = state.history.filter((h) => h.id !== btn.getAttribute('data-del-history'));
             storage.set(STORAGE_KEYS.history, state.history);
             renderHistory();
           });
@@ -961,47 +1146,40 @@ Only include facts supported by the sources. Use "TBD" or "Unassigned" when miss
         if (window.lucide) lucide.createIcons();
       }
 
-      // ---------- Render Output ----------
+      // ---------- Render Decisions with Bold Lead-in ----------
+      function formatLeadText(str) {
+        const clean = esc(str);
+        return clean.replace(/\*\*(.+?)\*\*/g, '<strong class="font-semibold text-slate-900">$1</strong>');
+      }
+
       function renderCurrent() {
         const cur = state.current;
-        if (!cur) {
-          $('empty-state').classList.remove('hidden');
-          $('panel-minutes').classList.add('hidden');
-          $('panel-actions').classList.add('hidden');
-          $('panel-transcript').classList.add('hidden');
-          $('action-badge').textContent = '0';
-          return;
-        }
-        $('empty-state').classList.add('hidden');
-
-        // Minutes tab
-        $('out-title').textContent = cur.title;
-        $('out-date').textContent = cur.date ? cur.date.replace('T', ' ') : 'Date not set';
+        if (!cur) return;
+        $('note-emoji').textContent = cur.emoji || '📝';
+        $('out-title-input').value = cur.title || 'Meeting Minutes';
+        $('out-date').textContent = (cur.date || '').replace('T', ' ');
         $('out-template').textContent = TEMPLATE_LABELS[cur.template] || 'Standard Minutes';
-        $('out-attendees').textContent = cur.attendees ? `Attendees: ${cur.attendees}` : '';
+        $('out-attendees').textContent = cur.attendees && cur.attendees !== 'Not specified' ? `· ${cur.attendees}` : '';
         $('out-summary').textContent = cur.summary || '';
-
         $('out-points').innerHTML = (cur.keyPoints || []).length
-          ? cur.keyPoints.map((p) => `<li>${escapeHtml(p)}</li>`).join('')
+          ? cur.keyPoints.map((p) => `<li>${formatLeadText(p)}</li>`).join('')
           : '<li class="text-slate-400">No discussion points listed.</li>';
-
         $('out-decisions').innerHTML = (cur.decisions || []).length
           ? cur.decisions.map((d) => `
-              <li class="flex items-start gap-2 bg-emerald-50/70 border border-emerald-200/70 rounded-lg px-3 py-2">
+              <li class="flex items-start gap-2.5 bg-emerald-50/70 border border-emerald-200/70 rounded-xl px-3.5 py-2.5">
                 <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5"></i>
-                <span>${escapeHtml(d)}</span>
+                <span>${formatLeadText(d)}</span>
               </li>`).join('')
           : '<li class="text-slate-400">No explicit decisions recorded.</li>';
-
         $('out-risks').innerHTML = (cur.risks || []).length
-          ? cur.risks.map((r) => `<li>${escapeHtml(r)}</li>`).join('')
-          : '<li class="text-slate-400">No open risks or questions recorded.</li>';
-
+          ? cur.risks.map((r) => `<li>${formatLeadText(r)}</li>`).join('')
+          : '<li class="text-slate-400">No open risks recorded.</li>';
         $('out-next').textContent = cur.nextMeeting || 'Not specified';
 
         renderActions();
         renderTranscript();
-        switchTab(state.activeTab);
+        renderMindMap();
+        renderChat();
         if (window.lucide) lucide.createIcons();
       }
 
@@ -1011,56 +1189,37 @@ Only include facts supported by the sources. Use "TBD" or "Unassigned" when miss
         const all = cur.actionItems || [];
         const openCount = all.filter((a) => !a.done).length;
         $('action-badge').textContent = String(openCount);
-        $('action-summary').textContent = `${all.length - openCount} of ${all.length} completed`;
-
-        const filtered = all.filter((a) =>
-          state.actionFilter === 'open' ? !a.done : state.actionFilter === 'done' ? a.done : true
-        );
-
+        $('action-summary').textContent = `${all.length - openCount}/${all.length} done`;
+        const filtered = all.filter((a) => state.actionFilter === 'open' ? !a.done : state.actionFilter === 'done' ? a.done : true);
         const list = $('action-list');
         if (!filtered.length) {
-          list.innerHTML = `<p class="text-xs text-slate-400 py-4 text-center">No ${state.actionFilter === 'all' ? '' : state.actionFilter + ' '}action items.</p>`;
+          list.innerHTML = `<p class="text-xs text-slate-400 py-2">No ${state.actionFilter === 'all' ? '' : state.actionFilter + ' '}action items.</p>`;
           return;
         }
-        const prioClass = (p) =>
-          p === 'High' ? 'bg-rose-50 text-rose-700 border-rose-200'
-            : p === 'Low' ? 'bg-slate-100 text-slate-600 border-slate-200'
-              : 'bg-amber-50 text-amber-700 border-amber-200';
-
+        const prioClass = (p) => p === 'High' ? 'bg-rose-50 text-rose-700 border-rose-200' : p === 'Low' ? 'bg-slate-100 text-slate-600 border-slate-200' : 'bg-amber-50 text-amber-700 border-amber-200';
         list.innerHTML = filtered.map((a) => `
-          <div class="flex items-start gap-3 p-3 rounded-lg border ${a.done ? 'bg-slate-50 border-slate-200/70' : 'bg-white border-slate-200'}">
+          <div class="flex items-start gap-2.5 p-2.5 rounded-xl border ${a.done ? 'bg-white/60 border-slate-200/60' : 'bg-white border-slate-200/90'}">
             <input type="checkbox" data-toggle-action="${a.id}" ${a.done ? 'checked' : ''} class="mt-0.5 rounded border-slate-300 text-brand-600 focus:ring-brand-500 cursor-pointer" />
             <div class="flex-1 min-w-0">
-              <div class="text-sm ${a.done ? 'line-through text-slate-400' : 'text-slate-800 font-medium'}">${escapeHtml(a.task)}</div>
-              <div class="flex flex-wrap items-center gap-2 mt-1 text-[11px] text-slate-500">
-                <span class="inline-flex items-center gap-1"><i data-lucide="user" class="w-3 h-3"></i>${escapeHtml(a.owner)}</span>
-                <span class="inline-flex items-center gap-1"><i data-lucide="calendar" class="w-3 h-3"></i>${escapeHtml(a.due)}</span>
-                <span class="px-1.5 py-0.2 rounded border font-medium ${prioClass(a.priority)}">${escapeHtml(a.priority)}</span>
+              <div class="text-xs sm:text-sm ${a.done ? 'line-through text-slate-400' : 'text-slate-800 font-medium'}">${esc(a.task)}</div>
+              <div class="flex flex-wrap items-center gap-1.5 mt-0.5 text-[11px] text-slate-500">
+                <span>${esc(a.owner)}</span>
+                <span>· ${esc(a.due)}</span>
+                <span class="px-1.5 rounded-full border text-[10px] font-medium ${prioClass(a.priority)}">${esc(a.priority)}</span>
               </div>
             </div>
-            <button type="button" data-del-action="${a.id}" class="no-print text-slate-300 hover:text-rose-600 p-0.5" title="Remove">
-              <i data-lucide="x" class="w-3.5 h-3.5"></i>
-            </button>
-          </div>
-        `).join('');
-
+            <button type="button" data-del-action="${a.id}" class="no-print text-slate-300 hover:text-rose-600 p-0.5"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+          </div>`).join('');
         list.querySelectorAll('[data-toggle-action]').forEach((cb) => {
           cb.addEventListener('change', () => {
-            const id = cb.getAttribute('data-toggle-action');
-            const item = cur.actionItems.find((x) => x.id === id);
-            if (item) {
-              item.done = cb.checked;
-              saveToHistory(cur);
-              renderActions();
-            }
+            const item = cur.actionItems.find((x) => x.id === cb.getAttribute('data-toggle-action'));
+            if (item) { item.done = cb.checked; saveToHistory(cur); renderActions(); }
           });
         });
         list.querySelectorAll('[data-del-action]').forEach((btn) => {
           btn.addEventListener('click', () => {
-            const id = btn.getAttribute('data-del-action');
-            cur.actionItems = cur.actionItems.filter((x) => x.id !== id);
-            saveToHistory(cur);
-            renderActions();
+            cur.actionItems = cur.actionItems.filter((x) => x.id !== btn.getAttribute('data-del-action'));
+            saveToHistory(cur); renderActions();
           });
         });
         if (window.lucide) lucide.createIcons();
@@ -1071,62 +1230,223 @@ Only include facts supported by the sources. Use "TBD" or "Unassigned" when miss
         if (!cur) return;
         const q = ($('transcript-search').value || '').trim().toLowerCase();
         const text = cur.transcript || 'No transcript available.';
-        if (!q) {
-          $('out-transcript').textContent = text;
-          return;
-        }
-        const safe = escapeHtml(text);
+        if (!q) { $('out-transcript').textContent = text; return; }
         const regex = new RegExp(`(${q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
-        $('out-transcript').innerHTML = safe.replace(regex, '<mark class="bg-amber-200 rounded px-0.5">$1</mark>');
+        $('out-transcript').innerHTML = esc(text).replace(regex, '<mark class="bg-amber-200 rounded px-0.5">$1</mark>');
       }
 
+      // ---------- SVG Mind Map Builder ----------
+      function getMindMapData(cur) {
+        if (Array.isArray(cur.mindMap) && cur.mindMap.length) return cur.mindMap;
+        const fallback = [];
+        if ((cur.decisions || []).length) fallback.push({ topic: 'Key Decisions', items: cur.decisions.slice(0, 4).map((d) => d.replace(/\*\*/g, '').slice(0, 44)) });
+        if ((cur.keyPoints || []).length) fallback.push({ topic: 'Discussion', items: cur.keyPoints.slice(0, 4).map((p) => p.replace(/\*\*/g, '').slice(0, 44)) });
+        if ((cur.actionItems || []).length) fallback.push({ topic: 'Action Items', items: cur.actionItems.slice(0, 4).map((a) => `${a.task.slice(0, 32)} (${a.owner})`) });
+        if ((cur.risks || []).length) fallback.push({ topic: 'Risks & Open', items: cur.risks.slice(0, 3).map((r) => r.slice(0, 44)) });
+        return fallback.length ? fallback : [{ topic: 'Summary', items: [(cur.summary || 'No notes yet').slice(0, 50)] }];
+      }
+
+      function buildMindMapSVG(cur) {
+        const branches = getMindMapData(cur);
+        const palette = ['#4F46E5', '#0EA5E9', '#10B981', '#F59E0B', '#EC4899'];
+        const leafGap = 40;
+        const branchGap = 24;
+        const colRootX = 24, rootW = 190, rootH = 54;
+        const colTopicX = 270, topicW = 185, topicH = 40;
+        const colLeafX = 515, leafW = 265, leafH = 30;
+
+        let cursorY = 30;
+        const layout = branches.map((b, idx) => {
+          const items = (b.items && b.items.length) ? b.items : ['—'];
+          const blockH = items.length * leafGap;
+          const startY = cursorY;
+          const centerY = startY + (blockH - leafGap) / 2 + leafH / 2;
+          const leaves = items.map((txt, li) => ({ text: txt, y: startY + li * leafGap }));
+          cursorY += blockH + branchGap;
+          return { topic: b.topic || `Topic ${idx + 1}`, color: palette[idx % palette.length], centerY, leaves };
+        });
+
+        const totalH = Math.max(260, cursorY + 12);
+        const totalW = colLeafX + leafW + 32;
+        const rootCY = totalH / 2;
+        const trunc = (s, n) => { s = String(s || ''); return s.length > n ? s.slice(0, n - 1) + '…' : s; };
+
+        const paths = [];
+        const nodes = [];
+
+        layout.forEach((b) => {
+          const x1 = colRootX + rootW, y1 = rootCY;
+          const x2 = colTopicX, y2 = b.centerY;
+          const mx = (x1 + x2) / 2;
+          paths.push(`<path d="M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}" fill="none" stroke="${b.color}" stroke-width="2.2" stroke-opacity="0.55"/>`);
+
+          b.leaves.forEach((lf) => {
+            const lx1 = colTopicX + topicW, ly1 = b.centerY;
+            const lx2 = colLeafX, ly2 = lf.y + leafH / 2;
+            const lmx = (lx1 + lx2) / 2;
+            paths.push(`<path d="M${lx1},${ly1} C${lmx},${ly1} ${lmx},${ly2} ${lx2},${ly2}" fill="none" stroke="${b.color}" stroke-width="1.6" stroke-opacity="0.4"/>`);
+            nodes.push(`<g>
+              <rect x="${colLeafX}" y="${lf.y}" width="${leafW}" height="${leafH}" rx="10" fill="#1E293B" stroke="${b.color}" stroke-opacity="0.5" stroke-width="1.2"/>
+              <text x="${colLeafX + 12}" y="${lf.y + 19}" font-family="Inter, sans-serif" font-size="11.5" fill="#E2E8F0">${esc(trunc(lf.text, 40))}</text>
+            </g>`);
+          });
+
+          nodes.push(`<g>
+            <rect x="${colTopicX}" y="${b.centerY - topicH / 2}" width="${topicW}" height="${topicH}" rx="12" fill="${b.color}" fill-opacity="0.22" stroke="${b.color}" stroke-width="1.6"/>
+            <text x="${colTopicX + topicW / 2}" y="${b.centerY + 4}" text-anchor="middle" font-family="Inter, sans-serif" font-size="12.5" font-weight="600" fill="#F8FAFC">${esc(trunc(b.topic, 26))}</text>
+          </g>`);
+        });
+
+        nodes.push(`<g>
+          <rect x="${colRootX}" y="${rootCY - rootH / 2}" width="${rootW}" height="${rootH}" rx="15" fill="#4F46E5"/>
+          <text x="${colRootX + rootW / 2}" y="${rootCY + 4}" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="700" fill="#ffffff">${esc(trunc(cur.title || 'Meeting', 24))}</text>
+        </g>`);
+
+        return `<svg id="mindmap-svg" xmlns="http://www.w3.org/2000/svg" width="${totalW}" height="${totalH}" viewBox="0 0 ${totalW} ${totalH}" style="background:#020617;border-radius:14px;">
+          ${paths.join('')}
+          ${nodes.join('')}
+        </svg>`;
+      }
+
+      function renderMindMap() {
+        if (!state.current) return;
+        const stage = $('mindmap-stage');
+        stage.innerHTML = buildMindMapSVG(state.current);
+        stage.style.transform = `scale(${state.mmZoom})`;
+        $('mm-zoom-label').textContent = Math.round(state.mmZoom * 100) + '%';
+      }
+
+      function downloadMindMapPNG() {
+        const svgEl = $('mindmap-svg');
+        if (!svgEl) return;
+        const xml = new XMLSerializer().serializeToString(svgEl);
+        const w = Number(svgEl.getAttribute('width')) || 800;
+        const h = Number(svgEl.getAttribute('height')) || 400;
+        const img = new Image();
+        const svgBlob = new Blob([xml], { type: 'image/svg+xml;charset=utf-8' });
+        const url = URL.createObjectURL(svgBlob);
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          canvas.width = w * 2; canvas.height = h * 2;
+          const ctx = canvas.getContext('2d');
+          ctx.scale(2, 2);
+          ctx.fillStyle = '#020617';
+          ctx.fillRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0);
+          URL.revokeObjectURL(url);
+          canvas.toBlob((blob) => {
+            if (!blob) return;
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `${slugify(state.current.title)}-mindmap.png`;
+            a.click();
+            showToast('Mind Map PNG saved');
+          }, 'image/png');
+        };
+        img.src = url;
+      }
+
+      // ---------- Ask AI Chat ----------
+      function renderChat() {
+        const cur = state.current;
+        if (!cur) return;
+        const msgs = cur.chat || [];
+        const box = $('chat-messages');
+        if (!msgs.length) {
+          box.innerHTML = `
+            <div class="h-full flex flex-col items-center justify-center text-center px-4 py-8">
+              <div class="w-11 h-11 rounded-2xl bg-brand-50 text-brand-600 flex items-center justify-center mb-2.5">
+                <i data-lucide="bot" class="w-5 h-5"></i>
+              </div>
+              <p class="text-sm font-semibold text-slate-800">Ask anything about this meeting</p>
+              <p class="text-xs text-slate-500 mt-1 max-w-xs">Tap a quick prompt below or type your own question grounded in the transcript and summary.</p>
+            </div>`;
+          if (window.lucide) lucide.createIcons();
+          return;
+        }
+        box.innerHTML = msgs.map((m) => `
+          <div class="flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}">
+            <div class="max-w-[85%] rounded-2xl px-3.5 py-2.5 text-xs sm:text-sm leading-relaxed whitespace-pre-wrap ${
+              m.role === 'user'
+                ? 'bg-slate-900 text-white rounded-br-sm'
+                : 'bg-slate-100 text-slate-800 rounded-bl-sm'
+            }">${esc(m.text)}</div>
+          </div>`).join('');
+        box.scrollTop = box.scrollHeight;
+      }
+
+      async function askAI(question) {
+        const q = String(question || '').trim();
+        if (!q || !state.current || state.isChatting) return;
+        if (!state.cfg.apiKey || !state.cfg.apiKey.trim()) {
+          openSettings();
+          showToast('Add your Gemini API key to use Ask AI');
+          return;
+        }
+        if (!Array.isArray(state.current.chat)) state.current.chat = [];
+        state.current.chat.push({ role: 'user', text: q });
+        renderChat();
+        $('input-chat').value = '';
+        state.isChatting = true;
+        $('btn-chat-send').disabled = true;
+
+        try {
+          const c = state.current;
+          const context = `Meeting: ${c.title}\nDate: ${c.date}\nAttendees: ${c.attendees}\nSummary: ${c.summary}\nDecisions: ${(c.decisions || []).join('; ')}\nAction Items: ${(c.actionItems || []).map((a) => `${a.task} (${a.owner}, due ${a.due})`).join('; ')}\nRisks: ${(c.risks || []).join('; ')}\nTranscript:\n${(c.transcript || '').slice(0, 28000)}`;
+          const prompt = `You are a helpful meeting assistant. Answer concisely using ONLY the meeting content below. If something isn't mentioned, say so plainly.\n\n${context}\n\nQuestion: ${q}`;
+          const reply = await callGemini(state.cfg.summaryModel, [{ text: prompt }]);
+          state.current.chat.push({ role: 'assistant', text: reply || 'No response.' });
+          saveToHistory(state.current);
+          renderChat();
+        } catch (err) {
+          state.current.chat.push({ role: 'assistant', text: 'Error: ' + (err.message || 'Could not reach Gemini API.') });
+          renderChat();
+        } finally {
+          state.isChatting = false;
+          $('btn-chat-send').disabled = false;
+        }
+      }
+
+      // ---------- Tab Switching ----------
       function switchTab(tab) {
         state.activeTab = tab;
         document.querySelectorAll('.tab-btn').forEach((b) => {
-          const isMatch = b.getAttribute('data-tab') === tab;
-          b.classList.toggle('tab-active', isMatch);
-          b.classList.toggle('text-slate-500', !isMatch);
+          const active = b.getAttribute('data-tab') === tab;
+          b.className = 'tab-btn inline-flex items-center gap-1.5 h-9 rounded-xl text-xs font-semibold transition whitespace-nowrap ' +
+            (active ? 'px-4 bg-white text-slate-900 shadow-xs' : 'px-3.5 text-slate-300 hover:text-white hover:bg-white/10');
         });
-        if (!state.current) return;
-        $('panel-minutes').classList.toggle('hidden', tab !== 'minutes');
-        $('panel-actions').classList.toggle('hidden', tab !== 'actions');
         $('panel-transcript').classList.toggle('hidden', tab !== 'transcript');
+        $('panel-summary').classList.toggle('hidden', tab !== 'summary');
+        $('panel-mindmap').classList.toggle('hidden', tab !== 'mindmap');
+        $('panel-chat').classList.toggle('hidden', tab !== 'chat');
+        if (tab === 'mindmap') renderMindMap();
       }
 
-      function toMarkdown() {
+      // ---------- Export Builders ----------
+      function summaryMarkdown() {
         const c = state.current;
         if (!c) return '';
-        const lines = [
-          `# ${c.title}`,
-          `- **Date:** ${c.date ? c.date.replace('T', ' ') : 'TBD'}`,
+        return [
+          `# ${c.emoji || '📝'} ${c.title}`,
+          `- **Date:** ${(c.date || '').replace('T', ' ') || 'TBD'}`,
           `- **Format:** ${TEMPLATE_LABELS[c.template] || 'Standard Minutes'}`,
           `- **Attendees:** ${c.attendees || 'Not specified'}`,
-          ``,
-          `## Executive Summary`,
-          c.summary || '',
-          ``,
-          `## Key Discussion Points`,
-          ...(c.keyPoints || []).map((p) => `- ${p}`),
-          ``,
-          `## Decisions Made`,
-          ...(c.decisions || []).map((d) => `- ${d}`),
-          ``,
-          `## Action Items`,
-          ...(c.actionItems || []).map((a) => `- [${a.done ? 'x' : ' '}] ${a.task} — **${a.owner}** (Due: ${a.due}, Priority: ${a.priority})`),
-          ``,
-          `## Open Questions & Risks`,
-          ...(c.risks || []).map((r) => `- ${r}`),
-          ``,
-          `**Next Meeting:** ${c.nextMeeting || 'Not specified'}`,
-          ``,
-          `---`,
-          `## Transcript`,
-          c.transcript || ''
-        ];
-        return lines.join('\n');
+          ``, `## Action Items`,
+          ...(c.actionItems || []).map((a) => `- [${a.done ? 'x' : ' '}] ${a.task} — **${a.owner}** (${a.due}, ${a.priority})`),
+          ``, `## Overview`, c.summary || '',
+          ``, `## Key Decisions`, ...(c.decisions || []).map((d) => `- ${d}`),
+          ``, `## Discussion Highlights`, ...(c.keyPoints || []).map((p) => `- ${p}`),
+          ``, `## Open Questions & Risks`, ...(c.risks || []).map((r) => `- ${r}`),
+          ``, `**Next follow-up:** ${c.nextMeeting || 'Not specified'}`
+        ].join('\n');
       }
 
-      // ---------- Settings Modal ----------
+      function printTab(tab) {
+        $('modal-share').classList.add('hidden');
+        switchTab(tab);
+        setTimeout(() => window.print(), 120);
+      }
+
       function openSettings() {
         $('cfg-key').value = state.cfg.apiKey || '';
         $('cfg-transcribe-model').value = state.cfg.transcribeModel || 'gemini-3.5-flash-lite';
@@ -1134,90 +1454,69 @@ Only include facts supported by the sources. Use "TBD" or "Unassigned" when miss
         $('modal-settings').classList.remove('hidden');
       }
 
-      function closeSettings() {
-        $('modal-settings').classList.add('hidden');
-      }
-
       function loadSample() {
-        const sample = {
+        state.current = {
           id: 'sample-' + uid(),
-          title: 'Q1 Portal Rollout & Client Onboarding Sync',
+          emoji: '🙌',
+          title: 'Q4 Growth & Portal Rollout Sync',
           date: nowLocalInput(),
           attendees: 'Annuar, Sarah, Hakim, Priya',
           template: 'standard',
-          summary: 'The team aligned on launching the v2 portal pilot to three client accounts next Monday. Mobile layout tweaks are complete, while final QA on PDF export and SSO login will wrap up by Friday.',
-          keyPoints: [
-            'Pilot group narrowed to three existing enterprise clients to keep support load manageable during week one.',
-            'Mobile upload drawer tested cleanly on Android and iOS; minor spacing fix pushed to staging.',
-            'Clients asked for downloadable Markdown and PDF meeting summaries right after each call.'
-          ],
+          summary: 'The team reviewed Q4 metrics and locked next Monday for the portal pilot launch. LinkedIn video ads boosted engagement by 25%, while organic Instagram reach dipped 10%. Final SSO testing and Safari print checks wrap up before Friday.',
           decisions: [
-            'Lock pilot release scope today; defer multi-language glossary customization to Sprint 2.',
-            'Run a 30-minute go/no-go check Friday at 15:00 before enabling pilot logins.'
+            '**Pivot to Video:** Shift Instagram effort from static posts to short Reels to recover organic reach.',
+            '**Budget Adjustment:** Reallocate $2,000 toward LinkedIn video ads to maximize current ROI.',
+            '**Lock Pilot Scope:** Launch v2 portal to 3 enterprise accounts Monday; defer custom glossary to Sprint 2.'
+          ],
+          keyPoints: [
+            'LinkedIn engagement rose 25% driven by the new video series.',
+            'Mobile upload flow tested cleanly on Android and iOS.',
+            'Clients asked for instant WhatsApp recap and Mind Map PNG exports after meetings.'
           ],
           actionItems: [
-            { id: uid(), task: 'Complete SSO regression testing on staging', owner: 'Hakim', due: 'Friday 12:00', priority: 'High', done: false },
-            { id: uid(), task: 'Send pilot onboarding email & quickstart guide to 3 clients', owner: 'Sarah', due: 'Monday 09:00', priority: 'Medium', done: false },
-            { id: uid(), task: 'Verify PDF print stylesheet on Safari & Chrome', owner: 'Priya', due: 'Thursday 17:00', priority: 'Medium', done: true }
+            { id: uid(), task: 'Reallocate $2k budget to LinkedIn video ads', owner: 'Sarah', due: 'Thursday', priority: 'High', done: true },
+            { id: uid(), task: 'Draft creative brief for new Instagram Reels', owner: 'Priya', due: 'Friday', priority: 'Medium', done: false },
+            { id: uid(), task: 'Complete SSO regression testing on staging', owner: 'Hakim', due: 'Friday 12:00', priority: 'High', done: false }
           ],
-          risks: [
-            'Large (>25 MB) meeting recordings may take longer on slower mobile connections.'
-          ],
+          risks: ['Large (>25 MB) meeting recordings may upload slower on mobile data.'],
           nextMeeting: 'Friday 15:00 — Pilot Go/No-Go Check',
-          transcript: 'Speaker 1 (Annuar): Let’s confirm if we are good for the pilot rollout next Monday.\nSpeaker 2 (Sarah): Three enterprise clients confirmed they can test it right away.\nSpeaker 3 (Hakim): SSO staging tests finish Friday noon. No major blockers so far.\nSpeaker 4 (Priya): PDF print styling is already verified on Chrome, just checking Safari tomorrow.'
+          mindMap: [
+            { topic: 'Performance Review', items: ['LinkedIn +25% engagement', 'Instagram -10% reach'] },
+            { topic: 'Strategic Shifts', items: ['Pivot static → Reels', 'Short-form A/B tests'] },
+            { topic: 'Budget & Rollout', items: ['+$2k to LinkedIn ads', '3 pilot clients Monday'] },
+            { topic: 'Next Steps', items: ['SSO staging QA Fri', 'Safari print check'] }
+          ],
+          transcript: 'Speaker 1 (Annuar): Let’s review Q4 numbers and confirm Monday’s pilot rollout.\nSpeaker 2 (Sarah): LinkedIn engagement is up 25% from the video series, though Instagram reach dipped 10%.\nSpeaker 3 (Hakim): SSO staging QA wraps Friday noon with zero blockers so far.\nSpeaker 4 (Priya): I’ll draft the Reels creative brief and finish Safari PDF checks by Thursday.',
+          chat: [
+            { role: 'assistant', text: 'Sample loaded! Try tapping a quick prompt below—or ask your own question once your API key is set.' }
+          ]
         };
-        state.current = sample;
-        $('input-title').value = sample.title;
-        $('input-date').value = sample.date;
-        $('input-attendees').value = sample.attendees;
+        attachBottomPlayer(null, '');
         renderCurrent();
-        switchTab('minutes');
+        switchTab('summary');
+        showView('result');
         showToast('Sample meeting loaded');
       }
 
-      // ---------- Migrate Deprecated Models ----------
-      const DEPRECATED_MAP = {
-        'gemini-2.5-flash': 'gemini-3.5-flash-lite',
-        'gemini-2.0-flash': 'gemini-3.5-flash-lite',
-        'gemini-2.5-pro': 'gemini-3.8-flash',
-        'gemini-3.5-flash': 'gemini-3.6-flash'
-      };
-      let cfgMigrated = false;
-      if (DEPRECATED_MAP[state.cfg.transcribeModel]) {
-        state.cfg.transcribeModel = DEPRECATED_MAP[state.cfg.transcribeModel];
-        cfgMigrated = true;
-      }
-      if (DEPRECATED_MAP[state.cfg.summaryModel]) {
-        state.cfg.summaryModel = DEPRECATED_MAP[state.cfg.summaryModel];
-        cfgMigrated = true;
-      }
-      if (cfgMigrated) storage.set(STORAGE_KEYS.cfg, state.cfg);
-
-      // ---------- Event Wiring ----------
+      // ---------- Wire Events ----------
       $('input-date').value = nowLocalInput();
       updateKeyBadge();
       renderHistory();
 
+      $('btn-home').addEventListener('click', () => showView('capture'));
+      $('btn-new-meeting').addEventListener('click', () => { setBanner(''); showView('capture'); });
       $('btn-settings').addEventListener('click', openSettings);
-      $('btn-close-settings').addEventListener('click', closeSettings);
-      $('btn-toggle-key').addEventListener('click', () => {
-        const inp = $('cfg-key');
-        inp.type = inp.type === 'password' ? 'text' : 'password';
-      });
+      $('btn-close-settings').addEventListener('click', () => $('modal-settings').classList.add('hidden'));
+      $('btn-toggle-key').addEventListener('click', () => { const i = $('cfg-key'); i.type = i.type === 'password' ? 'text' : 'password'; });
       $('btn-save-settings').addEventListener('click', () => {
-        state.cfg = {
-          apiKey: $('cfg-key').value.trim(),
-          transcribeModel: $('cfg-transcribe-model').value,
-          summaryModel: $('cfg-summary-model').value
-        };
+        state.cfg = { apiKey: $('cfg-key').value.trim(), transcribeModel: $('cfg-transcribe-model').value, summaryModel: $('cfg-summary-model').value };
         storage.set(STORAGE_KEYS.cfg, state.cfg);
         updateKeyBadge();
-        closeSettings();
-        showToast(state.cfg.apiKey ? 'API key saved locally' : 'Settings updated');
+        $('modal-settings').classList.add('hidden');
+        showToast(state.cfg.apiKey ? 'API key saved' : 'Settings saved');
       });
       $('btn-clear-key').addEventListener('click', () => {
-        state.cfg.apiKey = '';
-        $('cfg-key').value = '';
+        state.cfg.apiKey = ''; $('cfg-key').value = '';
         storage.set(STORAGE_KEYS.cfg, state.cfg);
         updateKeyBadge();
         showToast('API key removed');
@@ -1225,118 +1524,139 @@ Only include facts supported by the sources. Use "TBD" or "Unassigned" when miss
 
       $('btn-history').addEventListener('click', () => $('drawer-history').classList.remove('hidden'));
       $('btn-close-history').addEventListener('click', () => $('drawer-history').classList.add('hidden'));
-      $('btn-clear-history').addEventListener('click', () => {
-        state.history = [];
-        storage.set(STORAGE_KEYS.history, []);
-        renderHistory();
-        showToast('History cleared');
-      });
+      $('btn-clear-history').addEventListener('click', () => { state.history = []; storage.set(STORAGE_KEYS.history, []); renderHistory(); showToast('History cleared'); });
 
       $('btn-sample').addEventListener('click', loadSample);
-      $('btn-new-meeting').addEventListener('click', () => {
-        $('input-title').value = '';
-        $('input-date').value = nowLocalInput();
-        $('input-attendees').value = '';
-        $('input-notes').value = '';
-        state.files.forEach((f) => f.url && URL.revokeObjectURL(f.url));
-        state.files = [];
-        renderFileList();
-        state.current = null;
-        setBanner('');
-        renderCurrent();
-      });
+      $('btn-record').addEventListener('click', startRecording);
+      $('btn-stop-record').addEventListener('click', () => { if (state.recorder && state.recorder.state !== 'inactive') state.recorder.stop(); });
 
       const dropZone = $('drop-zone');
       dropZone.addEventListener('click', () => $('file-input').click());
-      $('file-input').addEventListener('change', (e) => {
-        addFiles(e.target.files);
-        e.target.value = '';
-      });
-      ['dragenter', 'dragover'].forEach((evt) => {
-        dropZone.addEventListener(evt, (e) => {
-          e.preventDefault();
-          dropZone.classList.add('border-brand-500', 'bg-brand-50/60');
-        });
-      });
-      ['dragleave', 'drop'].forEach((evt) => {
-        dropZone.addEventListener(evt, (e) => {
-          e.preventDefault();
-          dropZone.classList.remove('border-brand-500', 'bg-brand-50/60');
-        });
-      });
+      $('file-input').addEventListener('change', (e) => { addFiles(e.target.files); e.target.value = ''; });
+      ['dragenter', 'dragover'].forEach((ev) => dropZone.addEventListener(ev, (e) => { e.preventDefault(); dropZone.classList.add('border-brand-500', 'bg-brand-50/50'); }));
+      ['dragleave', 'drop'].forEach((ev) => dropZone.addEventListener(ev, (e) => { e.preventDefault(); dropZone.classList.remove('border-brand-500', 'bg-brand-50/50'); }));
       dropZone.addEventListener('drop', (e) => addFiles(e.dataTransfer.files));
 
-      $('btn-record').addEventListener('click', toggleRecord);
-      $('btn-stop-record').addEventListener('click', () => {
-        if (state.recorder && state.recorder.state !== 'inactive') state.recorder.stop();
-      });
-
       $('btn-generate').addEventListener('click', generateMinutes);
+      document.querySelectorAll('.tab-btn').forEach((b) => b.addEventListener('click', () => switchTab(b.getAttribute('data-tab'))));
 
-      document.querySelectorAll('.tab-btn').forEach((btn) => {
-        btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab')));
+      // Action items card collapse & add
+      $('btn-toggle-actions').addEventListener('click', () => {
+        state.actionsOpen = !state.actionsOpen;
+        $('actions-body').classList.toggle('hidden', !state.actionsOpen);
+        $('actions-chev').style.transform = state.actionsOpen ? '' : 'rotate(180deg)';
       });
-
-      document.querySelectorAll('.filter-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          state.actionFilter = btn.getAttribute('data-filter');
-          document.querySelectorAll('.filter-btn').forEach((b) => {
-            const active = b === btn;
-            b.className = 'filter-btn px-2.5 py-1 rounded-md font-medium ' + (active ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600');
-          });
-          renderActions();
+      $('btn-show-add-action').addEventListener('click', () => {
+        $('form-add-action').classList.toggle('hidden');
+        if (!$('form-add-action').classList.contains('hidden')) $('new-action-task').focus();
+      });
+      document.querySelectorAll('.filter-btn').forEach((b) => b.addEventListener('click', () => {
+        state.actionFilter = b.getAttribute('data-filter');
+        document.querySelectorAll('.filter-btn').forEach((x) => {
+          x.className = 'filter-btn px-2.5 py-0.5 rounded-full font-medium ' + (x === b ? 'bg-slate-900 text-white' : 'text-slate-600');
         });
-      });
-
+        renderActions();
+      }));
       $('form-add-action').addEventListener('submit', (e) => {
         e.preventDefault();
         if (!state.current) return;
         const task = $('new-action-task').value.trim();
         if (!task) return;
-        state.current.actionItems.push({
-          id: uid(),
-          task,
-          owner: $('new-action-owner').value.trim() || 'Unassigned',
-          due: $('new-action-due').value.trim() || 'TBD',
-          priority: 'Medium',
-          done: false
-        });
-        $('new-action-task').value = '';
-        $('new-action-owner').value = '';
-        $('new-action-due').value = '';
-        saveToHistory(state.current);
-        renderActions();
+        state.current.actionItems.push({ id: uid(), task, owner: $('new-action-owner').value.trim() || 'Unassigned', due: $('new-action-due').value.trim() || 'TBD', priority: 'Medium', done: false });
+        $('new-action-task').value = ''; $('new-action-owner').value = ''; $('new-action-due').value = '';
+        saveToHistory(state.current); renderActions();
       });
 
+      // Editable title & summary
+      $('out-title-input').addEventListener('change', () => {
+        if (!state.current) return;
+        state.current.title = $('out-title-input').value.trim() || 'Meeting Minutes';
+        saveToHistory(state.current);
+        renderMindMap();
+      });
       $('out-summary').addEventListener('blur', () => {
         if (!state.current) return;
         state.current.summary = $('out-summary').textContent.trim();
         saveToHistory(state.current);
       });
 
+      // Transcript search & copy
       $('transcript-search').addEventListener('input', renderTranscript);
-      $('btn-copy-transcript').addEventListener('click', () => {
-        if (state.current) copyText(state.current.transcript || '');
+      $('btn-copy-transcript').addEventListener('click', () => { if (state.current) copyText(state.current.transcript || '', 'Transcript copied'); });
+
+      // Mind Map zoom & export
+      $('btn-mm-zoom-in').addEventListener('click', () => { state.mmZoom = Math.min(1.8, +(state.mmZoom + 0.15).toFixed(2)); renderMindMap(); });
+      $('btn-mm-zoom-out').addEventListener('click', () => { state.mmZoom = Math.max(0.5, +(state.mmZoom - 0.15).toFixed(2)); renderMindMap(); });
+      $('btn-mm-dl-svg').addEventListener('click', () => {
+        const svg = $('mindmap-svg');
+        if (!svg || !state.current) return;
+        downloadFile(`${slugify(state.current.title)}-mindmap.svg`, new XMLSerializer().serializeToString(svg), 'image/svg+xml;charset=utf-8');
+        showToast('Mind Map SVG saved');
+      });
+      $('btn-mm-dl-png').addEventListener('click', downloadMindMapPNG);
+
+      // Ask AI chat
+      $('form-chat').addEventListener('submit', (e) => { e.preventDefault(); askAI($('input-chat').value); });
+      document.querySelectorAll('.ask-chip').forEach((chip) => {
+        chip.addEventListener('click', () => askAI(chip.getAttribute('data-ask')));
       });
 
-      $('btn-copy-md').addEventListener('click', () => {
-        if (!state.current) { showToast('Nothing to copy yet'); return; }
-        copyText(toMarkdown());
+      // Bottom Audio Player events
+      const hAudio = $('hidden-audio');
+      $('player-toggle').addEventListener('click', () => {
+        if (!state.audioUrl) return;
+        if (hAudio.paused) hAudio.play().catch(() => {});
+        else hAudio.pause();
       });
-      $('btn-dl-md').addEventListener('click', () => {
-        if (!state.current) { showToast('Nothing to download yet'); return; }
-        const slug = (state.current.title || 'minutes').toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 48);
-        downloadFile(`${slug}.md`, toMarkdown(), 'text/markdown;charset=utf-8');
+      hAudio.addEventListener('play', () => { $('player-icon').setAttribute('data-lucide', 'pause'); if (window.lucide) lucide.createIcons(); });
+      hAudio.addEventListener('pause', () => { $('player-icon').setAttribute('data-lucide', 'play'); if (window.lucide) lucide.createIcons(); });
+      hAudio.addEventListener('loadedmetadata', () => { $('player-dur').textContent = formatSec(hAudio.duration); });
+      hAudio.addEventListener('timeupdate', () => {
+        $('player-cur').textContent = formatSec(hAudio.currentTime);
+        renderPlayerBars(hAudio.duration ? hAudio.currentTime / hAudio.duration : 0);
       });
-      $('btn-dl-txt').addEventListener('click', () => {
-        if (!state.current) { showToast('Nothing to download yet'); return; }
-        const slug = (state.current.title || 'minutes').toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 48);
-        downloadFile(`${slug}.txt`, toMarkdown().replace(/[#*_`]/g, ''), 'text/plain;charset=utf-8');
+      $('player-bars').addEventListener('click', (e) => {
+        if (!hAudio.duration) return;
+        const rect = e.currentTarget.getBoundingClientRect();
+        const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+        hAudio.currentTime = ratio * hAudio.duration;
       });
-      $('btn-print').addEventListener('click', () => {
-        if (!state.current) { showToast('Nothing to print yet'); return; }
-        switchTab('minutes');
-        window.print();
+      $('player-share').addEventListener('click', () => $('modal-share').classList.remove('hidden'));
+
+      // Share Sheet events
+      $('btn-open-share').addEventListener('click', () => $('modal-share').classList.remove('hidden'));
+      $('btn-close-share').addEventListener('click', () => $('modal-share').classList.add('hidden'));
+      $('btn-share-whatsapp').addEventListener('click', () => {
+        if (!state.current) return;
+        const text = `${state.current.emoji || '📝'} *${state.current.title}*\n\n${state.current.summary}\n\n*Action Items:*\n${(state.current.actionItems || []).map((a) => `• ${a.task} (${a.owner} - ${a.due})`).join('\n')}`;
+        window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
+      });
+      $('btn-share-notion').addEventListener('click', () => { if (state.current) copyText(summaryMarkdown(), 'Copied Markdown for Notion'); });
+      $('btn-share-native').addEventListener('click', () => {
+        if (!state.current) return;
+        const text = summaryMarkdown();
+        if (navigator.share) navigator.share({ title: state.current.title, text }).catch(() => {});
+        else copyText(text, 'Copied (native share not supported here)');
+      });
+      document.querySelectorAll('.share-exp').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (!state.current) return;
+          const kind = btn.getAttribute('data-export');
+          const slug = slugify(state.current.title);
+          if (kind === 'summary-pdf') printTab('summary');
+          else if (kind === 'summary-txt') { downloadFile(`${slug}-summary.txt`, summaryMarkdown().replace(/[#*_`]/g, '')); $('modal-share').classList.add('hidden'); }
+          else if (kind === 'summary-md') { downloadFile(`${slug}-summary.md`, summaryMarkdown(), 'text/markdown;charset=utf-8'); $('modal-share').classList.add('hidden'); }
+          else if (kind === 'transcript-pdf') printTab('transcript');
+          else if (kind === 'transcript-txt') { downloadFile(`${slug}-transcript.txt`, state.current.transcript || ''); $('modal-share').classList.add('hidden'); }
+          else if (kind === 'mindmap-pdf') printTab('mindmap');
+          else if (kind === 'mindmap-png') { switchTab('mindmap'); downloadMindMapPNG(); $('modal-share').classList.add('hidden'); }
+          else if (kind === 'mindmap-svg') {
+            switchTab('mindmap');
+            const svg = $('mindmap-svg');
+            if (svg) downloadFile(`${slug}-mindmap.svg`, new XMLSerializer().serializeToString(svg), 'image/svg+xml;charset=utf-8');
+            $('modal-share').classList.add('hidden');
+          }
+        });
       });
 
       if (window.lucide) lucide.createIcons();
