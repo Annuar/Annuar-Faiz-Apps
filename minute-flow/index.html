@@ -132,13 +132,13 @@
 
           <button id="drop-zone" type="button"
             class="flex items-center justify-center sm:flex-col gap-2.5 rounded-2xl py-4 sm:py-6 px-4 border-2 border-dashed border-slate-200 hover:border-brand-500 hover:bg-brand-50/40 bg-slate-50/60 text-slate-800 transition active:scale-[0.98]">
-            <input id="file-input" type="file" multiple accept="audio/*,video/mp4,video/webm,.txt,.md,.csv,.json,.pdf,.log" class="hidden" />
+            <input id="file-input" type="file" multiple accept="audio/*,image/*,video/mp4,video/webm,.txt,.md,.csv,.json,.pdf,.log,.jpg,.jpeg,.png,.webp,.heic" class="hidden" />
             <div class="w-10 h-10 rounded-full bg-white border border-slate-200/80 flex items-center justify-center text-brand-600 shadow-xs">
               <i data-lucide="upload" class="w-5 h-5"></i>
             </div>
             <div class="text-left sm:text-center">
               <div class="text-sm font-semibold">Upload File</div>
-              <div class="text-[11px] text-slate-500">Audio, PDF, or text</div>
+              <div class="text-[11px] text-slate-500">Audio, image, PDF, or text</div>
             </div>
           </button>
         </div>
@@ -738,8 +738,12 @@
         if (!state.files.length) { list.classList.add('hidden'); list.innerHTML = ''; return; }
         list.classList.remove('hidden');
         list.innerHTML = state.files.map((f) => {
-          const icon = f.kind === 'audio' ? 'volume-2' : f.kind === 'pdf' ? 'file-type-2' : 'file-text';
-          const audioEl = f.kind === 'audio' && f.url ? `<audio controls src="${f.url}" class="w-full h-8 mt-2"></audio>` : '';
+          const icon = f.kind === 'audio' ? 'volume-2' : f.kind === 'image' ? 'image' : f.kind === 'pdf' ? 'file-type-2' : 'file-text';
+          const previewEl = f.kind === 'audio' && f.url
+            ? `<audio controls src="${f.url}" class="w-full h-8 mt-2"></audio>`
+            : f.kind === 'image' && f.url
+              ? `<img src="${f.url}" alt="${esc(f.name)}" class="mt-2 max-h-28 w-auto rounded-lg border border-slate-200 object-contain bg-white" />`
+              : '';
           return `
             <div class="rounded-2xl border border-slate-200/80 bg-slate-50 px-3.5 py-2.5">
               <div class="flex items-center justify-between gap-2">
@@ -750,7 +754,7 @@
                 </div>
                 <button type="button" data-remove-file="${f.id}" class="text-slate-400 hover:text-rose-600 p-0.5"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
               </div>
-              ${audioEl}
+              ${previewEl}
             </div>`;
         }).join('');
         list.querySelectorAll('[data-remove-file]').forEach((btn) => {
@@ -771,13 +775,14 @@
           const name = file.name.toLowerCase();
           let kind = 'text';
           if (mime.startsWith('audio/') || mime.startsWith('video/') || /\.(mp3|wav|m4a|ogg|flac|aac|webm|opus)$/.test(name)) kind = 'audio';
+          else if (mime.startsWith('image/') || /\.(jpg|jpeg|png|webp|gif|heic|heif|bmp)$/.test(name)) kind = 'image';
           else if (mime === 'application/pdf' || name.endsWith('.pdf')) kind = 'pdf';
           const entry = {
             id: uid(), name: file.name, size: file.size,
-            type: file.type || (kind === 'pdf' ? 'application/pdf' : kind === 'audio' ? 'audio/mp3' : 'text/plain'),
+            type: file.type || (kind === 'pdf' ? 'application/pdf' : kind === 'image' ? 'image/jpeg' : kind === 'audio' ? 'audio/mp3' : 'text/plain'),
             kind, file
           };
-          if (kind === 'audio') entry.url = URL.createObjectURL(file);
+          if (kind === 'audio' || kind === 'image') entry.url = URL.createObjectURL(file);
           else if (kind === 'text') { try { entry.textContent = await file.text(); } catch (_) { entry.textContent = ''; } }
           state.files.push(entry);
         }
@@ -1006,8 +1011,21 @@
             transcriptBlocks.push(`### ${af.name}\n${transcript}`);
           }
 
+          const imageFiles = state.files.filter((f) => f.kind === 'image');
+          for (let i = 0; i < imageFiles.length; i++) {
+            const im = imageFiles[i];
+            setProgress(true, `Reading image (${i + 1}/${imageFiles.length}): ${im.name}…`, 58 + (i / Math.max(1, imageFiles.length)) * 12);
+            const b64 = await fileToBase64(im.file);
+            const imgPart = { inlineData: { mimeType: im.type || 'image/jpeg', data: b64 } };
+            pdfParts.push(imgPart);
+            const ocrPrompt = `Transcribe ALL visible text from this image accurately. Preserve tables (columns, rows, row numbers, PIC/Status, dates, headers), bullet lists, and handwritten notes verbatim. Language guidance: ${lang}. Return plain structured text only.`;
+            const ocrText = await callGemini(state.cfg.transcribeModel, [{ text: ocrPrompt }, imgPart]);
+            transcriptBlocks.push(`### Image: ${im.name}
+${ocrText}`);
+          }
+
           for (const pf of state.files.filter((f) => f.kind === 'pdf')) {
-            setProgress(true, `Reading ${pf.name}…`, 64);
+            setProgress(true, `Reading ${pf.name}…`, 70);
             if (pf.size > 15 * 1024 * 1024) {
               const up = await uploadToGeminiFilesAPI(pf.file, state.cfg.apiKey.trim());
               pdfParts.push({ fileData: { mimeType: 'application/pdf', fileUri: up.uri } });
@@ -1028,7 +1046,7 @@ You are an expert executive minute taker. Analyze all provided sources and retur
   "decisions": ["**Topic:** decision detail"],
   "keyPoints": ["discussion point 1", "discussion point 2"],
   "actionItems": [
-    { "task": "clear task", "owner": "name or Unassigned", "due": "date/timeframe or TBD", "priority": "High|Medium|Low" }
+    { "task": "clear task", "owner": "name or Unassigned", "due": "date/timeframe or TBD", "priority": "High|Medium|Low", "done": false }
   ],
   "risks": ["open question or risk"],
   "nextMeeting": "date/topic or Not specified",
@@ -1059,7 +1077,7 @@ Only include facts grounded in the sources.`.trim();
             decisions: Array.isArray(parsed.decisions) ? parsed.decisions : [],
             actionItems: (Array.isArray(parsed.actionItems) ? parsed.actionItems : []).map((a) => ({
               id: uid(), task: a.task || '', owner: a.owner || 'Unassigned', due: a.due || 'TBD',
-              priority: ['High', 'Medium', 'Low'].includes(a.priority) ? a.priority : 'Medium', done: false
+              priority: ['High', 'Medium', 'Low'].includes(a.priority) ? a.priority : 'Medium', done: Boolean(a.done)
             })),
             risks: Array.isArray(parsed.risks) ? parsed.risks : [],
             nextMeeting: parsed.nextMeeting || 'Not specified',
