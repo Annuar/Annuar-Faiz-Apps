@@ -1,0 +1,97 @@
+name: Build MinuteFlow APK
+
+on:
+  push:
+    branches: [ main, master ]
+    paths:
+      - 'minute-flow/index.html'
+      - 'minute-flow-apk/**'
+      - '.github/workflows/build-minute-flow-apk.yml'
+  workflow_dispatch:
+
+jobs:
+  build-android-apk:
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: minute-flow-apk
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Set up Java 17 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Copy web app index.html
+        run: |
+          mkdir -p www
+          cp ../minute-flow/index.html www/index.html
+
+      - name: Install Capacitor dependencies
+        run: npm install
+
+      - name: Add Android platform
+        run: |
+          if [ ! -d "android" ]; then
+            npx cap add android
+          fi
+
+      - name: Ensure Internet & Microphone permissions in AndroidManifest.xml
+        run: |
+          node -e '
+          const fs = require("fs");
+          const p = "android/app/src/main/AndroidManifest.xml";
+          let xml = fs.readFileSync(p, "utf8");
+          const perms = [
+            "android.permission.INTERNET",
+            "android.permission.RECORD_AUDIO",
+            "android.permission.MODIFY_AUDIO_SETTINGS"
+          ];
+          for (const perm of perms) {
+            if (!xml.includes(perm)) {
+              xml = xml.replace(
+                "<application",
+                `    <uses-permission android:name="${perm}" />\n\n    <application`
+              );
+              console.log("Added permission:", perm);
+            } else {
+              console.log("Permission already present:", perm);
+            }
+          }
+          fs.writeFileSync(p, xml, "utf8");
+          '
+
+      - name: Apply custom waveform launcher icons
+        run: |
+          rm -f android/app/src/main/res/drawable-v24/ic_launcher_foreground.xml \
+                android/app/src/main/res/drawable/ic_launcher_background.xml \
+                android/app/src/main/res/values/ic_launcher_background.xml
+          cp -r assets/android-icons/* android/app/src/main/res/
+          echo "Applied custom MinuteFlow waveform launcher icons."
+
+      - name: Sync web app into Android project
+        run: npx cap sync android
+
+      - name: Build Debug APK
+        working-directory: minute-flow-apk/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk app/build/outputs/apk/debug/MinuteFlow.apk
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: MinuteFlow-APK
+          path: minute-flow-apk/android/app/build/outputs/apk/debug/MinuteFlow.apk
+          if-no-files-found: error
