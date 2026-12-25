@@ -12,8 +12,8 @@ This folder wraps your existing **Hafazan Tracker** web app (`../hafazan-tracker
 2. Open the **Actions** tab on GitHub.
 3. Wait for **Build Hafazan Tracker APK** to finish (~3–5 minutes).
    - It runs automatically on pushes touching `hafazan-tracker/**`, `hafazan-tracker-apk/**`, or the workflow file, and can also be triggered manually via **Run workflow**.
-4. Under **Artifacts**, download **`Hafazan-Tracker-APK`**, unzip it, and you will get **`app-debug.apk`**.
-5. Install `app-debug.apk` on your Android phone (allow **Install unknown apps** if prompted).
+4. Under **Artifacts**, download **`Hafazan-Tracker-APK`**, unzip it, and you will get **`Hafazan-Tracker.apk`**.
+5. Install `Hafazan-Tracker.apk` on your Android phone (allow **Install unknown apps** if prompted).
 
 ## Notes
 - **Printing assessment slips:** In Android WebView, `window.open('', '_blank')` popups for printing may not open as cleanly as on desktop browsers; you may want to use the copy/share options or a Capacitor print/share plugin if printing from mobile becomes important.

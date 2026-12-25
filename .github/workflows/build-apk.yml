@@ -3,6 +3,9 @@ name: Build AutoPulse MY APK
 on:
   push:
     branches: [ main, master ]
+    paths:
+      - 'autopulse-apk/**'
+      - '.github/workflows/build-apk.yml'
   workflow_dispatch:
 
 jobs:
