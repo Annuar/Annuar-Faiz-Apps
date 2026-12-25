@@ -720,7 +720,49 @@
         setShareFeedback._t = setTimeout(() => el.classList.add('hidden'), 3200);
       }
 
+      function isCapacitorNative() {
+        return !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform());
+      }
+
+      function isShareCanceled(err) {
+        const msg = String((err && (err.message || err.name)) || '').toLowerCase();
+        return msg.includes('cancel') || msg.includes('abort');
+      }
+
+      async function saveAndShareNativeFile(filename, data, isBase64 = false) {
+        const plugins = window.Capacitor && window.Capacitor.Plugins;
+        if (!plugins || !plugins.Filesystem || !plugins.Share) {
+          throw new Error('Native file plugins unavailable');
+        }
+        const opts = { path: filename, data, directory: 'CACHE', recursive: true };
+        if (!isBase64) opts.encoding = 'utf8';
+        const res = await plugins.Filesystem.writeFile(opts);
+        await plugins.Share.share({
+          title: filename,
+          files: [res.uri],
+          dialogTitle: `Save or Share ${filename}`
+        });
+      }
+
       function downloadFile(filename, content, mime = 'text/plain;charset=utf-8') {
+        if (isCapacitorNative()) {
+          setShareFeedback(`Preparing ${filename}…`);
+          saveAndShareNativeFile(filename, typeof content === 'string' ? content : String(content), false)
+            .then(() => {
+              showToast(`Shared ${filename}`);
+              setShareFeedback(`Ready: ${filename}`);
+            })
+            .catch((err) => {
+              if (isShareCanceled(err)) {
+                setShareFeedback('');
+                return;
+              }
+              showToast('Export failed — copied text instead');
+              setShareFeedback('Could not open Share sheet — copied instead.', true);
+              if (typeof content === 'string') copyText(content, 'Copied text instead');
+            });
+          return;
+        }
         try {
           const blob = new Blob([content], { type: mime });
           const url = URL.createObjectURL(blob);
@@ -1382,11 +1424,35 @@ Only include facts grounded in the sources.`.trim();
           ctx.fillRect(0, 0, w, h);
           ctx.drawImage(img, 0, 0);
           URL.revokeObjectURL(url);
+          const filename = `${slugify(state.current.title)}-mindmap.png`;
+          if (isCapacitorNative()) {
+            try {
+              const dataUrl = canvas.toDataURL('image/png');
+              const base64 = dataUrl.slice(dataUrl.indexOf(',') + 1);
+              saveAndShareNativeFile(filename, base64, true)
+                .then(() => {
+                  showToast('Mind Map PNG ready');
+                  setShareFeedback(`Ready: ${filename}`);
+                })
+                .catch((err) => {
+                  if (isShareCanceled(err)) {
+                    setShareFeedback('');
+                    return;
+                  }
+                  showToast('Could not share Mind Map PNG');
+                  setShareFeedback('Could not export Mind Map PNG.', true);
+                });
+            } catch (err) {
+              showToast('Could not generate Mind Map PNG');
+              setShareFeedback('Could not export Mind Map PNG.', true);
+            }
+            return;
+          }
           canvas.toBlob((blob) => {
             if (!blob) return;
             const a = document.createElement('a');
             a.href = URL.createObjectURL(blob);
-            a.download = `${slugify(state.current.title)}-mindmap.png`;
+            a.download = filename;
             a.click();
             showToast('Mind Map PNG saved');
           }, 'image/png');
@@ -1492,6 +1558,14 @@ Only include facts grounded in the sources.`.trim();
       function printTab(tab) {
         $('modal-share').classList.add('hidden');
         switchTab(tab);
+        if (isCapacitorNative() && window.Capacitor.Plugins && window.Capacitor.Plugins.NativePrint) {
+          const jobName = `${slugify((state.current && state.current.title) || 'MinuteFlow')}-${tab}`;
+          setTimeout(() => {
+            window.Capacitor.Plugins.NativePrint.print({ jobName })
+              .catch(() => showToast('Could not open Android Print / PDF dialog'));
+          }, 220);
+          return;
+        }
         if (typeof window.print === 'function') {
           try { window.print(); } catch (_) { showToast('Use browser menu → Print / Save PDF'); }
         }
@@ -1689,6 +1763,19 @@ Only include facts grounded in the sources.`.trim();
       $('btn-share-native').addEventListener('click', async () => {
         if (!state.current) return;
         const text = summaryMarkdown();
+        if (isCapacitorNative() && window.Capacitor.Plugins && window.Capacitor.Plugins.Share) {
+          try {
+            await window.Capacitor.Plugins.Share.share({
+              title: state.current.title || 'Meeting Minutes',
+              text,
+              dialogTitle: 'Share Meeting Minutes'
+            });
+            setShareFeedback('Shared!');
+            return;
+          } catch (err) {
+            if (isShareCanceled(err)) return;
+          }
+        }
         if (navigator.share) {
           try {
             await navigator.share({ title: state.current.title || 'Meeting Minutes', text });

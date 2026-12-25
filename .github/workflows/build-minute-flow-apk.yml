@@ -79,6 +79,13 @@ jobs:
           cp -r assets/android-icons/* android/app/src/main/res/
           echo "Applied custom MinuteFlow waveform launcher icons."
 
+      - name: Install native Android PrintManager plugin
+        run: |
+          mkdir -p android/app/src/main/java/com/annuarfaiz/minuteflow
+          cp native/android/NativePrintPlugin.java native/android/MainActivity.java \
+             android/app/src/main/java/com/annuarfaiz/minuteflow/
+          echo "Installed NativePrintPlugin and MainActivity."
+
       - name: Sync web app into Android project
         run: npx cap sync android
 

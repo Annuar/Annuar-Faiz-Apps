@@ -17,5 +17,6 @@ This folder wraps your existing **MinuteFlow** web app (`../minute-flow/index.ht
 
 ## Notes
 - **On-device storage:** MinuteFlow stores your Gemini API key and meeting history strictly in `localStorage`. Updating the APK over the existing install preserves your data; uninstalling clears it.
+- **Native PDF export:** Uses a custom Capacitor `NativePrint` plugin (`native/android/NativePrintPlugin.java`) backed by Android `PrintManager` so tapping **PDF** opens the native Android **Save as PDF / Print** dialog.
+- **Native file export & share:** Uses `@capacitor/filesystem` + `@capacitor/share` so **TXT / MD / SVG / PNG** exports and **Share** open Android's native Share / Save sheet (save to Files, Drive, WhatsApp, Email, etc.).
 - **Audio recording:** When you tap **Record Audio** the first time, allow the microphone permission prompt. Note that `MediaRecorder` keeps recording reliably while the app is open in the foreground; long background/locked-screen recordings may be paused by Android battery optimizations.
-- **Exports & PDF:** `window.print()` (used for PDF exports) and `<a download>` (e.g. mindmap PNG) can be limited inside Android WebView, while copy and WhatsApp/share links work normally.
