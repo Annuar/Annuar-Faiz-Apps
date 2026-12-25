@@ -1,0 +1,11 @@
+{
+  "appId": "com.annuarfaiz.productivitytracker",
+  "appName": "Productivity Tracker",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false
+  }
+}

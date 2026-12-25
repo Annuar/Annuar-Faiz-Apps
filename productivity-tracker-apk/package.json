@@ -1,0 +1,18 @@
+{
+  "name": "productivity-tracker-apk",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Productivity Tracker (Android APK wrapper via Capacitor)",
+  "scripts": {
+    "sync:web": "mkdir -p www && cp ../productivity-tracker/index.html www/index.html",
+    "cap:add": "npx cap add android",
+    "cap:sync": "npm run sync:web && npx cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.2.0",
+    "@capacitor/core": "^6.2.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.2.0"
+  }
+}

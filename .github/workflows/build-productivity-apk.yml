@@ -1,0 +1,91 @@
+name: Build Productivity Tracker APK
+
+on:
+  push:
+    branches: [ main, master ]
+    paths:
+      - 'productivity-tracker/index.html'
+      - 'productivity-tracker-apk/**'
+      - '.github/workflows/build-productivity-apk.yml'
+  workflow_dispatch:
+
+jobs:
+  build-android-apk:
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: productivity-tracker-apk
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Set up Java 17 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Copy web app index.html
+        run: |
+          mkdir -p www
+          cp ../productivity-tracker/index.html www/index.html
+
+      - name: Install Capacitor dependencies
+        run: npm install
+
+      - name: Add Android platform
+        run: |
+          if [ ! -d "android" ]; then
+            npx cap add android
+          fi
+
+      - name: Ensure Internet permission in AndroidManifest.xml
+        run: |
+          node -e '
+          const fs = require("fs");
+          const p = "android/app/src/main/AndroidManifest.xml";
+          let xml = fs.readFileSync(p, "utf8");
+          const perm = "android.permission.INTERNET";
+          if (!xml.includes(perm)) {
+            xml = xml.replace(
+              "<application",
+              `    <uses-permission android:name="${perm}" />\n\n    <application`
+            );
+            fs.writeFileSync(p, xml, "utf8");
+            console.log("Added INTERNET permission to AndroidManifest.xml.");
+          } else {
+            console.log("INTERNET permission already present.");
+          }
+          '
+
+      - name: Apply custom shield launcher icons
+        run: |
+          rm -f android/app/src/main/res/drawable-v24/ic_launcher_foreground.xml \
+                android/app/src/main/res/drawable/ic_launcher_background.xml \
+                android/app/src/main/res/values/ic_launcher_background.xml
+          cp -r assets/android-icons/* android/app/src/main/res/
+          echo "Applied custom Productivity Tracker shield launcher icons."
+
+      - name: Sync web app into Android project
+        run: npx cap sync android
+
+      - name: Build Debug APK
+        working-directory: productivity-tracker-apk/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk app/build/outputs/apk/debug/Productivity-Tracker.apk
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Productivity-Tracker-APK
+          path: productivity-tracker-apk/android/app/build/outputs/apk/debug/Productivity-Tracker.apk
+          if-no-files-found: error
