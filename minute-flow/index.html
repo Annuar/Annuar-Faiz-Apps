@@ -272,21 +272,21 @@
       </div>
 
       <!-- HiNoter 4-Tab Segmented Toolbar -->
-      <div class="no-print flex items-center justify-center sm:justify-start gap-1.5 bg-slate-900/75 backdrop-blur-md p-1.5 rounded-2xl border border-white/10 shadow-sm w-full sm:w-fit overflow-x-auto">
-        <button data-tab="transcript" type="button" class="tab-btn inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl text-xs font-semibold transition whitespace-nowrap text-slate-300 hover:text-white hover:bg-white/10">
-          <i data-lucide="scroll-text" class="w-4 h-4"></i>
+      <div class="no-print grid grid-cols-4 sm:flex items-center gap-1 bg-slate-900/75 backdrop-blur-md p-1 rounded-2xl border border-white/10 shadow-sm w-full sm:w-fit">
+        <button data-tab="transcript" type="button" class="tab-btn inline-flex items-center justify-center gap-1 h-9 px-1.5 sm:px-3.5 rounded-xl text-[11px] sm:text-xs font-semibold transition whitespace-nowrap text-slate-300 hover:text-white hover:bg-white/10">
+          <i data-lucide="scroll-text" class="w-3.5 h-3.5 shrink-0"></i>
           <span>Transcript</span>
         </button>
-        <button data-tab="summary" type="button" class="tab-btn inline-flex items-center gap-1.5 h-9 px-4 rounded-xl text-xs font-semibold transition whitespace-nowrap bg-white text-slate-900 shadow-xs">
-          <i data-lucide="file-text" class="w-4 h-4"></i>
+        <button data-tab="summary" type="button" class="tab-btn inline-flex items-center justify-center gap-1 h-9 px-1.5 sm:px-4 rounded-xl text-[11px] sm:text-xs font-semibold transition whitespace-nowrap bg-white text-slate-900 shadow-xs">
+          <i data-lucide="file-text" class="w-3.5 h-3.5 shrink-0"></i>
           <span>Summary</span>
         </button>
-        <button data-tab="mindmap" type="button" class="tab-btn inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl text-xs font-semibold transition whitespace-nowrap text-slate-300 hover:text-white hover:bg-white/10">
-          <i data-lucide="git-fork" class="w-4 h-4"></i>
+        <button data-tab="mindmap" type="button" class="tab-btn inline-flex items-center justify-center gap-1 h-9 px-1.5 sm:px-3.5 rounded-xl text-[11px] sm:text-xs font-semibold transition whitespace-nowrap text-slate-300 hover:text-white hover:bg-white/10">
+          <i data-lucide="git-fork" class="w-3.5 h-3.5 shrink-0"></i>
           <span>Mind Map</span>
         </button>
-        <button data-tab="chat" type="button" class="tab-btn inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl text-xs font-semibold transition whitespace-nowrap text-slate-300 hover:text-white hover:bg-white/10">
-          <i data-lucide="bot" class="w-4 h-4"></i>
+        <button data-tab="chat" type="button" class="tab-btn inline-flex items-center justify-center gap-1 h-9 px-1.5 sm:px-3.5 rounded-xl text-[11px] sm:text-xs font-semibold transition whitespace-nowrap text-slate-300 hover:text-white hover:bg-white/10">
+          <i data-lucide="bot" class="w-3.5 h-3.5 shrink-0"></i>
           <span>Ask AI</span>
         </button>
       </div>
@@ -466,6 +466,8 @@
         </button>
       </div>
 
+      <div id="share-feedback" class="hidden rounded-xl bg-emerald-50 border border-emerald-200 px-3 py-2 text-xs font-medium text-emerald-800 text-center"></div>
+
       <!-- Quick App Share Row -->
       <div class="grid grid-cols-3 gap-2.5 text-center">
         <button id="btn-share-whatsapp" type="button" class="flex flex-col items-center gap-1.5 p-3 rounded-2xl border border-slate-200/80 hover:bg-emerald-50 hover:border-emerald-200 transition">
@@ -475,8 +477,10 @@
           <span class="text-xs font-medium text-slate-700">WhatsApp</span>
         </button>
         <button id="btn-share-notion" type="button" class="flex flex-col items-center gap-1.5 p-3 rounded-2xl border border-slate-200/80 hover:bg-slate-100 transition">
-          <div class="w-10 h-10 rounded-xl bg-slate-900 text-white flex items-center justify-center font-bold text-base shadow-xs">N</div>
-          <span class="text-xs font-medium text-slate-700">Copy Notion</span>
+          <div class="w-10 h-10 rounded-xl bg-slate-900 text-white flex items-center justify-center font-bold text-base shadow-xs">
+            <i data-lucide="clipboard-copy" class="w-5 h-5"></i>
+          </div>
+          <span class="text-xs font-medium text-slate-700">Copy Notes</span>
         </button>
         <button id="btn-share-native" type="button" class="flex flex-col items-center gap-1.5 p-3 rounded-2xl border border-slate-200/80 hover:bg-brand-50 hover:border-brand-200 transition">
           <div class="w-10 h-10 rounded-xl bg-brand-600 text-white flex items-center justify-center shadow-xs">
@@ -583,7 +587,7 @@
   </div>
 
   <!-- Toast -->
-  <div id="toast" class="no-print fixed bottom-20 left-1/2 -translate-x-1/2 z-[60] hidden px-4 py-2 rounded-full bg-slate-900 text-white text-xs font-medium shadow-lg"></div>
+  <div id="toast" class="no-print fixed top-16 left-1/2 -translate-x-1/2 z-[999] hidden px-4 py-2 rounded-full bg-slate-900 text-white text-xs font-medium shadow-xl border border-white/10"></div>
 
   <script>
     (() => {
@@ -704,13 +708,39 @@
         document.body.removeChild(ta);
       }
 
+      function setShareFeedback(msg, isError = false) {
+        const el = $('share-feedback');
+        if (!el) return;
+        if (!msg) { el.classList.add('hidden'); return; }
+        el.textContent = msg;
+        el.className = 'rounded-xl px-3 py-2 text-xs font-medium text-center border ' + (
+          isError ? 'bg-rose-50 border-rose-200 text-rose-800' : 'bg-emerald-50 border-emerald-200 text-emerald-800'
+        );
+        clearTimeout(setShareFeedback._t);
+        setShareFeedback._t = setTimeout(() => el.classList.add('hidden'), 3200);
+      }
+
       function downloadFile(filename, content, mime = 'text/plain;charset=utf-8') {
-        const blob = new Blob([content], { type: mime });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url; a.download = filename;
-        document.body.appendChild(a); a.click(); a.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        try {
+          const blob = new Blob([content], { type: mime });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = filename;
+          a.rel = 'noopener';
+          a.style.display = 'none';
+          document.body.appendChild(a);
+          a.click();
+          setTimeout(() => {
+            if (a.parentNode) a.parentNode.removeChild(a);
+            URL.revokeObjectURL(url);
+          }, 15000);
+          showToast(`Saved ${filename}`);
+          setShareFeedback(`Saved ${filename}`);
+        } catch (err) {
+          showToast('Download blocked — copied instead');
+          copyText(typeof content === 'string' ? content : '', 'Copied text instead');
+        }
       }
 
       function fileToBase64(file) {
@@ -1430,8 +1460,8 @@ Only include facts grounded in the sources.`.trim();
         state.activeTab = tab;
         document.querySelectorAll('.tab-btn').forEach((b) => {
           const active = b.getAttribute('data-tab') === tab;
-          b.className = 'tab-btn inline-flex items-center gap-1.5 h-9 rounded-xl text-xs font-semibold transition whitespace-nowrap ' +
-            (active ? 'px-4 bg-white text-slate-900 shadow-xs' : 'px-3.5 text-slate-300 hover:text-white hover:bg-white/10');
+          b.className = 'tab-btn inline-flex items-center justify-center gap-1 h-9 px-1.5 sm:px-3.5 rounded-xl text-[11px] sm:text-xs font-semibold transition whitespace-nowrap ' +
+            (active ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-300 hover:text-white hover:bg-white/10');
         });
         $('panel-transcript').classList.toggle('hidden', tab !== 'transcript');
         $('panel-summary').classList.toggle('hidden', tab !== 'summary');
@@ -1462,7 +1492,9 @@ Only include facts grounded in the sources.`.trim();
       function printTab(tab) {
         $('modal-share').classList.add('hidden');
         switchTab(tab);
-        setTimeout(() => window.print(), 120);
+        if (typeof window.print === 'function') {
+          try { window.print(); } catch (_) { showToast('Use browser menu → Print / Save PDF'); }
+        }
       }
 
       function openSettings() {
@@ -1649,30 +1681,52 @@ Only include facts grounded in the sources.`.trim();
         const text = `${state.current.emoji || '📝'} *${state.current.title}*\n\n${state.current.summary}\n\n*Action Items:*\n${(state.current.actionItems || []).map((a) => `• ${a.task} (${a.owner} - ${a.due})`).join('\n')}`;
         window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
       });
-      $('btn-share-notion').addEventListener('click', () => { if (state.current) copyText(summaryMarkdown(), 'Copied Markdown for Notion'); });
-      $('btn-share-native').addEventListener('click', () => {
+      $('btn-share-notion').addEventListener('click', () => {
+        if (!state.current) return;
+        copyText(summaryMarkdown(), 'Copied Markdown (Notion / Docs)');
+        setShareFeedback('Copied formatted notes! Paste into Notion, Google Docs, or Word.');
+      });
+      $('btn-share-native').addEventListener('click', async () => {
         if (!state.current) return;
         const text = summaryMarkdown();
-        if (navigator.share) navigator.share({ title: state.current.title, text }).catch(() => {});
-        else copyText(text, 'Copied (native share not supported here)');
+        if (navigator.share) {
+          try {
+            await navigator.share({ title: state.current.title || 'Meeting Minutes', text });
+            setShareFeedback('Shared!');
+            return;
+          } catch (err) {
+            if (err && err.name === 'AbortError') return;
+          }
+        }
+        copyText(text, 'Copied notes to clipboard');
+        setShareFeedback('Copied notes — paste into any app.');
       });
       document.querySelectorAll('.share-exp').forEach((btn) => {
         btn.addEventListener('click', () => {
           if (!state.current) return;
           const kind = btn.getAttribute('data-export');
           const slug = slugify(state.current.title);
-          if (kind === 'summary-pdf') printTab('summary');
-          else if (kind === 'summary-txt') { downloadFile(`${slug}-summary.txt`, summaryMarkdown().replace(/[#*_`]/g, '')); $('modal-share').classList.add('hidden'); }
-          else if (kind === 'summary-md') { downloadFile(`${slug}-summary.md`, summaryMarkdown(), 'text/markdown;charset=utf-8'); $('modal-share').classList.add('hidden'); }
-          else if (kind === 'transcript-pdf') printTab('transcript');
-          else if (kind === 'transcript-txt') { downloadFile(`${slug}-transcript.txt`, state.current.transcript || ''); $('modal-share').classList.add('hidden'); }
-          else if (kind === 'mindmap-pdf') printTab('mindmap');
-          else if (kind === 'mindmap-png') { switchTab('mindmap'); downloadMindMapPNG(); $('modal-share').classList.add('hidden'); }
-          else if (kind === 'mindmap-svg') {
+          if (kind === 'summary-pdf') {
+            printTab('summary');
+          } else if (kind === 'summary-txt') {
+            downloadFile(`${slug}-summary.txt`, summaryMarkdown().replace(/[#*_`]/g, ''), 'text/plain;charset=utf-8');
+          } else if (kind === 'summary-md') {
+            downloadFile(`${slug}-summary.md`, summaryMarkdown(), 'text/markdown;charset=utf-8');
+          } else if (kind === 'transcript-pdf') {
+            printTab('transcript');
+          } else if (kind === 'transcript-txt') {
+            downloadFile(`${slug}-transcript.txt`, state.current.transcript || 'No transcript available.', 'text/plain;charset=utf-8');
+          } else if (kind === 'mindmap-pdf') {
+            printTab('mindmap');
+          } else if (kind === 'mindmap-png') {
+            switchTab('mindmap');
+            downloadMindMapPNG();
+            setShareFeedback('Generating Mind Map PNG…');
+          } else if (kind === 'mindmap-svg') {
             switchTab('mindmap');
             const svg = $('mindmap-svg');
             if (svg) downloadFile(`${slug}-mindmap.svg`, new XMLSerializer().serializeToString(svg), 'image/svg+xml;charset=utf-8');
-            $('modal-share').classList.add('hidden');
+            else setShareFeedback('Mind Map not ready yet.', true);
           }
         });
       });
