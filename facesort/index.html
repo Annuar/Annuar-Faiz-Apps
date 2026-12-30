@@ -1,1 +1,1198 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FaceSort Local — On-Device Face Gallery Sorter</title>
 
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            slate: {
+              925: '#0b1120',
+              950: '#060a14',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- @vladmandic/face-api via jsDelivr CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.14/dist/face-api.js"></script>
+
+  <style>
+    /* Custom glassmorphism & scrollbar refinements */
+    body {
+      background-color: #060a14;
+      background-image:
+        radial-gradient(at 15% 10%, rgba(99, 102, 241, 0.14) 0px, transparent 45%),
+        radial-gradient(at 85% 15%, rgba(6, 182, 212, 0.10) 0px, transparent 45%),
+        radial-gradient(at 50% 90%, rgba(79, 70, 229, 0.08) 0px, transparent 50%);
+      background-attachment: fixed;
+    }
+
+    .glass-panel {
+      background: rgba(15, 23, 42, 0.62);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+    }
+
+    .glass-panel-hover {
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .glass-panel-hover:hover {
+      background: rgba(30, 41, 59, 0.72);
+      border-color: rgba(99, 102, 241, 0.38);
+      transform: translateY(-2px);
+    }
+
+    /* Custom range slider styling */
+    input[type="range"].threshold-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      background: rgba(51, 65, 85, 0.75);
+      height: 6px;
+      border-radius: 9999px;
+      outline: none;
+    }
+    input[type="range"].threshold-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #6366f1, #22d3ee);
+      cursor: pointer;
+      border: 2px solid #0f172a;
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.25);
+      transition: transform 0.15s ease;
+    }
+    input[type="range"].threshold-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+    }
+    input[type="range"].threshold-slider::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #6366f1, #22d3ee);
+      cursor: pointer;
+      border: 2px solid #0f172a;
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.25);
+    }
+
+    /* Smooth thin scrollbars */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.4);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(100, 116, 139, 0.35);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(100, 116, 139, 0.55);
+    }
+  </style>
+</head>
+<body class="text-slate-100 font-sans min-h-screen flex flex-col antialiased selection:bg-indigo-500/30 selection:text-indigo-200">
+
+  <!-- ==================== TOP HEADER BAR ==================== -->
+  <header class="sticky top-0 z-30 glass-panel border-b border-slate-800/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <!-- Branding -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 via-indigo-600 to-cyan-500 flex items-center justify-center shadow-lg shadow-indigo-500/20 shrink-0">
+          <svg class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 8V6a2 2 0 012-2h2M17 4h2a2 2 0 012 2v2M21 16v2a2 2 0 01-2 2h-2M7 20H5a2 2 0 01-2-2v-2" />
+            <circle cx="9.5" cy="10" r="1" fill="currentColor" stroke="none" />
+            <circle cx="14.5" cy="10" r="1" fill="currentColor" stroke="none" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.5 14.25c.7.75 1.55 1.15 2.5 1.15s1.8-.4 2.5-1.15" />
+          </svg>
+        </div>
+        <div class="truncate">
+          <h1 class="text-base sm:text-lg font-bold tracking-tight text-white flex items-center gap-2">
+            FaceSort Local
+            <span class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/25">
+              <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+              </svg>
+              100% On-Device
+            </span>
+          </h1>
+          <p class="text-[11px] text-slate-400 hidden sm:block">Zero uploads • Browser-only neural face clustering</p>
+        </div>
+      </div>
+
+      <!-- Model Status Indicator -->
+      <div id="modelStatusBadge" class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-800/80 border border-slate-700/70 text-xs font-medium text-slate-300 shrink-0">
+        <span id="modelStatusDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+        <span id="modelStatusText">Loading AI models…</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- Model Error / Offline Fallback Banner (Hidden by default) -->
+    <div id="modelErrorBanner" class="hidden glass-panel rounded-2xl p-4 border-rose-500/40 bg-rose-950/25">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-start gap-3">
+          <div class="p-2 rounded-xl bg-rose-500/20 text-rose-300 shrink-0">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+            </svg>
+          </div>
+          <div>
+            <h2 class="text-sm font-semibold text-rose-200">Unable to load face-api.js models from CDN</h2>
+            <p id="modelErrorDetail" class="text-xs text-rose-200/80 mt-0.5">
+              Please check your internet connection or ensure jsDelivr CDN is not blocked by an ad-blocker or firewall.
+            </p>
+          </div>
+        </div>
+        <button id="retryLoadModelsBtn" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-rose-500/25 hover:bg-rose-500/35 text-rose-100 border border-rose-400/30 transition shrink-0">
+          Retry Loading
+        </button>
+      </div>
+    </div>
+
+    <!-- Main Controls Bar -->
+    <section class="glass-panel rounded-2xl p-4 sm:p-5 space-y-4">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <!-- Upload Buttons -->
+        <div class="flex flex-wrap items-center gap-2.5">
+          <input id="fileInput" type="file" accept="image/*" multiple class="hidden" />
+          <input id="folderInput" type="file" accept="image/*" webkitdirectory directory multiple class="hidden" />
+
+          <button id="pickPhotosBtn" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-indigo-500 hover:from-indigo-500 hover:to-cyan-500 text-white text-sm font-semibold shadow-lg shadow-indigo-500/20 transition active:scale-[0.98]">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            </svg>
+            Add Photos
+          </button>
+
+          <button id="pickFolderBtn" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-700/80 border border-slate-700/80 text-slate-200 text-sm font-medium transition active:scale-[0.98]">
+            <svg class="w-4 h-4 text-cyan-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V7z" />
+            </svg>
+            Scan Folder
+          </button>
+
+          <button id="clearAllBtn" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-slate-900/60 hover:bg-rose-500/15 border border-slate-700/70 hover:border-rose-500/40 text-slate-300 hover:text-rose-200 text-sm font-medium transition disabled:opacity-40 disabled:pointer-events-none" disabled>
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+            </svg>
+            Clear All
+          </button>
+        </div>
+
+        <!-- Similarity Threshold Slider & Re-cluster -->
+        <div class="flex flex-col sm:flex-row sm:items-center gap-3 bg-slate-900/55 border border-slate-800/90 rounded-xl px-4 py-2.5">
+          <div class="flex items-center justify-between sm:justify-start gap-2.5">
+            <label for="thresholdSlider" class="text-xs font-medium text-slate-300 whitespace-nowrap">
+              Distance Threshold
+            </label>
+            <span id="thresholdValue" class="px-2 py-0.5 rounded-md bg-indigo-500/20 border border-indigo-500/30 text-indigo-200 font-mono text-xs font-semibold">
+              0.55
+            </span>
+          </div>
+          <div class="flex items-center gap-2.5">
+            <span class="text-[10px] text-slate-400 uppercase tracking-wider">Strict</span>
+            <input id="thresholdSlider" type="range" min="0.35" max="0.70" step="0.01" value="0.55" class="threshold-slider w-32 sm:w-40" />
+            <span class="text-[10px] text-slate-400 uppercase tracking-wider">Loose</span>
+          </div>
+          <button id="reclusterBtn" class="px-3 py-1.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/30 text-cyan-200 text-xs font-semibold transition whitespace-nowrap disabled:opacity-40 disabled:pointer-events-none" disabled>
+            Re-cluster Now
+          </button>
+        </div>
+      </div>
+
+      <!-- Live Scanning Progress Bar (Hidden when idle) -->
+      <div id="progressContainer" class="hidden pt-1 space-y-2">
+        <div class="flex items-center justify-between text-xs">
+          <span id="progressText" class="text-cyan-200 font-medium flex items-center gap-2">
+            <svg class="w-3.5 h-3.5 animate-spin text-cyan-400" fill="none" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+            </svg>
+            Preparing scanner…
+          </span>
+          <span id="progressPercent" class="font-mono text-slate-400">0%</span>
+        </div>
+        <div class="h-2 w-full rounded-full bg-slate-800/90 overflow-hidden">
+          <div id="progressBar" class="h-full w-0 rounded-full bg-gradient-to-r from-indigo-500 via-cyan-400 to-emerald-400 transition-all duration-200"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Empty State / Dropzone -->
+    <section id="emptyState" class="glass-panel rounded-3xl p-8 sm:p-12 border-dashed border-2 border-slate-700/80 text-center transition-colors">
+      <div class="max-w-2xl mx-auto space-y-6">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-indigo-500/20 to-cyan-500/20 border border-indigo-400/30 flex items-center justify-center">
+          <svg class="w-8 h-8 text-indigo-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+          </svg>
+        </div>
+
+        <div class="space-y-2">
+          <h2 class="text-xl sm:text-2xl font-bold text-white tracking-tight">Drop local photos here to group by face</h2>
+          <p class="text-sm text-slate-400">
+            Select a batch of photos or an entire folder. All face detection, fingerprinting, and clustering runs privately inside your browser memory—<span class="text-emerald-300 font-medium">photos never leave your device</span>.
+          </p>
+        </div>
+
+        <!-- 4-Step Pipeline Visual -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2 text-left">
+          <div class="rounded-2xl bg-slate-900/60 border border-slate-800/90 p-3.5">
+            <span class="inline-block text-[10px] font-bold uppercase tracking-wider text-indigo-400 mb-1">Step 1</span>
+            <p class="text-xs font-semibold text-white">Detect Faces</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">Finds bounding boxes via SSD MobileNet</p>
+          </div>
+          <div class="rounded-2xl bg-slate-900/60 border border-slate-800/90 p-3.5">
+            <span class="inline-block text-[10px] font-bold uppercase tracking-wider text-cyan-400 mb-1">Step 2</span>
+            <p class="text-xs font-semibold text-white">128-D Fingerprint</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">Extracts unique neural face descriptors</p>
+          </div>
+          <div class="rounded-2xl bg-slate-900/60 border border-slate-800/90 p-3.5">
+            <span class="inline-block text-[10px] font-bold uppercase tracking-wider text-indigo-400 mb-1">Step 3</span>
+            <p class="text-xs font-semibold text-white">Auto Cluster</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">Groups by Euclidean distance threshold</p>
+          </div>
+          <div class="rounded-2xl bg-slate-900/60 border border-slate-800/90 p-3.5">
+            <span class="inline-block text-[10px] font-bold uppercase tracking-wider text-emerald-400 mb-1">Step 4</span>
+            <p class="text-xs font-semibold text-white">Label &amp; Merge</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">Rename people or merge duplicate clusters</p>
+          </div>
+        </div>
+
+        <div class="pt-2">
+          <button id="emptyDropPickBtn" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white text-slate-900 hover:bg-indigo-50 text-sm font-semibold shadow-lg transition active:scale-[0.98]">
+            Choose Photos from Device
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PEOPLE CLUSTERS VIEW ==================== -->
+    <section id="peopleSection" class="hidden space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <h2 class="text-base sm:text-lg font-bold text-white">People</h2>
+          <span id="peopleCountBadge" class="px-2 py-0.5 rounded-full text-xs font-semibold bg-indigo-500/20 text-indigo-200 border border-indigo-500/30">
+            0
+          </span>
+          <span id="activeFilterChip" class="hidden inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-cyan-500/20 text-cyan-200 border border-cyan-500/30">
+            Filtering: <strong id="activeFilterName">Person</strong>
+            <button id="clearFilterBtn" class="ml-0.5 hover:text-white" title="Clear filter">&times;</button>
+          </span>
+        </div>
+        <p class="text-xs text-slate-400">Click a name to rename • Click a card to filter gallery</p>
+      </div>
+
+      <div id="peopleGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3.5">
+        <!-- Populated dynamically -->
+      </div>
+    </section>
+
+    <!-- ==================== GALLERY VIEW ==================== -->
+    <section id="gallerySection" class="hidden space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <h2 id="galleryTitle" class="text-base sm:text-lg font-bold text-white">All Photos</h2>
+          <span id="photoCountBadge" class="px-2 py-0.5 rounded-full text-xs font-semibold bg-slate-800 text-slate-200 border border-slate-700">
+            0
+          </span>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <!-- Toggle Face Boxes -->
+          <label class="inline-flex items-center gap-2 cursor-pointer select-none text-xs font-medium text-slate-300 bg-slate-900/60 border border-slate-800 rounded-xl px-3 py-1.5 hover:border-slate-700 transition">
+            <input id="toggleBoxesCheckbox" type="checkbox" checked class="sr-only peer" />
+            <div class="w-8 h-4 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-3 after:w-3 after:transition-all relative peer-checked:bg-indigo-500"></div>
+            <span>Show Face Boxes</span>
+          </label>
+        </div>
+      </div>
+
+      <div id="galleryGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+        <!-- Populated dynamically -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== LIGHTBOX MODAL ==================== -->
+  <div id="lightboxModal" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="glass-panel rounded-3xl max-w-5xl w-full max-h-[92vh] flex flex-col overflow-hidden shadow-2xl border-slate-700/80">
+      <!-- Lightbox Header -->
+      <div class="flex items-center justify-between px-5 py-3.5 border-b border-slate-800/80">
+        <div class="truncate">
+          <h3 id="lightboxTitle" class="text-sm font-semibold text-white truncate">Photo</h3>
+          <p id="lightboxMeta" class="text-xs text-slate-400">0 faces detected</p>
+        </div>
+        <button id="closeLightboxBtn" class="p-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white transition" title="Close (Esc)">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Lightbox Image Stage -->
+      <div class="flex-1 overflow-auto bg-slate-950/60 flex items-center justify-center p-4 min-h-[260px]">
+        <div class="relative inline-block max-w-full">
+          <img id="lightboxImg" src="" alt="Full photo" class="max-h-[62vh] w-auto max-w-full rounded-xl shadow-xl block" />
+          <div id="lightboxOverlay" class="absolute inset-0 pointer-events-none"></div>
+        </div>
+      </div>
+
+      <!-- Detected Faces Chips -->
+      <div class="px-5 py-3.5 border-t border-slate-800/80 bg-slate-900/60">
+        <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">Detected People in This Photo</p>
+        <div id="lightboxFaces" class="flex flex-wrap gap-2">
+          <!-- Chips populated dynamically -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MERGE CLUSTER MODAL ==================== -->
+  <div id="mergeModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel rounded-2xl max-w-md w-full p-5 space-y-4 border-slate-700/80 shadow-2xl">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <h3 class="text-base font-bold text-white">Merge Person Cluster</h3>
+          <p class="text-xs text-slate-400 mt-0.5">
+            Combine <strong id="mergeSourceName" class="text-indigo-300">Person 1</strong> into another person cluster.
+          </p>
+        </div>
+        <button id="closeMergeModalBtn" class="p-1.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-white">
+          &times;
+        </button>
+      </div>
+
+      <div id="mergeTargetsList" class="max-h-64 overflow-y-auto space-y-2 pr-1">
+        <!-- Target cluster options -->
+      </div>
+
+      <div class="flex justify-end gap-2 pt-1">
+        <button id="cancelMergeBtn" class="px-3.5 py-2 rounded-xl text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 transition">
+          Cancel
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 glass-panel border-indigo-500/40 px-4 py-2.5 rounded-xl text-xs font-medium text-white shadow-xl flex items-center gap-2">
+    <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+    <span id="toastText">Done</span>
+  </div>
+
+  <!-- ==================== APPLICATION SCRIPT ==================== -->
+  <script>
+    (() => {
+      'use strict';
+
+      // Model CDN base URL from @vladmandic/face-api
+      const MODEL_URL = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.14/model/';
+
+      // App State (100% in-memory)
+      const state = {
+        modelsLoaded: false,
+        scanning: false,
+        threshold: 0.55,
+        showBoxes: true,
+        activeClusterFilter: null, // clusterId or null
+        photos: [],   // { id, name, objectUrl, width, height, faceIds: [] }
+        faces: [],    // { id, photoId, box: {x,y,width,height}, descriptor: Float32Array, avatarDataUrl, clusterId }
+        clusters: [], // { id, name, faceIds: [], representativeFaceId, photoIds: Set }
+        mergeSourceId: null,
+        nextPhotoId: 1,
+        nextFaceId: 1,
+        nextClusterNum: 1,
+      };
+
+      // DOM References
+      const els = {
+        modelStatusDot: document.getElementById('modelStatusDot'),
+        modelStatusText: document.getElementById('modelStatusText'),
+        modelErrorBanner: document.getElementById('modelErrorBanner'),
+        modelErrorDetail: document.getElementById('modelErrorDetail'),
+        retryLoadModelsBtn: document.getElementById('retryLoadModelsBtn'),
+
+        fileInput: document.getElementById('fileInput'),
+        folderInput: document.getElementById('folderInput'),
+        pickPhotosBtn: document.getElementById('pickPhotosBtn'),
+        pickFolderBtn: document.getElementById('pickFolderBtn'),
+        emptyDropPickBtn: document.getElementById('emptyDropPickBtn'),
+        clearAllBtn: document.getElementById('clearAllBtn'),
+
+        thresholdSlider: document.getElementById('thresholdSlider'),
+        thresholdValue: document.getElementById('thresholdValue'),
+        reclusterBtn: document.getElementById('reclusterBtn'),
+
+        progressContainer: document.getElementById('progressContainer'),
+        progressText: document.getElementById('progressText'),
+        progressPercent: document.getElementById('progressPercent'),
+        progressBar: document.getElementById('progressBar'),
+
+        emptyState: document.getElementById('emptyState'),
+        peopleSection: document.getElementById('peopleSection'),
+        peopleCountBadge: document.getElementById('peopleCountBadge'),
+        peopleGrid: document.getElementById('peopleGrid'),
+        activeFilterChip: document.getElementById('activeFilterChip'),
+        activeFilterName: document.getElementById('activeFilterName'),
+        clearFilterBtn: document.getElementById('clearFilterBtn'),
+
+        gallerySection: document.getElementById('gallerySection'),
+        galleryTitle: document.getElementById('galleryTitle'),
+        photoCountBadge: document.getElementById('photoCountBadge'),
+        galleryGrid: document.getElementById('galleryGrid'),
+        toggleBoxesCheckbox: document.getElementById('toggleBoxesCheckbox'),
+
+        lightboxModal: document.getElementById('lightboxModal'),
+        lightboxTitle: document.getElementById('lightboxTitle'),
+        lightboxMeta: document.getElementById('lightboxMeta'),
+        lightboxImg: document.getElementById('lightboxImg'),
+        lightboxOverlay: document.getElementById('lightboxOverlay'),
+        lightboxFaces: document.getElementById('lightboxFaces'),
+        closeLightboxBtn: document.getElementById('closeLightboxBtn'),
+
+        mergeModal: document.getElementById('mergeModal'),
+        mergeSourceName: document.getElementById('mergeSourceName'),
+        mergeTargetsList: document.getElementById('mergeTargetsList'),
+        closeMergeModalBtn: document.getElementById('closeMergeModalBtn'),
+        cancelMergeBtn: document.getElementById('cancelMergeBtn'),
+
+        toast: document.getElementById('toast'),
+        toastText: document.getElementById('toastText'),
+      };
+
+      // Toast helper
+      let toastTimer = null;
+      function showToast(msg) {
+        els.toastText.textContent = msg;
+        els.toast.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => els.toast.classList.add('hidden'), 2600);
+      }
+
+      // ==================== 1. MODEL LOADING ====================
+      async function loadModels() {
+        if (typeof faceapi === 'undefined') {
+          setModelStatus('error', 'face-api.js CDN blocked');
+          els.modelErrorBanner.classList.remove('hidden');
+          els.modelErrorDetail.textContent = 'Could not reach jsDelivr CDN to load @vladmandic/face-api. Check your connection or ad-blocker.';
+          return;
+        }
+
+        els.modelErrorBanner.classList.add('hidden');
+        setModelStatus('loading', 'Loading AI models (1/3)…');
+
+        try {
+          await faceapi.nets.ssdMobilenetv1.loadFromUri(MODEL_URL);
+          setModelStatus('loading', 'Loading landmarks (2/3)…');
+          await faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL);
+          setModelStatus('loading', 'Loading recognizer (3/3)…');
+          await faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL);
+
+          state.modelsLoaded = true;
+          setModelStatus('ready', 'Models ready (Local)');
+          showToast('AI models loaded — ready to scan locally');
+        } catch (err) {
+          console.error('Model load error:', err);
+          state.modelsLoaded = false;
+          setModelStatus('error', 'Model load failed');
+          els.modelErrorBanner.classList.remove('hidden');
+          els.modelErrorDetail.textContent = err.message || 'Network error while fetching neural network weights from jsDelivr.';
+        }
+      }
+
+      function setModelStatus(type, text) {
+        els.modelStatusText.textContent = text;
+        els.modelStatusDot.className = 'w-2 h-2 rounded-full';
+        if (type === 'loading') {
+          els.modelStatusDot.classList.add('bg-amber-400', 'animate-pulse');
+        } else if (type === 'ready') {
+          els.modelStatusDot.classList.add('bg-emerald-400');
+        } else {
+          els.modelStatusDot.classList.add('bg-rose-400');
+        }
+      }
+
+      // ==================== 2. PHOTO SCANNING ====================
+      async function handleFiles(fileList) {
+        const files = Array.from(fileList || []).filter(f => f.type.startsWith('image/'));
+        if (!files.length) return;
+
+        if (!state.modelsLoaded) {
+          showToast('Please wait for AI models to finish loading');
+          return;
+        }
+        if (state.scanning) {
+          showToast('Already scanning photos…');
+          return;
+        }
+
+        state.scanning = true;
+        els.progressContainer.classList.remove('hidden');
+        els.emptyState.classList.add('hidden');
+
+        const options = new faceapi.SsdMobilenetv1Options({ minConfidence: 0.5 });
+        let totalNewFaces = 0;
+
+        for (let i = 0; i < files.length; i++) {
+          const file = files[i];
+          const pct = Math.round(((i) / files.length) * 100);
+          updateProgress(`Scanning ${i + 1} of ${files.length}: ${file.name}`, pct);
+
+          try {
+            const objectUrl = URL.createObjectURL(file);
+            const img = await loadImage(objectUrl);
+
+            const photoId = state.nextPhotoId++;
+            const photo = {
+              id: photoId,
+              name: file.name,
+              objectUrl,
+              width: img.naturalWidth,
+              height: img.naturalHeight,
+              faceIds: [],
+            };
+
+            // Detect all faces with landmarks + 128-D descriptors
+            const detections = await faceapi
+              .detectAllFaces(img, options)
+              .withFaceLandmarks()
+              .withFaceDescriptors();
+
+            for (const det of detections) {
+              const box = det.detection.box;
+              const faceId = state.nextFaceId++;
+              const avatarDataUrl = cropFaceThumbnail(img, box);
+
+              state.faces.push({
+                id: faceId,
+                photoId,
+                box: { x: box.x, y: box.y, width: box.width, height: box.height },
+                descriptor: det.descriptor,
+                avatarDataUrl,
+                clusterId: null,
+              });
+              photo.faceIds.push(faceId);
+              totalNewFaces++;
+            }
+
+            state.photos.push(photo);
+          } catch (err) {
+            console.warn('Skipped file due to error:', file.name, err);
+          }
+        }
+
+        updateProgress(`Finished! Found ${totalNewFaces} face${totalNewFaces === 1 ? '' : 's'} across ${files.length} photo${files.length === 1 ? '' : 's'}.`, 100);
+
+        // Cluster all extracted descriptors
+        clusterFaces(state.threshold, true);
+        renderAll();
+
+        setTimeout(() => {
+          els.progressContainer.classList.add('hidden');
+        }, 1200);
+
+        state.scanning = false;
+        showToast(`Scanned ${files.length} photo(s) • ${totalNewFaces} face(s) detected`);
+      }
+
+      function updateProgress(text, percent) {
+        els.progressText.lastChild.textContent = ` ${text}`;
+        els.progressPercent.textContent = `${percent}%`;
+        els.progressBar.style.width = `${percent}%`;
+      }
+
+      function loadImage(src) {
+        return new Promise((resolve, reject) => {
+          const img = new Image();
+          img.onload = () => resolve(img);
+          img.onerror = reject;
+          img.src = src;
+        });
+      }
+
+      // Offscreen canvas crop with generous padding for circular avatars
+      function cropFaceThumbnail(img, box) {
+        const size = 128;
+        const pad = Math.max(box.width, box.height) * 0.25;
+        const sx = Math.max(0, box.x - pad);
+        const sy = Math.max(0, box.y - pad);
+        const sWidth = Math.min(img.naturalWidth - sx, box.width + pad * 2);
+        const sHeight = Math.min(img.naturalHeight - sy, box.height + pad * 2);
+
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+
+        // Center-crop square from padded region
+        const side = Math.min(sWidth, sHeight);
+        const cx = sx + (sWidth - side) / 2;
+        const cy = sy + (sHeight - side) / 2;
+        ctx.drawImage(img, cx, cy, side, side, 0, 0, size, size);
+
+        return canvas.toDataURL('image/jpeg', 0.86);
+      }
+
+      // ==================== 3. GREEDY CENTROID CLUSTERING ====================
+      function clusterFaces(threshold, preserveNames = false) {
+        // Optional snapshot of custom names by representative faceId
+        const oldNameMap = new Map();
+        if (preserveNames) {
+          for (const c of state.clusters) {
+            if (!/^Person \d+$/.test(c.name)) {
+              for (const fid of c.faceIds) oldNameMap.set(fid, c.name);
+            }
+          }
+        }
+
+        const clusters = [];
+        state.nextClusterNum = 1;
+
+        for (const face of state.faces) {
+          let bestCluster = null;
+          let bestDist = Infinity;
+
+          for (const cluster of clusters) {
+            const dist = faceapi.euclideanDistance(face.descriptor, cluster.centroid);
+            if (dist < threshold && dist < bestDist) {
+              bestDist = dist;
+              bestCluster = cluster;
+            }
+          }
+
+          if (bestCluster) {
+            const n = bestCluster.faceIds.length;
+            // Incremental centroid update
+            for (let k = 0; k < 128; k++) {
+              bestCluster.centroid[k] = (bestCluster.centroid[k] * n + face.descriptor[k]) / (n + 1);
+            }
+            bestCluster.faceIds.push(face.id);
+            bestCluster.photoIds.add(face.photoId);
+            face.clusterId = bestCluster.id;
+          } else {
+            const id = `c_${Date.now()}_${state.nextClusterNum}`;
+            const label = oldNameMap.get(face.id) || `Person ${state.nextClusterNum}`;
+            state.nextClusterNum++;
+            const newCluster = {
+              id,
+              name: label,
+              faceIds: [face.id],
+              representativeFaceId: face.id,
+              photoIds: new Set([face.photoId]),
+              centroid: new Float32Array(face.descriptor),
+            };
+            clusters.push(newCluster);
+            face.clusterId = id;
+          }
+        }
+
+        // Sort clusters largest first
+        clusters.sort((a, b) => b.photoIds.size - a.photoIds.size);
+        state.clusters = clusters;
+
+        // Validate active filter
+        if (state.activeClusterFilter && !clusters.some(c => c.id === state.activeClusterFilter)) {
+          state.activeClusterFilter = null;
+        }
+      }
+
+      // Merge source cluster into target cluster
+      function mergeClusters(sourceId, targetId) {
+        const srcIdx = state.clusters.findIndex(c => c.id === sourceId);
+        const tgt = state.clusters.find(c => c.id === targetId);
+        if (srcIdx === -1 || !tgt || sourceId === targetId) return;
+
+        const src = state.clusters[srcIdx];
+        for (const fid of src.faceIds) {
+          const face = state.faces.find(f => f.id === fid);
+          if (face) {
+            face.clusterId = tgt.id;
+            tgt.faceIds.push(fid);
+            tgt.photoIds.add(face.photoId);
+          }
+        }
+
+        // Recompute centroid
+        const centroid = new Float32Array(128);
+        for (const fid of tgt.faceIds) {
+          const face = state.faces.find(f => f.id === fid);
+          if (!face) continue;
+          for (let k = 0; k < 128; k++) centroid[k] += face.descriptor[k];
+        }
+        for (let k = 0; k < 128; k++) centroid[k] /= Math.max(1, tgt.faceIds.length);
+        tgt.centroid = centroid;
+
+        state.clusters.splice(srcIdx, 1);
+        state.clusters.sort((a, b) => b.photoIds.size - a.photoIds.size);
+
+        if (state.activeClusterFilter === sourceId) {
+          state.activeClusterFilter = targetId;
+        }
+
+        showToast(`Merged "${src.name}" into "${tgt.name}"`);
+        renderAll();
+      }
+
+      // ==================== 4. RENDERING ====================
+      function renderAll() {
+        const hasPhotos = state.photos.length > 0;
+        els.emptyState.classList.toggle('hidden', hasPhotos);
+        els.peopleSection.classList.toggle('hidden', !hasPhotos);
+        els.gallerySection.classList.toggle('hidden', !hasPhotos);
+        els.clearAllBtn.disabled = !hasPhotos;
+        els.reclusterBtn.disabled = state.faces.length === 0;
+
+        if (!hasPhotos) return;
+
+        renderPeopleGrid();
+        renderGalleryGrid();
+      }
+
+      function getClusterName(clusterId) {
+        const c = state.clusters.find(cl => cl.id === clusterId);
+        return c ? c.name : 'Unknown';
+      }
+
+      function renderPeopleGrid() {
+        els.peopleCountBadge.textContent = state.clusters.length;
+        els.peopleGrid.innerHTML = '';
+
+        // Update filter chip
+        if (state.activeClusterFilter) {
+          els.activeFilterChip.classList.remove('hidden');
+          els.activeFilterName.textContent = getClusterName(state.activeClusterFilter);
+        } else {
+          els.activeFilterChip.classList.add('hidden');
+        }
+
+        if (state.clusters.length === 0) {
+          els.peopleGrid.innerHTML = `
+            <div class="col-span-full glass-panel rounded-2xl p-6 text-center text-sm text-slate-400">
+              No faces detected in the uploaded photos. Try adding clearer portraits or lowering detection constraints.
+            </div>
+          `;
+          return;
+        }
+
+        for (const cluster of state.clusters) {
+          const repFace = state.faces.find(f => f.id === cluster.representativeFaceId);
+          const isSelected = state.activeClusterFilter === cluster.id;
+          const photoCount = cluster.photoIds.size;
+
+          const card = document.createElement('div');
+          card.className = `glass-panel glass-panel-hover rounded-2xl p-3.5 flex flex-col items-center text-center relative cursor-pointer ${
+            isSelected ? 'ring-2 ring-cyan-400 bg-indigo-950/35 border-cyan-400/50' : ''
+          }`;
+
+          card.innerHTML = `
+            <div class="relative mb-2.5">
+              <img src="${repFace ? repFace.avatarDataUrl : ''}" alt="${escapeHtml(cluster.name)}"
+                   class="w-20 h-20 rounded-full object-cover border-2 ${isSelected ? 'border-cyan-400' : 'border-indigo-400/40'} shadow-lg bg-slate-800" />
+              <span class="absolute -bottom-1 -right-1 px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-indigo-600 text-white border border-slate-900 shadow">
+                ${photoCount}
+              </span>
+            </div>
+
+            <input type="text" value="${escapeHtml(cluster.name)}" data-rename="${cluster.id}"
+                   aria-label="Rename person"
+                   class="w-full text-center text-sm font-semibold bg-transparent hover:bg-slate-800/70 focus:bg-slate-900 focus:outline-none focus:ring-1 focus:ring-cyan-400 rounded-lg px-1.5 py-0.5 text-white truncate transition" />
+
+            <p class="text-[11px] text-slate-400 mt-0.5">${photoCount} photo${photoCount === 1 ? '' : 's'}</p>
+
+            ${state.clusters.length > 1 ? `
+              <button data-merge="${cluster.id}" class="mt-2.5 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-800/80 hover:bg-indigo-500/25 border border-slate-700/70 hover:border-indigo-400/40 text-[11px] font-medium text-slate-300 hover:text-indigo-200 transition">
+                <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+                </svg>
+                Merge…
+              </button>
+            ` : ''}
+          `;
+
+          // Click card to toggle filter
+          card.addEventListener('click', (e) => {
+            if (e.target.tagName === 'INPUT' || e.target.closest('button[data-merge]')) return;
+            state.activeClusterFilter = state.activeClusterFilter === cluster.id ? null : cluster.id;
+            renderAll();
+          });
+
+          // Rename input
+          const input = card.querySelector('input[data-rename]');
+          input.addEventListener('click', e => e.stopPropagation());
+          input.addEventListener('change', (e) => {
+            const newName = e.target.value.trim() || cluster.name;
+            cluster.name = newName;
+            e.target.value = newName;
+            showToast(`Renamed to "${newName}"`);
+            renderGalleryGrid();
+            if (state.activeClusterFilter === cluster.id) {
+              els.activeFilterName.textContent = newName;
+            }
+          });
+
+          // Merge button
+          const mergeBtn = card.querySelector('button[data-merge]');
+          if (mergeBtn) {
+            mergeBtn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              openMergeModal(cluster.id);
+            });
+          }
+
+          els.peopleGrid.appendChild(card);
+        }
+      }
+
+      function renderGalleryGrid() {
+        const filteredPhotos = state.activeClusterFilter
+          ? state.photos.filter(p => {
+              const cluster = state.clusters.find(c => c.id === state.activeClusterFilter);
+              return cluster && cluster.photoIds.has(p.id);
+            })
+          : state.photos;
+
+        els.galleryTitle.textContent = state.activeClusterFilter
+          ? `Photos with ${getClusterName(state.activeClusterFilter)}`
+          : 'All Photos';
+        els.photoCountBadge.textContent = filteredPhotos.length;
+        els.galleryGrid.innerHTML = '';
+
+        for (const photo of filteredPhotos) {
+          const card = document.createElement('div');
+          card.className = 'glass-panel glass-panel-hover rounded-2xl overflow-hidden cursor-pointer group flex flex-col';
+
+          // Compute relative boxes for responsive overlay
+          let overlayHtml = '';
+          if (state.showBoxes && photo.width > 0 && photo.height > 0) {
+            for (const fid of photo.faceIds) {
+              const face = state.faces.find(f => f.id === fid);
+              if (!face) continue;
+              const left = (face.box.x / photo.width) * 100;
+              const top = (face.box.y / photo.height) * 100;
+              const w = (face.box.width / photo.width) * 100;
+              const h = (face.box.height / photo.height) * 100;
+              const label = escapeHtml(getClusterName(face.clusterId));
+              const isHighlighted = state.activeClusterFilter && face.clusterId === state.activeClusterFilter;
+              const boxColor = isHighlighted ? 'border-cyan-400 shadow-[0_0_10px_rgba(34,211,238,0.5)]' : 'border-indigo-400/90';
+
+              overlayHtml += `
+                <div class="absolute ${boxColor} border-2 rounded-md pointer-events-none"
+                     style="left:${left}%;top:${top}%;width:${w}%;height:${h}%;">
+                  <span class="absolute -top-5 left-0 px-1.5 py-0.5 rounded bg-slate-950/85 text-[10px] font-semibold text-white whitespace-nowrap border border-white/10">
+                    ${label}
+                  </span>
+                </div>
+              `;
+            }
+          }
+
+          card.innerHTML = `
+            <div class="relative bg-slate-950 aspect-[4/3] overflow-hidden flex items-center justify-center">
+              <div class="relative w-full h-full">
+                <img src="${photo.objectUrl}" alt="${escapeHtml(photo.name)}" class="w-full h-full object-contain block" loading="lazy" />
+              </div>
+              <div class="absolute inset-0 pointer-events-none" data-overlay-for="${photo.id}"></div>
+            </div>
+            <div class="px-3.5 py-2.5 flex items-center justify-between gap-2 border-t border-slate-800/70">
+              <span class="text-xs font-medium text-slate-200 truncate">${escapeHtml(photo.name)}</span>
+              <span class="text-[11px] font-medium text-slate-400 shrink-0">${photo.faceIds.length} face${photo.faceIds.length === 1 ? '' : 's'}</span>
+            </div>
+          `;
+
+          // Position overlay boxes accurately against object-contain image
+          card.addEventListener('click', () => openLightbox(photo));
+          els.galleryGrid.appendChild(card);
+
+          if (state.showBoxes) {
+            const imgEl = card.querySelector('img');
+            const overlayContainer = card.querySelector(`[data-overlay-for="${photo.id}"]`);
+            const drawBoxes = () => positionBoxesForContainedImg(imgEl, overlayContainer, photo);
+            if (imgEl.complete) drawBoxes();
+            else imgEl.addEventListener('load', drawBoxes, { once: true });
+          }
+        }
+      }
+
+      function positionBoxesForContainedImg(imgEl, overlayEl, photo) {
+        if (!imgEl || !overlayEl || !photo.width || !photo.height) return;
+        const rect = imgEl.getBoundingClientRect();
+        const containerW = rect.width;
+        const containerH = rect.height;
+        if (containerW === 0 || containerH === 0) return;
+
+        const imgAspect = photo.width / photo.height;
+        const containerAspect = containerW / containerH;
+        let renderW, renderH, offsetX, offsetY;
+
+        if (imgAspect > containerAspect) {
+          renderW = containerW;
+          renderH = containerW / imgAspect;
+          offsetX = 0;
+          offsetY = (containerH - renderH) / 2;
+        } else {
+          renderH = containerH;
+          renderW = containerH * imgAspect;
+          offsetX = (containerW - renderW) / 2;
+          offsetY = 0;
+        }
+
+        const scaleX = renderW / photo.width;
+        const scaleY = renderH / photo.height;
+        overlayEl.innerHTML = '';
+
+        for (const fid of photo.faceIds) {
+          const face = state.faces.find(f => f.id === fid);
+          if (!face) continue;
+          const isHighlighted = state.activeClusterFilter && face.clusterId === state.activeClusterFilter;
+          const div = document.createElement('div');
+          div.className = `absolute border-2 rounded-md ${
+            isHighlighted ? 'border-cyan-400 shadow-[0_0_8px_rgba(34,211,238,0.5)]' : 'border-indigo-400/90'
+          }`;
+          div.style.left = `${offsetX + face.box.x * scaleX}px`;
+          div.style.top = `${offsetY + face.box.y * scaleY}px`;
+          div.style.width = `${face.box.width * scaleX}px`;
+          div.style.height = `${face.box.height * scaleY}px`;
+
+          const tag = document.createElement('span');
+          tag.className = 'absolute -top-5 left-0 px-1.5 py-0.5 rounded bg-slate-950/90 text-[10px] font-semibold text-white whitespace-nowrap border border-white/15';
+          tag.textContent = getClusterName(face.clusterId);
+          div.appendChild(tag);
+          overlayEl.appendChild(div);
+        }
+      }
+
+      // ==================== 5. LIGHTBOX & MERGE MODALS ====================
+      function openLightbox(photo) {
+        els.lightboxTitle.textContent = photo.name;
+        els.lightboxMeta.textContent = `${photo.width} × ${photo.height}px • ${photo.faceIds.length} face${photo.faceIds.length === 1 ? '' : 's'} detected`;
+        els.lightboxImg.src = photo.objectUrl;
+        els.lightboxOverlay.innerHTML = '';
+        els.lightboxFaces.innerHTML = '';
+
+        const drawLightboxBoxes = () => {
+          els.lightboxOverlay.innerHTML = '';
+          for (const fid of photo.faceIds) {
+            const face = state.faces.find(f => f.id === fid);
+            if (!face) continue;
+            const left = (face.box.x / photo.width) * 100;
+            const top = (face.box.y / photo.height) * 100;
+            const w = (face.box.width / photo.width) * 100;
+            const h = (face.box.height / photo.height) * 100;
+
+            const boxEl = document.createElement('div');
+            boxEl.className = 'absolute border-2 border-cyan-400 rounded-md shadow-[0_0_12px_rgba(34,211,238,0.45)]';
+            boxEl.style.left = `${left}%`;
+            boxEl.style.top = `${top}%`;
+            boxEl.style.width = `${w}%`;
+            boxEl.style.height = `${h}%`;
+
+            const tag = document.createElement('span');
+            tag.className = 'absolute -top-6 left-0 px-2 py-0.5 rounded-md bg-slate-950/90 text-[11px] font-semibold text-cyan-200 border border-cyan-400/40 whitespace-nowrap';
+            tag.textContent = getClusterName(face.clusterId);
+            boxEl.appendChild(tag);
+            els.lightboxOverlay.appendChild(boxEl);
+          }
+        };
+
+        if (els.lightboxImg.complete) drawLightboxBoxes();
+        else els.lightboxImg.addEventListener('load', drawLightboxBoxes, { once: true });
+
+        if (photo.faceIds.length === 0) {
+          els.lightboxFaces.innerHTML = `<span class="text-xs text-slate-400">No faces detected in this image.</span>`;
+        } else {
+          for (const fid of photo.faceIds) {
+            const face = state.faces.find(f => f.id === fid);
+            if (!face) continue;
+            const chip = document.createElement('button');
+            chip.className = 'inline-flex items-center gap-2 pl-1 pr-3 py-1 rounded-full bg-slate-800 hover:bg-indigo-500/25 border border-slate-700 hover:border-indigo-400/50 text-xs font-medium text-white transition';
+            chip.innerHTML = `
+              <img src="${face.avatarDataUrl}" class="w-6 h-6 rounded-full object-cover" alt="" />
+              <span>${escapeHtml(getClusterName(face.clusterId))}</span>
+            `;
+            chip.addEventListener('click', () => {
+              state.activeClusterFilter = face.clusterId;
+              closeLightbox();
+              renderAll();
+            });
+            els.lightboxFaces.appendChild(chip);
+          }
+        }
+
+        els.lightboxModal.classList.remove('hidden');
+      }
+
+      function closeLightbox() {
+        els.lightboxModal.classList.add('hidden');
+      }
+
+      function openMergeModal(sourceId) {
+        const src = state.clusters.find(c => c.id === sourceId);
+        if (!src) return;
+        state.mergeSourceId = sourceId;
+        els.mergeSourceName.textContent = src.name;
+        els.mergeTargetsList.innerHTML = '';
+
+        for (const tgt of state.clusters) {
+          if (tgt.id === sourceId) continue;
+          const repFace = state.faces.find(f => f.id === tgt.representativeFaceId);
+          const btn = document.createElement('button');
+          btn.className = 'w-full flex items-center justify-between gap-3 p-2.5 rounded-xl bg-slate-900/70 hover:bg-indigo-500/20 border border-slate-800 hover:border-indigo-400/40 transition text-left';
+          btn.innerHTML = `
+            <div class="flex items-center gap-3 min-w-0">
+              <img src="${repFace ? repFace.avatarDataUrl : ''}" class="w-10 h-10 rounded-full object-cover border border-slate-700" alt="" />
+              <div class="truncate">
+                <p class="text-sm font-semibold text-white truncate">${escapeHtml(tgt.name)}</p>
+                <p class="text-[11px] text-slate-400">${tgt.photoIds.size} photo${tgt.photoIds.size === 1 ? '' : 's'}</p>
+              </div>
+            </div>
+            <span class="text-xs font-semibold text-cyan-300 shrink-0">Merge &rarr;</span>
+          `;
+          btn.addEventListener('click', () => {
+            mergeClusters(sourceId, tgt.id);
+            closeMergeModal();
+          });
+          els.mergeTargetsList.appendChild(btn);
+        }
+
+        els.mergeModal.classList.remove('hidden');
+      }
+
+      function closeMergeModal() {
+        state.mergeSourceId = null;
+        els.mergeModal.classList.add('hidden');
+      }
+
+      // Reset everything & free object URLs
+      function clearAll() {
+        for (const p of state.photos) {
+          URL.revokeObjectURL(p.objectUrl);
+        }
+        state.photos = [];
+        state.faces = [];
+        state.clusters = [];
+        state.activeClusterFilter = null;
+        state.nextPhotoId = 1;
+        state.nextFaceId = 1;
+        state.nextClusterNum = 1;
+        els.fileInput.value = '';
+        els.folderInput.value = '';
+        renderAll();
+        showToast('Cleared all local photos and face clusters');
+      }
+
+      function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, m => ({
+          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        })[m]);
+      }
+
+      // ==================== 6. EVENT LISTENERS ====================
+      els.retryLoadModelsBtn.addEventListener('click', loadModels);
+      els.pickPhotosBtn.addEventListener('click', () => els.fileInput.click());
+      els.emptyDropPickBtn.addEventListener('click', () => els.fileInput.click());
+      els.pickFolderBtn.addEventListener('click', () => els.folderInput.click());
+      els.clearAllBtn.addEventListener('click', clearAll);
+
+      els.fileInput.addEventListener('change', (e) => handleFiles(e.target.files));
+      els.folderInput.addEventListener('change', (e) => handleFiles(e.target.files));
+
+      els.thresholdSlider.addEventListener('input', (e) => {
+        state.threshold = parseFloat(e.target.value);
+        els.thresholdValue.textContent = state.threshold.toFixed(2);
+      });
+
+      els.reclusterBtn.addEventListener('click', () => {
+        if (state.faces.length === 0) return;
+        clusterFaces(state.threshold, true);
+        renderAll();
+        showToast(`Re-clustered at threshold ${state.threshold.toFixed(2)} (${state.clusters.length} people)`);
+      });
+
+      els.clearFilterBtn.addEventListener('click', () => {
+        state.activeClusterFilter = null;
+        renderAll();
+      });
+
+      els.toggleBoxesCheckbox.addEventListener('change', (e) => {
+        state.showBoxes = e.target.checked;
+        renderGalleryGrid();
+      });
+
+      els.closeLightboxBtn.addEventListener('click', closeLightbox);
+      els.lightboxModal.addEventListener('click', (e) => {
+        if (e.target === els.lightboxModal) closeLightbox();
+      });
+
+      els.closeMergeModalBtn.addEventListener('click', closeMergeModal);
+      els.cancelMergeBtn.addEventListener('click', closeMergeModal);
+      els.mergeModal.addEventListener('click', (e) => {
+        if (e.target === els.mergeModal) closeMergeModal();
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeLightbox();
+          closeMergeModal();
+        }
+      });
+
+      // Redraw gallery overlay boxes on window resize
+      let resizeTimer = null;
+      window.addEventListener('resize', () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => {
+          if (state.photos.length && state.showBoxes) renderGalleryGrid();
+        }, 120);
+      });
+
+      // Drag & Drop support on the whole window / empty dropzone
+      ['dragenter', 'dragover'].forEach(evt => {
+        window.addEventListener(evt, (e) => {
+          e.preventDefault();
+          els.emptyState.classList.add('border-cyan-400', 'bg-indigo-950/30');
+        });
+      });
+      ['dragleave', 'drop'].forEach(evt => {
+        window.addEventListener(evt, (e) => {
+          e.preventDefault();
+          if (evt === 'drop') {
+            els.emptyState.classList.remove('border-cyan-400', 'bg-indigo-950/30');
+            if (e.dataTransfer && e.dataTransfer.files.length) {
+              handleFiles(e.dataTransfer.files);
+            }
+          }
+        });
+      });
+
+      // Boot: load AI models automatically
+      loadModels();
+    })();
+  </script>
+</body>
+</html>
